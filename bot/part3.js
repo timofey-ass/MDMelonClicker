@@ -1830,7 +1830,18 @@ function refCard() {
   return `<div class="card col"><div class="t1" style="display:flex;align-items:center;gap:8px;color:var(--pri)">${ic("userplus", 18)} Пригласи друзей</div><div class="t2" style="margin:0">За каждого нового игрока тебе +${b} ${ic("gem", 13)}, ему +${w} ${ic("gem", 13)}. Приглашено: <b>${n}</b></div><div style="display:flex;gap:8px;flex-wrap:wrap">${btn(ic("tg", 16) + " Отправить другу", "refshare", "", "")}${btn("Копировать ссылку", "refcopy", "", "o")}</div></div>`;
 }
 const _tAch1 = tAch;
-tAch = function () { if (!WM || Date.now() - WM.at > 30000) wmLoad(); return wmCard() + _tAch1(); };
+const TROPHY = `<svg viewBox="0 0 200 220" width="100%" height="100%"><defs><linearGradient id="tg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".45" stop-color="#ffc83a"/><stop offset="1" stop-color="#b9770e"/></linearGradient><linearGradient id="tg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a0b"/><stop offset=".5" stop-color="#e9ae2c"/><stop offset="1" stop-color="#7a4d08"/></linearGradient><radialGradient id="tg3" cx="50%" cy="40%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="206" rx="70" ry="9" fill="#000" opacity=".35"/><path d="M42 40 C6 40 8 96 52 104" fill="none" stroke="url(#tg2)" stroke-width="12" stroke-linecap="round"/><path d="M158 40 C194 40 192 96 148 104" fill="none" stroke="url(#tg2)" stroke-width="12" stroke-linecap="round"/><path d="M40 28 H160 C160 100 140 138 100 142 C60 138 40 100 40 28Z" fill="url(#tg1)"/><path d="M52 34 C54 96 70 126 92 136" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/><rect x="88" y="140" width="24" height="30" fill="url(#tg2)"/><path d="M62 192 H138 L128 170 H72Z" fill="url(#tg1)"/><rect x="56" y="190" width="88" height="16" rx="6" fill="url(#tg2)"/><path d="M100 50 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2Z" fill="#fff" opacity=".9"/><ellipse cx="100" cy="60" rx="60" ry="46" fill="url(#tg3)" opacity=".4"/></svg>`;
+function rHero() {
+  const tot = ACH.length + HACH.length, n = S.ach.length;
+  const tile = (i, l, v) => `<div class="rtile"><div class="rti">${ic(i, 22)}</div><div class="rtl">${l}</div><div class="rtv">${fmt(v)}</div></div>`;
+  return `<div class="rhero"><div class="rsn"></div>
+<div class="rhs">${ic("star", 18)}<span>НАГРАДЫ</span></div>
+<div class="rht"><div class="rhl">Открыто достижений</div><div class="rhn">${n}<span class="rhn2">/ ${tot}</span></div></div>
+<div class="rhtr">${TROPHY}</div></div>
+<div class="rchips"><div class="rchip">${ic("star", 20)}<b>Бонус +${2 * n}%</b></div><div class="rchip">${ic("cup", 20)}<b>Сеты ${S.sets.length}/${SETS.length}</b></div></div>
+<div class="rtiles">${tile("check", "Задания", ((S.wk && S.wk.done) ? S.wk.done.length : 0))}${tile("cup", "Ачивки", n)}${tile("star", "Звёзды", S.stars || 0)}${tile("crown", "Престиж", S.prest || 0)}</div>`;
+}
+tAch = function () { return rHero() + _tAch1().replace(/^<div class="t2"[^>]*>[^<]*<\/div>/, ""); };
 A.dlyget = async function () {
   await save(true); const r = await api("daily_claim", {}); if (r.error) { toast(r.error); await dlyLoad(); return render(); }
   adopt(r); DLY.can = false; DLY.streak = r.streak; toast("Награда за вход: +" + r.gems + " кристаллов"); try { hap("ok"); gsfx("win"); } catch (e) {} closeModal(); dlyDot(); render();
@@ -2061,7 +2072,7 @@ pnBlobs(); pnApply();
 { const _opt = A.opt; A.opt = function (e) { const sc = [...document.querySelectorAll(".sgr")].map(x => x.scrollLeft); const r = _opt.apply(this, arguments); requestAnimationFrame(() => document.querySelectorAll(".sgr").forEach((x, i) => { if (sc[i]) x.scrollLeft = sc[i]; })); return r; }; }
 // ---------- язык: русский / English (перевод интерфейса на лету)
 const EN = {
-"Пройти обучение":"Take the tutorial","Тапай по коту":"Tap the cat","Каждый тап даёт очки. Чем больше очков — тем быстрее растёт доход.":"Every tap gives points. The more points, the faster your income grows.","Покупай генераторы и улучшения: они приносят очки сами, даже когда ты не играешь.":"Buy generators and upgrades: they earn points even while you are away.","Открывай кейсы за очки и гемы — в них выпадают коты разной редкости.":"Open cases for points and gems to get cats of different rarities.","Достижения, задания и мировой арбуз — награды за прогресс.":"Achievements, quests and the world watermelon: rewards for progress.","Рулетка, карты, кубики и шахматы на 5 минут — в одиночку или вдвоём.":"Roulette, cards, dice and 5-minute chess, solo or head to head.","Тут ежедневная награда, друзья, кланы и настройки. Удачи!":"Daily reward, friends, clans and settings live here. Good luck!","Пропустить":"Skip","Далее":"Next","Начать играть":"Start playing",
+"Пройти обучение":"Take the tutorial","Тапай по коту":"Tap the cat","Каждый тап даёт очки. Чем больше очков — тем быстрее растёт доход.":"Every tap gives points. The more points, the faster your income grows.","Покупай генераторы и улучшения: они приносят очки сами, даже когда ты не играешь.":"Buy generators and upgrades: they earn points even while you are away.","Открывай кейсы за очки и гемы — в них выпадают коты разной редкости.":"Open cases for points and gems to get cats of different rarities.","Достижения, задания и сеты котов — награды за прогресс.":"Achievements, quests and the world watermelon: rewards for progress.","Рулетка, карты, кубики и шахматы на 5 минут — в одиночку или вдвоём.":"Roulette, cards, dice and 5-minute chess, solo or head to head.","Тут ежедневная награда, друзья, кланы и настройки. Удачи!":"Daily reward, friends, clans and settings live here. Good luck!","Пропустить":"Skip","Далее":"Next","Начать играть":"Start playing",
 "Игра":"Game","Магазин":"Shop","Кейсы":"Cases","Награды":"Rewards","Топ":"Top","Ещё":"More","Меню":"Menu","Казино":"Casino","Сообщество":"Community","Назад":"Back","← Назад":"← Back","← Казино":"← Casino",
 "Лидеры":"Leaders","Обмен":"Trade","Чат":"Chat","Друзья":"Friends","Кланы":"Clans","Сейчас":"Now","Сезон":"Season","Участники":"Members","Заявки":"Requests","Клан":"Clan","Все кланы":"All clans",
 "Улучшения":"Upgrades","Генераторы":"Generators","Настройки":"Settings","Информация":"Info","Оформление":"Appearance","Тема":"Theme","Цвет":"Color","Шрифт":"Font","Вибрация":"Vibration","Звуки кейсов":"Case sounds","Звуки игры (клики, покупки)":"Game sounds (taps, purchases)",
@@ -2174,7 +2185,7 @@ const TUT = [
   ["#coin", "Тапай по коту", "Каждый тап даёт очки. Чем больше очков — тем быстрее растёт доход.", 0],
   ['#nav [data-i="1"]', "Магазин", "Покупай генераторы и улучшения: они приносят очки сами, даже когда ты не играешь.", 0],
   ['#nav [data-i="2"]', "Кейсы", "Открывай кейсы за очки и гемы — в них выпадают коты разной редкости.", 0],
-  ['#nav [data-i="3"]', "Награды", "Достижения, задания и мировой арбуз — награды за прогресс.", 0],
+  ['#nav [data-i="3"]', "Награды", "Достижения, задания и сеты котов — награды за прогресс.", 0],
   ['#nav [data-i="6"]', "Казино", "Рулетка, карты, кубики и шахматы на 5 минут — в одиночку или вдвоём.", 0],
   ['#nav [data-a="drw"]', "Меню", "Тут ежедневная награда, друзья, кланы и настройки. Удачи!", 0],
 ];
