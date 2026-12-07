@@ -65,11 +65,14 @@ function announce(text) {
 }
 A.annx = function () { document.querySelectorAll(".ann").forEach(x => x.remove()); };
 let polling = false, maintA = null, maintArm = false;
+let newVer = false;
+function reloadNew() { try { sessionStorage.setItem("reloaded", "1"); } catch (e) {} if (dirty) { try { save(true); } catch (e) {} } setTimeout(() => { location.href = location.pathname + "?v=" + Date.now() + (location.hash || ""); }, 400); }
 async function pollNow() {
   if (!S || polling) return; polling = true;
   try {
     const r = await api("poll", {bc: lastBc});
     if (r && !r.error) {
+      if (r.bv && r.bv !== MY_BUILD && !newVer) { newVer = true; toast("Вышло обновление: потяни экран вниз, чтобы обновить"); }
       EVT = r.evt || null; CLB = r.clb || 0; evtBar(); if (r.an !== undefined) isAn = !!r.an; applyChaos(r.chaos); applyFloats(r.fl);
       maintA = r.maintA || null;       onlineN = r.online || 0; if (r.uc !== undefined && r.uc !== ucN) { try { await loadUcats(); } catch (e) {} } if (r.badges !== undefined) myBadges = r.badges;
       if (r.rev && r.rev > rev && !saving && !(r.grants && r.grants.length)) { dirty = true; save(true); }
@@ -2755,8 +2758,9 @@ function segFx() {
     if (pull >= 70) {
       busy = true; v.style.transform = "translateY(46px)"; p.style.transform = "translateY(10px) scale(1)"; p.style.opacity = 1; p.classList.add("spin");
       const t0 = Date.now(); try { await pollNow(); } catch (e) {}
+      if (newVer) { toast("Вышло обновление, перезапускаю игру…"); reloadNew(); return; }
       const w = 1000 - (Date.now() - t0); if (w > 0) await new Promise(r => setTimeout(r, w));
-      p.classList.remove("spin"); busy = false; toast("Обновлено");
+      p.classList.remove("spin"); busy = false; toast("Версия актуальна, данные обновлены");
     }
     v.style.transform = ""; p.style.opacity = 0; p.style.transform = "translateY(-70px) scale(.4)"; pull = 0;
     setTimeout(() => v.classList.remove("rel"), 700);

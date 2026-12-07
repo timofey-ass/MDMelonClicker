@@ -623,14 +623,9 @@ test("дуэли тапов: человек выигрывает ×1.9, авто
   assert.match((await call(B, "td_create", { stake: 500 })).error || "", /автокликер/);
 });
 
-test("события на поле: выдаются раз в несколько минут, дождь проверяет ритм", async () => {
-  const { call, sq } = await makeEnv();
+test("события на поле отключены", async () => {
+  const { call } = await makeEnv();
   await call(A, "save", { rev: 0, state: baseState({ pts: 1e6, total: 1e9 }) });
-  const r = await call(A, "fe_roll", {}); assert.ok(r.ev);
-  assert.equal((await call(A, "fe_roll", {})).ev.type, r.ev.type);
-  assert.match((await call(A, "fe_claim", { taps: [], pick: 0 })).error || "x", /Рано/);
-  sq.prepare("UPDATE kv SET v=json_set(v,'$.ts',?,'$.type','rain') WHERE k='fe1001'").run(Date.now() - 12500);
-  const bad = await call(A, "fe_claim", { taps: robot(40) }); assert.match(bad.error || "", /ритм/);
   assert.equal((await call(A, "fe_roll", {})).none, 1);
 });
 
