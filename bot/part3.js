@@ -143,8 +143,9 @@ A.prof = async function (e) {
   const stt = `<div class="t2" style="margin:2px 0 0;font-size:12px;color:${on ? "var(--good)" : "var(--out)"}">${on ? "● в игре сейчас" : (r.seen ? "был(а) " + agoS(r.seen) : "не в сети")}${r.ban === 2 ? ' · <span style="color:#ff5252">забанен</span>' : r.banned ? ' · <span style="color:#ff5252">мут в чате</span>' : ""}</div>`;
   const ex = (pf.bio ? `<div class="t2" style="margin:10px 8px 0;font-style:italic;color:var(--on)">«${esc(pf.bio)}»</div>` : "") + (fav.length ? `<div class="sec" style="margin:16px 0 8px;text-align:center">Витрина</div><div style="display:flex;gap:12px;justify-content:center">${fav.map(k => catEl(+k, 68, {})).join("")}</div>` : "") + ((r.achs || []).length ? `<div class="sec" style="margin:16px 0 8px;text-align:center">Достижения · ${r.achs.length}</div><div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center">${r.achs.map(id => { const a = ACH.find(x => x[0] === id); return a ? `<span style="font-size:11px;background:var(--sch);border-radius:10px;padding:3px 8px" title="${esc(a[2])}">${ic("cup", 12)} ${esc(a[1])}</span>` : ""; }).join("")}</div>` : "");
   const grid = `<div class="cgrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:16px">${rows.map(x => `<div style="background:var(--sch);border-radius:16px;padding:10px 6px;text-align:center"><div style="font-size:16px;font-weight:800">${x[1]}</div><div class="t2" style="font-size:11px;margin:2px 0 0">${x[0]}</div></div>`).join("")}</div>`;
+  const sm = (r.sets || []).map(k => { const s = SETS.find(x => x[0] === k); return s ? `<span class="chip" style="display:inline-flex;gap:5px;align-items:center;font-size:12px">${ic("cup", 14)}${esc(s[1])}</span>` : ""; }).join(""), smh = sm ? `<div class="sec" style="margin:16px 0 8px;text-align:center">Медали сетов · ${(r.sets || []).length}</div><div style="display:flex;flex-wrap:wrap;gap:5px;justify-content:center">${sm}</div>` : "";
   const adm2 = (isAdm || isMod) && r.bnimg ? `<div style="margin-top:8px">${btn("Убрать баннер игрока", "admbn", `data-i="${uid}"`, "o")}</div>` : "";
-  modal(bnr + `<div class="pfc">${wProf(wdOf(r))}${avh}<div class="t1" style="font-size:22px">${nm(r.name, r.badges)}</div>${plChip(r.pl)}<div class="t2" style="margin:2px 0 0">ID ${r.id}${isAdm ? " · " + (r.un ? `<a href="https://t.me/${r.un}" target="_blank" style="color:var(--pri)">@${esc(r.un)}</a>` : "без юзернейма") : ""}${r.clan ? ` · <span ${r.clanid ? `data-a="clview" data-i="${r.clanid}" style="cursor:pointer;color:var(--pri)"` : ""}><span style="${nsCss("~" + (r.clanst || ""))}">${esc(r.clan)}</span>${cbdg(r.clanb, 13)}</span>` : ""}</div>${stt}${r.eq >= 0 ? `<div class="t2" style="margin:6px 0 0;font-size:12px">Сейчас с котом: <span class="rar${ITEMS[r.eq][2]}">${esc(ITEMS[r.eq][1])}</span></div>` : ""}${bnc}<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">${bch}</div>${ex}${tr}${frb}${own ? wSel() : ""}${invh}${grid}${adm2}${adm}<div style="margin-top:16px;text-align:center">${btn("Закрыть", "mclose", "", "t")}</div></div>`);
+  modal(bnr + `<div class="pfc">${wProf(wdOf(r))}${avh}<div class="t1" style="font-size:22px">${nm(r.name, r.badges)}</div>${plChip(r.pl)}<div class="t2" style="margin:2px 0 0">ID ${r.id}${isAdm ? " · " + (r.un ? `<a href="https://t.me/${r.un}" target="_blank" style="color:var(--pri)">@${esc(r.un)}</a>` : "без юзернейма") : ""}${r.clan ? ` · <span ${r.clanid ? `data-a="clview" data-i="${r.clanid}" style="cursor:pointer;color:var(--pri)"` : ""}><span style="${nsCss("~" + (r.clanst || ""))}">${esc(r.clan)}</span>${cbdg(r.clanb, 13)}</span>` : ""}</div>${stt}${r.eq >= 0 ? `<div class="t2" style="margin:6px 0 0;font-size:12px">Сейчас с котом: <span class="rar${ITEMS[r.eq][2]}">${esc(ITEMS[r.eq][1])}</span></div>` : ""}${bnc}<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">${bch}</div>${ex}${smh}${tr}${frb}${own ? wSel() : ""}${invh}${grid}${adm2}${adm}<div style="margin-top:16px;text-align:center">${btn("Закрыть", "mclose", "", "t")}</div></div>`);
 };
 const BNR = ["linear-gradient(135deg,#ff9a3c,#ff3d6e)", "linear-gradient(135deg,#43e97b,#38f9d7)", "linear-gradient(135deg,#4facfe,#7b5cff)", "linear-gradient(135deg,#f6d365,#fda085)", "linear-gradient(135deg,#a18cd1,#fbc2eb)", "linear-gradient(135deg,#232526,#5a5f66)", "linear-gradient(135deg,#00c6ff,#0072ff)", "linear-gradient(135deg,#f953c6,#b91d73)"];
 A.setbn = async function (e) { S.bn = +e.dataset.k; mark(); save(true); await api("bn_set", {img: ""}); A.prof({dataset: {i: me.id}}); };
@@ -597,7 +598,7 @@ A.catinfo = function (e) {
   const mo = modal(`<div style="text-align:center"><div class="t1" style="font-size:22px;color:${RC[r]}">${ho ? "★ " : ""}${esc(it[1])}</div><div style="margin:14px auto;width:220px;max-width:70vw">${catEl(i, 220, {holo: ho})}</div></div>` +
     row("Редкость", `<span style="color:${RC[r]};font-weight:700">${RARS[r][0]}</span>`) + row("Бонус", bonus) + row("У тебя", o ? "×" + o + (ho ? " · голограмма" : "") : "нет") + row("Создатель", cr) + (ITEMS[i][6] && LORE[ITEMS[i][6]] ? `<div class="t2" style="font-size:12px;font-style:italic;margin:8px 0 0;line-height:1.4">${LORE[ITEMS[i][6]]}</div>` : "") + reqInfo(i) +
     (isAdm && i >= BASE_N ? `<div class="t2" style="margin:10px 0 0;font-size:12px">Админ: изменить редкость</div>${wsRarChips(r, "ucrar", i)}<button class="btn o" style="width:100%;justify-content:center;color:#ff5252" data-a="ucdel" data-i="${i}">🗑 Удалить кота из игры</button>` : "") +
-    `<div style="display:flex;gap:10px;margin-top:14px">${btn("Закрыть", "mclose", "", "t")}${o ? btn(+S.eq === i ? "Снять с монеты" : "На монету", "catequip", `data-i="${i}"`) : ""}</div>`);
+    `<div style="display:flex;gap:10px;margin-top:14px">${btn("Закрыть", "mclose", "", "t")}${o ? btn(+S.eq === i ? "Снять с монеты" : "На монету", "catequip", `data-i="${i}"`) : ""}</div>${o ? `<div style="margin-top:8px">${btn(((myPf.fav || []).includes(i) ? "Убрать с полки" : "На полку профиля"), "catshelf", `data-i="${i}"`, "o")}</div>` : ""}`);
   mo.style.alignItems = "center"; const c = mo.firstChild; c.style.borderRadius = "28px"; c.style.width = "calc(100% - 32px)"; c.style.padding = "20px 18px"; c.style.animation = "catpop .25s ease-out";
 };
 A.catequip = function (e) { closeModal(); A.equip(e); };
@@ -2382,14 +2383,26 @@ function encGrp(i) {
   if (i >= BASE_N) return "ws"; if (i >= 70 && i <= 72) return "adm";
   for (const [key] of SETS) if (setIdx(key).includes(i)) return key; return "misc";
 }
-let encF = "all";
+let encF = "all", encR = -1;
+function albumHero(gr, tot, have) {
+  const pc = tot ? Math.round(have / tot * 100) : 0, rc = {};
+  for (const k in gr) for (const i of gr[k]) { const r = ITEMS[i][2]; (rc[r] = rc[r] || [0, 0])[1]++; if ((i + "") in S.inv) rc[r][0]++; }
+  const rs = Object.keys(rc).map(Number).sort((a, b) => a - b);
+  const medals = SETS.map(([key, nm]) => { const dn = S.sets.includes(key); return `<div class="amd${dn ? " on" : ""}" title="${esc(nm)}"><div class="amc">${ic(dn ? "cup" : "lock", 20)}</div><span>${esc(nm)}</span></div>`; }).join("");
+  const fav = ((typeof myPf === "object" && myPf.fav) || []).filter(k => ITEMS[k]);
+  const shelf = [0, 1, 2].map(k => fav[k] !== undefined ? `<div class="ash" data-a="catinfo" data-i="${fav[k]}">${catEl(+fav[k], 64, {holo: S.holo.includes(+fav[k])})}</div>` : `<div class="ash e" data-a="pfed">${ic("star", 22)}</div>`).join("");
+  return `<div class="ahero"><div class="aring" style="--p:${pc}"><div class="aring2"><b>${pc}%</b><span>${have} / ${tot}</span></div></div><div class="agrow"><div class="t1" style="font-size:18px;color:#fff">Твой альбом</div><div class="t2" style="margin:2px 0 8px;font-size:12px;color:#e6dccf">Собирай всех котов, закрывай сеты и ставь редких на полку: её видят в профиле.</div><div class="ashelf">${shelf}</div></div></div>
+<div class="arar">${[["all", -1, "Все"]].concat(rs.map(r => ["r", r, RARS[r][0]])).map(([t, r, n]) => `<button class="chip${encR === r ? " p" : ""}" data-a="encr" data-k="${r}" style="${r >= 0 ? "border-left:4px solid " + RC[r] + ";" : ""}border-top:0;border-right:0;border-bottom:0;font-family:inherit">${n}${r >= 0 ? " " + rc[r][0] + "/" + rc[r][1] : ""}</button>`).join("")}</div>
+<div class="sec">Медали сетов</div><div class="amds">${medals}</div>`;
+}
+A.encr = function (e) { encR = +e.dataset.k; render(); };
 function encPage() {
   const gr = {}; ENC_G.forEach(g => gr[g[0]] = []); let tot = 0, have = 0;
   for (let i = 0; i < ITEMS.length; i++) { const g = encGrp(i); if (!g || !gr[g]) continue; gr[g].push(i); tot++; if ((i + "") in S.inv) have++; }
-  let h = `<div class="card col"><div class="t1" style="display:flex;align-items:center;gap:8px;color:var(--pri)">${ic("cat", 20)} Энциклопедия котов</div><div class="t2" style="margin:0;font-size:12px">Все коты игры по коллекциям. Нажми на кота, чтобы увидеть подробности. Открыто ${have} из ${tot}.</div>${bar(have / Math.max(1, tot))}<div class="seg" style="margin:4px 0 0">${[["all", "Все"], ["have", "Есть"], ["no", "Нет"]].map(([k, l]) => `<button class="${encF === k ? "on" : ""}" data-a="encf" data-k="${k}">${l}</button>`).join("")}</div></div>`;
+  let h = albumHero(gr, tot, have) + `<div class="card col"><div class="t1" style="display:flex;align-items:center;gap:8px;color:var(--pri)">${ic("cat", 20)} Альбом котов</div><div class="t2" style="margin:0;font-size:12px">Все коты игры по коллекциям. Нажми на кота, чтобы увидеть подробности. Открыто ${have} из ${tot}.</div>${bar(have / Math.max(1, tot))}<div class="seg" style="margin:4px 0 0">${[["all", "Все"], ["have", "Есть"], ["no", "Нет"]].map(([k, l]) => `<button class="${encF === k ? "on" : ""}" data-a="encf" data-k="${k}">${l}</button>`).join("")}</div></div>`;
   for (const [key, nm, src] of ENC_G) {
     const all = gr[key]; if (!all.length) continue; const hv = all.filter(i => (i + "") in S.inv).length;
-    let ids = all.filter(i => encF === "all" || (encF === "have") === ((i + "") in S.inv)).sort((a, b) => ITEMS[b][2] - ITEMS[a][2] || a - b); if (!ids.length) continue;
+    let ids = all.filter(i => (encR < 0 || ITEMS[i][2] === encR) && (encF === "all" || (encF === "have") === ((i + "") in S.inv))).sort((a, b) => ITEMS[b][2] - ITEMS[a][2] || a - b); if (!ids.length) continue;
     const more = 0;
     h += `<div class="sec" style="display:flex;align-items:center"><span class="grow" style="margin:0">${nm}</span><span class="chip">${hv}/${all.length}</span></div><div class="t2" style="margin:0 4px 6px;font-size:11px">Где добыть: ${src}</div><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">` +
       ids.map(i => { const o = (i + "") in S.inv, r = ITEMS[i][2]; return `<div class="cell${o ? " fxc" : ""}${o ? reqCls(i) : ""}" data-a="catinfo" data-i="${i}" style="${o ? "" : "opacity:.55"}"><div style="${o ? "" : "filter:grayscale(1) brightness(.7)"}">${catEl(i, 52, {holo: S.holo.includes(i), fx: o})}</div><span style="color:${RC[r]}">${esc(ITEMS[i][1])}</span><span style="color:var(--onv);font-weight:500;font-size:9px">${RARS[r][0]}</span></div>`; }).join("") + `</div>` + (more ? `<div class="t2" style="text-align:center;margin:6px">…и ещё ${more}</div>` : "");
@@ -2777,3 +2790,23 @@ function segFx() {
     setTimeout(() => v.classList.remove("rel"), 700);
   }, {passive: true});
 }
+
+A.catshelf = async function (e) {
+  const i = +e.dataset.i; closeModal();
+  if (!myPf.fav) { const r = await api("profile", {uid: me.id}); myPf = r && r.pf ? r.pf : {}; }
+  const f = (myPf.fav || []).slice(), k = f.indexOf(i);
+  if (k >= 0) f.splice(k, 1); else { if (f.length >= 3) f.shift(); f.push(i); }
+  const r = await api("pf_set", {bio: myPf.bio || "", fav: f}); if (r.error) return toast(r.error);
+  myPf = {bio: r.bio, fav: r.fav}; toast(k >= 0 ? "Убран с полки" : "Поставлен на полку"); render();
+};
+
+// ===== динамика на главном экране: плывущий доход, пульс баланса
+setInterval(() => {
+  if (document.hidden || tab !== 0 || document.querySelector(".mdl")) return;
+  const f = document.getElementById("field"), c = cps(); if (!f || !(c > 0)) return;
+  const el = document.createElement("div"), a = Math.random() * Math.PI * 2, r = 105 + Math.random() * 45;
+  el.className = "pfl"; el.textContent = "+" + fmt(c / 4);
+  el.style.cssText = `left:calc(50% + ${Math.cos(a) * r}px);top:calc(50% + ${Math.sin(a) * r * .8}px)`;
+  f.appendChild(el); setTimeout(() => el.remove(), 1700);
+  const pt = document.getElementById("c-pts"); if (pt) { pt.classList.remove("pop"); void pt.offsetWidth; pt.classList.add("pop"); }
+}, 1100);
