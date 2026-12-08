@@ -102,6 +102,7 @@ function row(icon, t1, t2, rightHtml, click) { return `<div class="card ${click 
 
 // ---------- render
 function patchView(v, html) {
+  if (tab !== 0 && typeof grpCards === "function") html = grpCards(html);
   const t = document.createElement("div"); t.innerHTML = html; const pk0 = v._pk;
   const a = Array.from(v.children), b = Array.from(t.children);
   const key = tab + ":" + (typeof moreSub !== "undefined" ? moreSub : 0) + ":" + (typeof sub !== "undefined" ? sub : 0) + ":" + (typeof cz !== "undefined" ? cz.sub : 0);

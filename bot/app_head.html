@@ -1000,3 +1000,12 @@ button:focus-visible,[data-a]:focus-visible{outline:2px solid var(--pri);outline
 @keyframes pflup{0%{opacity:0;transform:translate(-50%,-30%) scale(.6)}20%{opacity:1;transform:translate(-50%,-60%) scale(1.1)}100%{opacity:0;transform:translate(-50%,-190%) scale(.9)}}
 @media (prefers-reduced-motion:reduce){#field::before,#field::after,#coin>*{animation:none!important}}
 </style>
+<style id="grp">
+.gml>.card{border-radius:8px;margin:0!important;box-shadow:none;border:0;background:color-mix(in srgb,var(--sc) calc(var(--pa)*1%),transparent)}
+.gml>.card.p{background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 30%,var(--prc)),var(--prc))}
+.gml>.card:first-child{border-radius:28px 28px 8px 8px}.gml>.card:last-child{border-radius:8px 8px 28px 28px}
+.rhero+.card,.rhero+.gml{margin-top:0}
+.rhero~.card{margin:3px 0 0;border-radius:8px}
+.rhero+.card{border-radius:28px 28px 8px 8px}
+.rhero~.card:last-of-type{border-radius:8px 8px 28px 28px}
+</style>

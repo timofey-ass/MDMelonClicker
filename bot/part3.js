@@ -1834,13 +1834,12 @@ const _tAch1 = tAch;
 const TROPHY = `<svg viewBox="0 0 200 220" width="100%" height="100%"><defs><linearGradient id="tg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:color-mix(in srgb,var(--pri),#fff 75%)"/><stop offset=".45" style="stop-color:var(--pri)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--pri),#000 50%)"/></linearGradient><linearGradient id="tg2" x1="0" y1="0" x2="1" y2="0"><stop offset="0" style="stop-color:color-mix(in srgb,var(--pri),#000 55%)"/><stop offset=".5" style="stop-color:color-mix(in srgb,var(--pri),#fff 10%)"/><stop offset="1" style="stop-color:color-mix(in srgb,var(--pri),#000 60%)"/></linearGradient><radialGradient id="tg3" cx="50%" cy="40%"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><ellipse cx="100" cy="206" rx="70" ry="9" fill="#000" opacity=".35"/><path d="M42 40 C6 40 8 96 52 104" fill="none" stroke="url(#tg2)" stroke-width="12" stroke-linecap="round"/><path d="M158 40 C194 40 192 96 148 104" fill="none" stroke="url(#tg2)" stroke-width="12" stroke-linecap="round"/><path d="M40 28 H160 C160 100 140 138 100 142 C60 138 40 100 40 28Z" fill="url(#tg1)"/><path d="M52 34 C54 96 70 126 92 136" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="7" stroke-linecap="round"/><rect x="88" y="140" width="24" height="30" fill="url(#tg2)"/><path d="M62 192 H138 L128 170 H72Z" fill="url(#tg1)"/><rect x="56" y="190" width="88" height="16" rx="6" fill="url(#tg2)"/><path d="M100 50 l7 15 16 2 -12 11 3 16 -14 -8 -14 8 3 -16 -12 -11 16 -2Z" fill="#fff" opacity=".9"/><ellipse cx="100" cy="60" rx="60" ry="46" fill="url(#tg3)" opacity=".4"/></svg>`;
 function rHero() {
   const tot = ACH.length + HACH.length, n = S.ach.length;
-  const tile = (i, l, v) => `<div class="rtile"><div class="rti">${ic(i, 22)}</div><div class="rtl">${l}</div><div class="rtv">${fmt(v)}</div></div>`;
+  const rrow = (i, t, s, v, a) => `<div class="card${a ? " click" : ""}" ${a || ""}><div class="circ">${ic(i, 26)}</div><div class="grow"><div class="t1">${t}</div><div class="t2" style="margin:0">${s}</div></div><b style="font-size:17px;color:var(--pri)">${v}</b>${a ? ic("arrow", 20) : ""}</div>`;
   return `<div class="rhero"><div class="rsn"></div>
 <div class="rhs">${ic("star", 18)}<span>НАГРАДЫ</span></div>
 <div class="rht"><div class="rhl">Открыто достижений</div><div class="rhn">${n}<span class="rhn2">/ ${tot}</span></div></div>
-<div class="rhtr">${TROPHY}</div></div>
-<div class="rchips"><div class="rchip">${ic("star", 20)}<b>Бонус +${2 * n}%</b></div><div class="rchip">${ic("cup", 20)}<b>Сеты ${S.sets.length}/${SETS.length}</b></div></div>
-<div class="rtiles">${tile("check", "Задания", ((S.wk && S.wk.done) ? S.wk.done.length : 0))}${tile("cup", "Ачивки", n)}${tile("star", "Звёзды", S.stars || 0)}${tile("crown", "Престиж", S.prest || 0)}</div>`;
+<div class="rhtr">${TROPHY}</div></div>` +
+  rrow("star", "Бонус от наград", "ко всему в игре", "+" + 2 * n + "%") + rrow("cup", "Сеты котов", "собрано сетов", S.sets.length + " / " + SETS.length, 'data-a="mnu" data-k="enc"') + rrow("check", "Задания недели", "выполнено", (S.wk && S.wk.done) ? S.wk.done.length : 0) + rrow("star", "Звёзды", "собрано", S.stars || 0) + rrow("crown", "Перерождения", "престиж", S.prest || 0);
 }
 tAch = function () { return rHero() + _tAch1().replace(/^<div class="t2"[^>]*>[^<]*<\/div>/, ""); };
 A.dlyget = async function () {
@@ -2388,12 +2387,12 @@ function albumHero(gr, tot, have) {
   const pc = tot ? Math.round(have / tot * 100) : 0, rc = {};
   for (const k in gr) for (const i of gr[k]) { const r = ITEMS[i][2]; (rc[r] = rc[r] || [0, 0])[1]++; if ((i + "") in S.inv) rc[r][0]++; }
   const rs = Object.keys(rc).map(Number).sort((a, b) => a - b);
-  const medals = SETS.map(([key, nm]) => { const dn = S.sets.includes(key); return `<div class="amd${dn ? " on" : ""}" title="${esc(nm)}"><div class="amc">${ic(dn ? "cup" : "lock", 20)}</div><span>${esc(nm)}</span></div>`; }).join("");
+  const medals = SETS.map(([key, nm, , bn]) => { const dn = S.sets.includes(key), ids = setIdx(key), hv = ids.filter(i => (i + "") in S.inv).length; return `<div class="card click${dn ? " p" : ""}" data-a="set" data-i="${key}"><div class="circ" style="${dn ? "background:var(--pri);color:var(--onpri)" : ""}">${ic(dn ? "cup" : "lock", 26)}</div><div class="grow"><div class="t1">${esc(nm)}</div><div class="t2" style="margin:0">+${bn}% ко всему · ${hv}/${ids.length} котов</div></div>${ic("arrow", 20)}</div>`; }).join("");
   const fav = ((typeof myPf === "object" && myPf.fav) || []).filter(k => ITEMS[k]);
   const shelf = [0, 1, 2].map(k => fav[k] !== undefined ? `<div class="ash" data-a="catinfo" data-i="${fav[k]}">${catEl(+fav[k], 64, {holo: S.holo.includes(+fav[k])})}</div>` : `<div class="ash e" data-a="pfed">${ic("star", 22)}</div>`).join("");
   return `<div class="ahero"><div class="aring" style="--p:${pc}"><div class="aring2"><b>${pc}%</b><span>${have} / ${tot}</span></div></div><div class="agrow"><div class="t1" style="font-size:18px;color:#fff">Твой альбом</div><div class="t2" style="margin:2px 0 8px;font-size:12px;color:#e6dccf">Собирай всех котов, закрывай сеты и ставь редких на полку: её видят в профиле.</div><div class="ashelf">${shelf}</div></div></div>
 <div class="arar">${[["all", -1, "Все"]].concat(rs.map(r => ["r", r, RARS[r][0]])).map(([t, r, n]) => `<button class="chip${encR === r ? " p" : ""}" data-a="encr" data-k="${r}" style="${r >= 0 ? "border-left:4px solid " + RC[r] + ";" : ""}border-top:0;border-right:0;border-bottom:0;font-family:inherit">${n}${r >= 0 ? " " + rc[r][0] + "/" + rc[r][1] : ""}</button>`).join("")}</div>
-<div class="sec">Медали сетов</div><div class="amds">${medals}</div>`;
+<div class="sec">Медали сетов</div><div class="gml">${medals}</div>`;
 }
 A.encr = function (e) { encR = +e.dataset.k; render(); };
 function encPage() {
@@ -2810,3 +2809,11 @@ setInterval(() => {
   f.appendChild(el); setTimeout(() => el.remove(), 1700);
   const pt = document.getElementById("c-pts"); if (pt) { pt.classList.remove("pop"); void pt.offsetWidth; pt.classList.add("pop"); }
 }, 1100);
+
+// ===== единый стиль: подряд идущие карточки склеиваются в группу (как в казино)
+function grpCards(h) {
+  const t = document.createElement("template"); t.innerHTML = h; let run = [];
+  const flush = () => { if (run.length > 1) { const g = document.createElement("div"); g.className = "gml"; run[0].before(g); run.forEach(x => g.appendChild(x)); } run = []; };
+  for (const k of [...t.content.children]) { if (k.classList.contains("card") && !k.classList.contains("col") && !k.hasAttribute("id")) run.push(k); else flush(); }
+  flush(); return t.innerHTML;
+}
