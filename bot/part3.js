@@ -254,10 +254,10 @@ function lbPrize() {
   return `<div class="card col lbprize"><i class="lbsp" style="left:46%;top:10px"></i><i class="lbsp" style="left:72%;top:44px;animation-delay:.7s"></i><i class="lbsp" style="left:90%;top:12px;animation-delay:1.3s"></i><i class="lbsp" style="left:30%;top:58px;animation-delay:1.9s"></i><div style="display:flex;gap:10px;align-items:center"><div class="lbpimg" style="background-image:url(${img})"></div><div class="grow"><div class="lbtt">Золотой лидер ${bdg("l", 14)}</div><div class="t2" style="margin:1px 0 3px;font-size:11px;line-height:1.25">3 дня на 1 месте = Золотой кот и значок</div>${st}</div></div>${bar(Math.max(0, Math.min(1, f)))}</div>`;
 }
 tTop = function () {
-  let h = `<div class="seg"><button class="${sub === 0 ? "on" : ""}" data-a="sub" data-i="0">Лидеры</button><button class="${sub === 1 ? "on" : ""}" data-a="sub" data-i="1">Обмен</button><button class="${sub === 2 ? "on" : ""}" data-a="sub" data-i="2">Чат</button><button class="${sub === 3 ? "on" : ""}" data-a="sub" data-i="3">Друзья</button><button class="${sub === 4 ? "on" : ""}" data-a="sub" data-i="4">Кланы</button></div>`;
+  let h = `<div class="seg"><button class="${sub === 0 ? "on" : ""}" data-a="sub" data-i="0">Лидеры</button><button class="${sub === 1 ? "on" : ""}" data-a="sub" data-i="1">Обмен</button><button class="${sub === 2 ? "on" : ""}" data-a="sub" data-i="2">Главная</button><button class="${sub === 3 ? "on" : ""}" data-a="sub" data-i="3">Друзья</button><button class="${sub === 4 ? "on" : ""}" data-a="sub" data-i="4">Кланы</button></div>`;
   if (sub >= 3) { if (!soc.at || Date.now() - soc.at > 20000) socLoad(); return h + tSocial(); }
   if (sub === 2) {
-    return h + `<div class="t2" style="margin:0 4px 6px;display:flex;align-items:center;gap:6px"><span style="width:8px;height:8px;border-radius:50%;background:var(--good)"></span>Общий чат · в игре ${onlineN || 1}</div><div id="chatlist" class="chatlist">${chatHtml()}</div><div style="display:flex;gap:8px;margin-top:8px"><input id="chatin" data-keep="chat" maxlength="200" placeholder="Сообщение" autocomplete="off">${btn(ic("up", 18), "csend", 'style="width:48px;padding:0;justify-content:center"')}</div><div class="card tgc" data-a="tgchat" style="margin-top:12px;cursor:pointer"><div class="circ" style="width:42px;height:42px;color:var(--pri)">${ic("tg", 22)}</div><div class="grow"><div class="t1">Заходи в ТГ чат</div><div class="t2" style="margin:0">Общаемся, делимся находками и новостями</div></div>${btn("Открыть", "tgchat", "", "o")}</div>`;
+    return h + `<div class="t2" style="text-align:center;margin:40px 0">Пока пусто</div>`;
   }
   if (sub === 0) {
     h += `<div class="card"><div class="grow"><div class="t1" style="display:flex;align-items:center;gap:8px">${ic("medal", 18)}Таблица лидеров</div><div class="t2">Монеты на данный момент, траты в казино тоже считаются</div></div>${btn("Обновить", "reloadtop")}</div>`;
@@ -713,7 +713,7 @@ offerCard = function (o, mineF) {
 const _tTopT = tTop;
 tTop = function () {
   if (sub !== 1) return _tTopT();
-  const seg = `<div class="seg"><button data-a="sub" data-i="0">Лидеры</button><button class="on" data-a="sub" data-i="1">Обмен</button><button data-a="sub" data-i="2">Чат</button><button data-a="sub" data-i="3">Друзья</button><button data-a="sub" data-i="4">Кланы</button></div>`;
+  const seg = `<div class="seg"><button data-a="sub" data-i="0">Лидеры</button><button class="on" data-a="sub" data-i="1">Обмен</button><button data-a="sub" data-i="2">Главная</button><button data-a="sub" data-i="3">Друзья</button><button data-a="sub" data-i="4">Кланы</button></div>`;
   let h = mback + seg;
   if (!offData) return h + `<div class="skw"><i class="skl"></i><i class="skl"></i><i class="skl s"></i></div>`;
   const mine = offData.filter(o => o.seller === me.id), oth = offData.filter(o => o.seller !== me.id), canL = oth.filter(o => (S.inv[o.want + ""] || 0) >= 1);
@@ -1413,6 +1413,7 @@ function drwFill() {
   drwEl.querySelector(".drp").innerHTML = `<div class="drh"><div class="dra">${av}</div><button class="drt" data-a="ltheme" aria-label="Тема">${ic(lt ? "moon" : "sun", 26)}</button></div>
     <div class="drn">${nm(me.name, myBadges)}</div><div class="dru">${u.username ? "@" + esc(u.username) : "ID " + me.id}</div>
     <div class="drl">${it("podium", "Сообщество", "com")}${it("cat", "Энциклопедия", "enc")}${it("cube", "Мастерская", "ws")}<div class="drd"></div>${it("tune", "Настройки", "set")}${it("check", "Информация", "info")}${isAdm ? it("crown", "Админка", "adm") : isAn ? it("crown", "Админка · анархия", "adm") : isMod ? it("crown", "Модерация", "adm") : ""}</div>
+    <button class="adc" data-a="tgchat"><div class="adt">${ic("tg", 26)}</div><div><b>Заходи в ТГ чат</b><span>Общаемся, делимся находками и новостями</span></div></button>
     ${isApp() ? "" : `<button class="adc" data-a="adweb"><div class="adm"></div><div><b>Скачай приложение</b><span>Играй без Telegram, на весь экран</span></div></button>`}
     <div class="drv">MDMelonClicker v${CHANGES[0][0]}</div>`;
 }
