@@ -1413,8 +1413,8 @@ function drwFill() {
   drwEl.querySelector(".drp").innerHTML = `<div class="drh"><div class="dra">${av}</div><button class="drt" data-a="ltheme" aria-label="Тема">${ic(lt ? "moon" : "sun", 26)}</button></div>
     <div class="drn">${nm(me.name, myBadges)}</div><div class="dru">${u.username ? "@" + esc(u.username) : "ID " + me.id}</div>
     <div class="drl">${it("podium", "Сообщество", "com")}${it("cat", "Энциклопедия", "enc")}${it("cube", "Мастерская", "ws")}<div class="drd"></div>${it("tune", "Настройки", "set")}${it("check", "Информация", "info")}${isAdm ? it("crown", "Админка", "adm") : isAn ? it("crown", "Админка · анархия", "adm") : isMod ? it("crown", "Модерация", "adm") : ""}</div>
-    <button class="adc" data-a="tgchat"><div class="adt">${ic("tg", 26)}</div><div><b>Заходи в ТГ чат</b><span>Общаемся, делимся находками и новостями</span></div></button>
-    ${isApp() ? "" : `<button class="adc" data-a="adweb"><div class="adm"></div><div><b>Скачай приложение</b><span>Играй без Telegram, на весь экран</span></div></button>`}
+    <button class="adc hot" data-a="tgchat"><div class="adt">${ic("tg", 26)}</div><div class="adx"><span class="adbd"><i></i>ЖИВОЙ ЧАТ</span><b>Заходи в ТГ чат</b><span>Обмены, секреты и новости игры раньше всех</span></div><div class="adgo">${ic("arrow", 20)}</div></button>
+    ${isApp() ? "" : `<button class="adc" data-a="adweb"><div class="adm"></div><div class="adx"><span class="adbd nw">НОВОЕ</span><b>Скачай приложение</b><span>На весь экран, быстрее и без Telegram</span></div><div class="adgo">${ic("arrow", 20)}</div></button>`}
     <div class="drv">MDMelonClicker v${CHANGES[0][0]}</div>`;
 }
 function drwOpen(on) {

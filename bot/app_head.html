@@ -1017,3 +1017,23 @@ button:focus-visible,[data-a]:focus-visible{outline:2px solid var(--pri);outline
 .gml+.sec,.card+.sec{margin-top:6px!important}
 </style>
 <style>.adc .adt{flex:none;width:52px;height:52px;border-radius:50%;background:var(--pri);color:var(--onpri);display:flex;align-items:center;justify-content:center}.adc b{display:block;font-size:15px}.adc span{font-size:12px;opacity:.85}</style>
+<style id="ads">
+.adc{position:relative;overflow:hidden;padding:14px 14px 14px 12px!important;box-shadow:0 6px 18px rgba(0,0,0,.35),inset 0 0 0 1px color-mix(in srgb,var(--pri) 25%,transparent)}
+.adc::before{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-18deg);animation:adshine 4.5s var(--ef) infinite}
+@keyframes adshine{0%,55%{left:-60%}100%{left:130%}}
+.adc.hot{background:linear-gradient(135deg,color-mix(in srgb,var(--pri) 38%,var(--prc)),var(--prc));animation:adpulse 2.6s ease-in-out infinite}
+@keyframes adpulse{0%,100%{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 0 color-mix(in srgb,var(--pri) 45%,transparent)}50%{box-shadow:0 6px 18px rgba(0,0,0,.35),0 0 0 6px transparent}}
+.adc.hot .adt{animation:adfly 2.4s var(--sp-def) infinite alternate;box-shadow:0 0 18px color-mix(in srgb,var(--pri) 70%,transparent)}
+@keyframes adfly{from{transform:translate(-2px,2px) rotate(-6deg)}to{transform:translate(2px,-2px) rotate(6deg)}}
+.adx{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.adx b{font-size:16px;line-height:1.15;color:#fff}.adx>span:not(.adbd){font-size:12px;opacity:.9;line-height:1.3}
+.adbd{align-self:flex-start;display:inline-flex;align-items:center;gap:5px;font-size:10px!important;font-weight:800;letter-spacing:1.2px;padding:2px 8px;border-radius:10px;background:rgba(0,0,0,.28);color:var(--onprc);opacity:1!important;margin-bottom:3px}
+.adbd i{width:7px;height:7px;border-radius:50%;background:#5cff8a;box-shadow:0 0 8px #5cff8a;animation:adlive 1.2s ease-in-out infinite}
+@keyframes adlive{50%{opacity:.35;transform:scale(.7)}}
+.adbd.nw{background:var(--pri);color:var(--onpri)}
+.adgo{flex:none;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;transition:transform var(--d-fast) var(--sp-fast)}
+.adc:active .adgo{transform:translateX(4px)}
+.adc .adm{animation:adb 4s steps(1,end) infinite,adbounce 2.2s var(--sp-def) infinite alternate}
+@keyframes adbounce{from{transform:translateY(2px)}to{transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.adc::before,.adc.hot,.adc.hot .adt,.adc .adm,.adbd i{animation:none!important}}
+</style>
