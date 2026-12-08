@@ -1838,8 +1838,8 @@ function rHero() {
   return `<div class="rhero"><div class="rsn"></div>
 <div class="rhs">${ic("star", 18)}<span>НАГРАДЫ</span></div>
 <div class="rht"><div class="rhl">Открыто достижений</div><div class="rhn">${n}<span class="rhn2">/ ${tot}</span></div></div>
-<div class="rhtr">${TROPHY}</div></div>` +
-  rrow("star", "Бонус от наград", "ко всему в игре", "+" + 2 * n + "%") + rrow("cup", "Сеты котов", "собрано сетов", S.sets.length + " / " + SETS.length, 'data-a="mnu" data-k="enc"') + rrow("check", "Задания недели", "выполнено", (S.wk && S.wk.done) ? S.wk.done.length : 0) + rrow("star", "Звёзды", "собрано", S.stars || 0) + rrow("crown", "Перерождения", "престиж", S.prest || 0);
+<div class="rhtr">${TROPHY}</div></div><div class="gml">` +
+  rrow("star", "Бонус от наград", "ко всему в игре", "+" + 2 * n + "%") + rrow("cup", "Сеты котов", "собрано сетов", S.sets.length + " / " + SETS.length, 'data-a="mnu" data-k="enc"') + rrow("check", "Задания недели", "выполнено", (S.wk && S.wk.done) ? S.wk.done.length : 0) + rrow("star", "Звёзды", "собрано", S.stars || 0) + rrow("crown", "Перерождения", "престиж", S.prest || 0) + `</div><div class="sec">Достижения</div>`;
 }
 tAch = function () { return rHero() + _tAch1().replace(/^<div class="t2"[^>]*>[^<]*<\/div>/, ""); };
 A.dlyget = async function () {
