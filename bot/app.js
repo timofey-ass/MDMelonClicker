@@ -101,7 +101,14 @@ const circ = (icon, sz) => `<div class="circ" style="${sz ? `width:${sz}px;heigh
 function row(icon, t1, t2, rightHtml, click) { return `<div class="card ${click ? "click" : ""}" ${click || ""}>${circ(icon)}<div class="grow"><div class="t1">${t1}</div><div class="t2">${t2}</div></div>${rightHtml || ""}</div>`; }
 
 // ---------- render
+const infEsc = d => d.replace(/<[^>]+>/g, "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+function infoize(html) {
+  if (tab === 6) html = html.replace(/<div class="t2" style="margin:(?:2px 0 0|0);font-size:12px;font-weight:500">([\s\S]*?)<\/div>/g, (m, d) => `<span class="ibtn s" data-a="inf" data-t="${infEsc(d)}">i</span>`);
+  if (tab === 2) html = html.replace(/(<div class="t1">[^<]*)(<\/div>)<div class="t2" style="font-size:11px">([\s\S]*?)<\/div>/g, (m, t, e, d) => `${t.replace('<div class="t1">', '<div class="t1" style="display:flex;align-items:center;gap:8px">')}<span class="ibtn s" data-a="inf" data-t="${infEsc(d)}">i</span></div>`);
+  return html;
+}
 function patchView(v, html) {
+  if (tab === 2 || tab === 6) html = infoize(html);
   if (tab !== 0 && typeof grpCards === "function") html = grpCards(html);
   const t = document.createElement("div"); t.innerHTML = html; const pk0 = v._pk;
   const a = Array.from(v.children), b = Array.from(t.children);
