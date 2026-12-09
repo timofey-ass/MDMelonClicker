@@ -20,7 +20,7 @@ const BADGES = {
   c: ["Создатель MDMC", "#ffd54f", `<path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>`],
   t: ["Тестер", "#69f0ae", `<path d="M9 9a3 3 0 016 0v7a3 3 0 01-6 0zM12 9v10M5 11h4M15 11h4M5 17h4M15 17h4M9 6L7 4M15 6l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
   g: ["Гений", "#b388ff", `<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
-  s: ["Поддержавший", "#ff8fb1", `<path d="M12 1.5l2.5 2.2 3.3-.5 1.3 3.1 3 1.5-.7 3.3 1.6 2.9-2.3 2.4-.3 3.3-3.3.6-1.9 2.8L12 21l-1.2 1.1-1.9-2.8-3.3-.6-.3-3.3-2.3-2.4 1.6-2.9-.7-3.3 3-1.5 1.3-3.1 3.3.5z" fill="currentColor"/><path d="M12 16.6s-4.2-2.6-4.2-5.9a2.4 2.4 0 014.2-1.5 2.4 2.4 0 014.2 1.5c0 3.3-4.2 5.9-4.2 5.9z" fill="#fff"/><path d="M7 5l1 1.6M17 4.5l-.8 1.6" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/>`],
+  s: ["Поддержавший", "#ff8fb1", `<g fill="currentColor"><circle cx="12" cy="12" r="6.5"/><circle cx="19.00" cy="12.00" r="3.9"/><circle cx="16.95" cy="16.95" r="3.9"/><circle cx="12.00" cy="19.00" r="3.9"/><circle cx="7.05" cy="16.95" r="3.9"/><circle cx="5.00" cy="12.00" r="3.9"/><circle cx="7.05" cy="7.05" r="3.9"/><circle cx="12.00" cy="5.00" r="3.9"/><circle cx="16.95" cy="7.05" r="3.9"/></g><path d="M12 16s-3.8-2.3-3.8-5.2a2.1 2.1 0 013.8-1.2 2.1 2.1 0 013.8 1.2C15.8 13.7 12 16 12 16z" fill="#fff"/>`],
   l: ["Продержался 3 дня на 1 месте в лидерах", "#ffd54f", `<path d="M8 4h8v5a4 4 0 01-8 0zM6 5H4v2a3 3 0 003 3M18 5h2v2a3 3 0 01-3 3M12 13v4M8 20h8M10 17h4v3h-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
 };
 const bdg = (s, sz) => String(s || "").split("").filter(c => BADGES[c]).map(c => `<svg class="bdg${c === "s" ? " sup" : ""}" title="${BADGES[c][0]}" viewBox="0 0 24 24" width="${sz || 15}" height="${sz || 15}" style="color:${BADGES[c][1]}">${BADGES[c][2]}</svg>`).join("");
@@ -253,8 +253,9 @@ function lbPrize() {
   const st = got ? `<div style="color:var(--good);font-weight:700;font-size:12px">${ic("check", 14)} Награда получена</div>` : mineLead ? `<div style="font-weight:700;font-size:12px;color:var(--gold)">Ты лидер ${lbDur(held)} · осталось ${lbDur(Math.max(0, need - held))}</div>` : h1 && row1 ? `<div class="t2" style="margin:0;font-size:11px">1 место: <b>${esc(row1.name)}</b> · ${lbDur(held)} из 3 д</div>` : `<div class="t2" style="margin:0;font-size:12px">Первое место свободно. Займи его!</div>`;
   return `<div class="card col lbprize"><i class="lbsp" style="left:46%;top:10px"></i><i class="lbsp" style="left:72%;top:44px;animation-delay:.7s"></i><i class="lbsp" style="left:90%;top:12px;animation-delay:1.3s"></i><i class="lbsp" style="left:30%;top:58px;animation-delay:1.9s"></i><div style="display:flex;gap:10px;align-items:center"><div class="lbpimg" style="background-image:url(${img})"></div><div class="grow"><div class="lbtt">Золотой лидер ${bdg("l", 14)}</div><div class="t2" style="margin:1px 0 3px;font-size:11px;line-height:1.25">3 дня на 1 месте = Золотой кот и значок</div>${st}</div></div>${bar(Math.max(0, Math.min(1, f)))}</div>`;
 }
+function comSeg() { return `<div class="seg c5">${[[2, "Главная", "home"], [0, "Лидеры", "podium"], [1, "Обмен", "swap"], [3, "Друзья", "users"], [4, "Кланы", "shield"]].map(x => `<button class="${sub === x[0] ? "on" : ""}" data-a="sub" data-i="${x[0]}">${ic(x[2], 16)}<span>${x[1]}</span></button>`).join("")}</div>`; }
 tTop = function () {
-  let h = `<div class="seg">${[[2, "Главная"], [0, "Лидеры"], [1, "Обмен"], [3, "Друзья"], [4, "Кланы"]].map(x => `<button class="${sub === x[0] ? "on" : ""}" data-a="sub" data-i="${x[0]}">${x[1]}</button>`).join("")}</div>`;
+  let h = comSeg();
   if (sub >= 3) { if (!soc.at || Date.now() - soc.at > 20000) socLoad(); return h + tSocial(); }
   if (sub === 2) {
     return h + tHome();
@@ -713,7 +714,7 @@ offerCard = function (o, mineF) {
 const _tTopT = tTop;
 tTop = function () {
   if (sub !== 1) return _tTopT();
-  const seg = `<div class="seg"><button data-a="sub" data-i="0">Лидеры</button><button class="on" data-a="sub" data-i="1">Обмен</button><button data-a="sub" data-i="2">Главная</button><button data-a="sub" data-i="3">Друзья</button><button data-a="sub" data-i="4">Кланы</button></div>`;
+  const seg = comSeg();
   let h = mback + seg;
   if (!offData) return h + `<div class="skw"><i class="skl"></i><i class="skl"></i><i class="skl s"></i></div>`;
   const mine = offData.filter(o => o.seller === me.id), oth = offData.filter(o => o.seller !== me.id), canL = oth.filter(o => (S.inv[o.want + ""] || 0) >= 1);
@@ -2842,10 +2843,10 @@ function tHome() {
   const plans = [["done", "Кланы, казино, дуэли и сезоны"], ["done", "Анархия и ремастер интерфейса"], ["now", "Загрузка в Google Play"], ["now", "Главная: кошелёк и посты канала"], ["next", "Клановые войны и турниры"], ["next", "Новые режимы казино"], ["next", "Покупки за поддержку и награды"]];
   const pc = {done: ["Готово", "check"], now: ["В работе", "bolt"], next: ["В планах", "sparkle"]};
   const rm = `<div class="sec">Планы и цели</div><div class="gml">${plans.map(p => `<div class="card" style="padding:12px 14px"><div class="circ" style="width:34px;height:34px">${ic(pc[p[0]][1], 18)}</div><div class="t1 grow" style="font-size:14px">${p[1]}</div><span class="chip ${p[0] === "now" ? "p" : ""}" style="font-size:11px">${pc[p[0]][0]}</span></div>`).join("")}</div>`;
-  let ps = `<div class="sec" style="display:flex;align-items:center">Посты канала<span class="grow"></span><button class="chip" data-a="tgch">${ic("tg", 12)} @tmfqp</button></div>`;
+  let ps = `<div class="wch2"><div class="grow"><div class="t1" style="font-size:16px">Посты канала</div><div class="t2" style="font-size:12px;margin:0">Новости и обновления проекта</div></div><button class="wtb sm" data-a="tgch">${ic("tg", 15)}<span>@tmfqp</span></button></div>`;
   if (!home.posts) ps += `<div class="skw"><i class="skl"></i><i class="skl"></i><i class="skl s"></i></div>`;
-  else if (!home.posts.length) ps += `<div class="card col"><div class="t2" style="margin:0">Постов пока нет или канал недоступен. Загляни в сам канал.</div>${btn("Открыть канал", "tgch")}</div>`;
-  else ps += home.posts.map((p, pi) => `<div class="card col wpost"><div class="t2" style="font-size:11px;margin:0">${p.t ? new Date(p.t).toLocaleDateString("ru-RU", {day: "numeric", month: "long"}) : ""}</div>${p.imgs.length ? `<div class="wimg n${Math.min(p.imgs.length, 3)}">${p.imgs.slice(0, 4).map((u, i) => `<button data-a="wlb" data-p="${pi}" data-i="${i}" style="background-image:url('${esc(u)}')"></button>`).join("")}</div>` : ""}${p.text ? `<div class="wtx">${esc(p.text).replace(/\n/g, "<br>")}</div>` : ""}<button class="chip" data-a="tgpost" data-i="${p.id}" style="align-self:flex-start">Открыть в Telegram</button></div>`).join("");
+  else if (!home.posts.length) ps += `<div class="card col wempty"><div class="circ" style="width:56px;height:56px">${ic("tg", 28)}</div><div class="t1" style="font-size:16px">Постов пока не видно</div><div class="t2" style="margin:0;font-size:13px">Канал может быть недоступен. Загляни прямо в Telegram.</div><button class="wtb" data-a="tgch">${ic("tg", 16)}<span>Открыть канал</span>${ic("arrow", 16)}</button></div>`;
+  else ps += home.posts.map((p, pi) => `<div class="card col wpost"><div class="t2" style="font-size:11px;margin:0">${p.t ? new Date(p.t).toLocaleDateString("ru-RU", {day: "numeric", month: "long"}) : ""}</div>${p.imgs.length ? `<div class="wimg n${Math.min(p.imgs.length, 2)}">${p.imgs.slice(0, 4).map((u, i) => `<button data-a="wlb" data-p="${pi}" data-i="${i}"><img src="${esc(u)}" alt="" loading="lazy"></button>`).join("")}</div>` : ""}${p.text ? `<div class="wtx">${esc(p.text).replace(/\n/g, "<br>")}</div>` : ""}<button class="wtb" data-a="tgpost" data-i="${p.id}">${ic("tg", 16)}<span>Читать в Telegram</span>${ic("arrow", 16)}</button></div>`).join("");
   return card + acts + rm + ps + `<div class="sec">Поддержка</div>` + supCard();
 }
 A.soon = function () { toast("Скоро будет доступно"); };
@@ -2868,6 +2869,7 @@ A.wlb = function (e) {
 function wcUpd() {
   const c = document.getElementById("wc"), v = document.getElementById("view"); if (!c || !v) return;
   const p = Math.max(0, Math.min(1, v.scrollTop / 150)), w = c.parentElement.clientWidth, cw = 150;
+  const q = Math.max(0, Math.min(1, (v.scrollTop - 20) / 130)); document.querySelectorAll(".war .wac").forEach((b, i) => { const k = Math.max(0, Math.min(1, q * 1.4 - i * .08)); b.style.transform = `translateY(${-k * 10}px) scale(${1 - k * .35})`; b.style.opacity = 1 - k; });
   c.style.setProperty("--p", p.toFixed(3)); c.style.height = (HOME_H - p * (HOME_H - HOME_CHIP)) + "px"; c.style.width = (w - p * (w - cw)) + "px"; c.style.marginLeft = (p * (w - cw) / 2) + "px";
 }
 document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("view"); if (v) v.addEventListener("scroll", wcUpd, {passive: true}); });
