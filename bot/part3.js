@@ -562,7 +562,7 @@ tMore = function () {
   if (moreSub === 3 && isAn) return mback + anInfo() + admCard(2);
   if (moreSub === 2) {
     const st = [["Всего тапов", fmt(S.taps)], ["Накоплено за всё время", fmt(S.total)], ["За текущий забег", fmt(S.run)], ["Генераторов", owned()], ["Самоцветов", S.gems], ["Перерождений", S.prest], ["Звёзд поймано", S.stars], ["Лихорадок", S.fevers], ["Общий множитель", "x" + baseMult().toFixed(2)]];
-    return mback + `<div class="card col" style="gap:0">${st.map(r => `<div style="display:flex;padding:3px 0"><span class="t2 grow" style="font-size:14px;margin:0">${r[0]}</span><span style="font-size:14px;font-weight:700">${r[1]}</span></div>`).join("")}</div>` +
+    return mback + icoHero() + `<div class="card col" style="gap:0">${st.map(r => `<div style="display:flex;padding:3px 0"><span class="t2 grow" style="font-size:14px;margin:0">${r[0]}</span><span style="font-size:14px;font-weight:700">${r[1]}</span></div>`).join("")}</div>` +
       refCard() + burnCard() + supCard() + `<div class="card col"><div class="t1" style="color:var(--pri)">Как играть</div><div class="t2" style="font-size:13px">${TIPS}</div><button class="btn o" data-a="tutstart">Пройти обучение</button></div>` +
       `<div class="card col"><div class="t1" style="color:var(--pri)">Что нового</div>${CHANGES.map(c => `<div style="font-size:13px;font-weight:700;margin-top:8px">v${c[0]}</div>${c[1].map(x => `<div class="t2" style="font-size:12px;margin-top:2px">• ${x}</div>`).join("")}`).join("")}</div>`;
   }
@@ -2889,3 +2889,28 @@ document.addEventListener("DOMContentLoaded", () => { const v = document.getElem
 { const v = document.getElementById("view"); if (v) v.addEventListener("scroll", wcUpd, {passive: true}); }
 { const _rW = render; render = function () { _rW(); wcUpd(); }; }
 setInterval(() => { const e = document.getElementById("wcb"); if (e && tab === 4 && sub === 2) e.textContent = fmt(Math.max(0, S.pts)); }, 400);
+
+
+// ---------- Информация: крутящаяся иконка игры
+function icoHero() {
+  const sp = Array.from({length: 22}, (_, i) => `<i class="ihs" style="left:${(i * 37 + 9) % 100}%;top:${(i * 53 + 7) % 100}%;animation-delay:${(i % 7) * .45}s;--z:${.5 + (i % 3) * .35}"></i>`).join("");
+  const lay = Array.from({length: 9}, (_, i) => `<i class="il" style="transform:translateZ(${(i - 4) * 2.2}px)"></i>`).join("");
+  return `<div class="card col ihero"><div class="ihsp">${sp}</div><div class="ih3" id="ih"><div class="ihr" id="ihr">${lay}<div class="if f" style="transform:translateZ(10px)"></div><div class="if b" style="transform:rotateY(180deg) translateZ(10px)"></div></div></div><div class="t1" style="font-size:22px;text-align:center">MDMelonClicker</div><div class="t2" style="text-align:center;margin:0">Версия 14.8.8. Покрути иконку пальцем</div></div>`;
+}
+const ih = {a: 0, v: 0, t: 0, drag: false, lx: 0, nx: 0, on: false};
+function ihLoop() {
+  const r = document.getElementById("ihr"); if (!r) { ih.on = false; return; }
+  const n = performance.now();
+  if (!ih.drag) {
+    if (n > ih.nx && Math.abs(ih.v) < .5 && Math.abs(ih.a - ih.t) < 2) { ih.t = Math.round(ih.a / 360) * 360 + 360; ih.nx = n + 4200; }
+    ih.v += (ih.t - ih.a) * .018; ih.v *= .86; ih.a += ih.v;
+  }
+  r.style.transform = `rotateY(${ih.a}deg) rotateX(${Math.sin(n / 1300) * 4}deg)`;
+  const sh = Math.abs(Math.cos(ih.a * Math.PI / 180)); r.style.setProperty("--sh", (.35 + .65 * sh).toFixed(2));
+  requestAnimationFrame(ihLoop);
+}
+const _rI = render; render = function () { _rI(); if (document.getElementById("ihr") && !ih.on) { ih.on = true; ih.nx = performance.now() + 900; requestAnimationFrame(ihLoop); } };
+document.addEventListener("pointerdown", e => { const el = e.target.closest && e.target.closest("#ih"); if (!el) return; ih.drag = true; ih.lx = e.clientX; ih.v = 0; try { el.setPointerCapture(e.pointerId); } catch (x) {} }, {passive: true});
+document.addEventListener("pointermove", e => { if (!ih.drag) return; const d = e.clientX - ih.lx; ih.lx = e.clientX; ih.a += d * .9; ih.v = d * .9; }, {passive: true});
+const ihUp = () => { if (!ih.drag) return; ih.drag = false; ih.t = Math.round((ih.a + ih.v * 14) / 360) * 360; ih.nx = performance.now() + 4200; };
+document.addEventListener("pointerup", ihUp, {passive: true}); document.addEventListener("pointercancel", ihUp, {passive: true});
