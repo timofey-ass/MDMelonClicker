@@ -38,7 +38,7 @@ const nsCss = b => { const m = /~(G\w)?(F\d)?/.exec(b || ""); if (!m) return "";
 const nm = (name, b) => `<span class="nm"><span style="${nsCss(b)}">${esc(name || "Игрок")}</span>${bdg(b)}</span>`;
 (function () { const st = document.createElement("style"); st.textContent = `@keyframes nsa{to{background-position:300% 0}}@keyframes cmIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}@keyframes cmSheet{from{transform:translateY(60px);opacity:.4}to{transform:none;opacity:1}}@keyframes updin{from{opacity:0}to{opacity:1}}@keyframes cmPop{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:none}}@keyframes cmSlide{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}.cmv>.card,.cmv>.sec,.cmv>.ocard{animation:cmIn .38s ease both}.cmv>:nth-child(2){animation-delay:.04s}.cmv>:nth-child(3){animation-delay:.08s}.cmv>:nth-child(4){animation-delay:.12s}.cmv>:nth-child(5){animation-delay:.16s}.cmv>:nth-child(6){animation-delay:.2s}.cmv>:nth-child(n+7){animation-delay:.24s}.cmv .seg{animation:none}.cmv .seg button{transition:background .25s,color .25s,transform .15s}.cmv .seg button:active{transform:scale(.94)}.pfc{text-align:center}.pfc .nm{justify-content:center}.pfc .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.pfav{width:96px;height:96px;border-radius:50%;margin:-48px auto 8px;border:4px solid var(--sur,#1b1b1b);background:#222;overflow:hidden;position:relative;box-shadow:0 4px 16px #0006;animation:cmPop .5s .1s cubic-bezier(.2,1.3,.4,1) both}.pfav img{width:100%;height:100%;object-fit:cover;display:block}.pfeq{position:absolute;right:-2px;bottom:-2px}`; document.head.appendChild(st); })();
 const _avP = (name, id, sz) => { const h = (id * 47) % 360, ph = id === me.id ? ((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.photo_url) || PH[id]) : PH[id]; return `<div class="av" data-a="prof" data-i="${id}" style="position:relative;overflow:hidden;width:${sz}px;height:${sz}px;background:${hsv(h, .45, .45)};color:${hsv(h, .15, 1)};font-size:${Math.round(sz * .45)}px">${esc((name || "?").trim().charAt(0).toUpperCase())}${ph ? `<img src="${esc(ph)}" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover" onerror="this.remove()">` : ""}</div>`; };
-const hat = sz => document.body.classList.contains("winter") ? `<svg class="shat" viewBox="0 0 60 50" style="width:${Math.round(sz * .95)}px;top:${-Math.round(sz * .36)}px"><path d="M8 40Q12 8 38 5Q38 24 53 40z" fill="#e53935"/><path d="M8 40Q14 24 20 16" stroke="#ff8a80" stroke-width="2" fill="none" stroke-linecap="round" opacity=".7"/><rect x="3" y="35" width="54" height="13" rx="6.5" fill="#fff"/><circle cx="40" cy="6" r="6" fill="#fff"/></svg>` : "";
+const hat = sz => document.body.classList.contains("winter") ? `<svg class="shat" viewBox="0 0 64 52" style="width:${Math.round(sz * .92)}px;top:${-Math.round(sz * .52)}px"><path d="M7 40C8 19 23 7 41 7C48 7 53 11 57 18C55 26 56 33 58 40Z" fill="#e53935"/><path d="M12 38C13 25 20 16 30 11" stroke="#ff8a80" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".65"/><rect x="2" y="36" width="60" height="13" rx="6.5" fill="#fff"/><circle cx="57" cy="17" r="6.5" fill="#fff"/></svg>` : "";
 const av = (name, id, sz) => document.body.classList.contains("winter") ? `<span class="avw" style="width:${sz}px;height:${sz}px">${_avP(name, id, sz)}${hat(sz)}</span>` : _avP(name, id, sz);
 
 // ---------- модалка
@@ -2933,7 +2933,7 @@ function ihSpawn(n) {
 const _stW = setTheme;
 setTheme = function (i) {
   _stW(i); const win = THEMES[i] && THEMES[i][0] === "Зимняя", r = document.documentElement.style, lt = LS("lt", 0);
-  document.body.classList.toggle("winter", !!win); winFx(!!win); if (!win) return;
+  document.body.classList.toggle("winter", !!win); winFx(!!win); if (win) { const fl = document.getElementById("fall"); if (fl) fl.innerHTML = ""; } if (!win) return;
   const m = lt ? {"--surf": "#f1f8ff", "--sc": "#e6f1fc", "--sch": "#d8e8f8", "--pri": "#1e6fc2", "--onpri": "#ffffff", "--prc": "#cfe5fb", "--onprc": "#0a2a4f", "--on": "#0d2238", "--onv": "#3a5877", "--out": "#6f8eab", "--g1": "#dcecfb", "--g2": "#f1f8ff"}
     : {"--surf": "#091526", "--sc": "#0f2036", "--sch": "#162d4b", "--pri": "#bfe3ff", "--onpri": "#06223f", "--prc": "#1f4e82", "--onprc": "#e8f4ff", "--on": "#eef6ff", "--onv": "#b6cfe6", "--out": "#6f8eab"};
   for (const k in m) r.setProperty(k, m[k]); r.colorScheme = lt ? "light" : "dark";
@@ -2941,14 +2941,14 @@ setTheme = function (i) {
 };
 function winFx(on) {
   let L = document.getElementById("winfx");
-  if (!on) { if (L) L.remove(); return; }
+  if (!on) { if (L) L.remove(); const H0 = document.getElementById("winhill"); if (H0) H0.remove(); return; }
   if (L) return; L = document.createElement("div"); L.id = "winfx";
   const flakes = Array.from({length: 20}, (_, i) => { const sz = 3 + (i * 7 % 7), x = (i * 29 + 11) % 100, du = 7 + (i * 3 % 8), de = -(i * 1.3 % 9); return `<i class="wsf" style="left:${x}%;width:${sz}px;height:${sz}px;animation-duration:${du}s;animation-delay:${de}s;--sw:${(i % 2 ? 1 : -1) * (14 + i % 5 * 6)}px;opacity:${.5 + (i % 4) * .13}"></i>`; }).join("");
   const cols = ["#ff5d6c", "#ffd54f", "#5dd6ff", "#8cff9b", "#c79bff"];
   const n = 12, bulbs = Array.from({length: n}, (_, i) => { const x = (i + .5) * 100 / n, y = 8 + Math.sin(i / n * Math.PI * 2 * 3) * 0 + (i % 2 ? 7 : 0); return `<i class="wbl" style="left:${x}%;top:${4 + (Math.abs(Math.sin((i + .5) / n * Math.PI * 3)) * 9)}px;--c:${cols[i % 5]};animation-delay:${(i % 5) * .35}s"></i>`; }).join("");
   const wire = `<svg class="wwr" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 2 Q8.3 30 16.6 2 T33.3 2 T50 2 T66.6 2 T83.3 2 T100 2" fill="none" stroke="#2a4a6b" stroke-width=".7" vector-effect="non-scaling-stroke"/></svg>`;
   const hill = `<svg class="wdr" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80V46Q40 20 90 40T190 34T290 42T400 28V80z" fill="#fff" opacity=".95"/><path d="M0 80V62Q60 42 130 58T260 54T400 50V80z" fill="#dcecfa"/></svg>`;
-  L.innerHTML = `<div class="wgar">${wire}${bulbs}</div>${flakes}${hill}`; document.body.appendChild(L);
+  L.innerHTML = `<div class="wgar">${wire}${bulbs}</div>${flakes}`; document.body.appendChild(L); const H = document.createElement("div"); H.id = "winhill"; H.innerHTML = hill; (document.getElementById("app") || document.body).appendChild(H);
 }
 winFx(false); try { setTheme(LS("th", 8)); } catch (e) {}
 

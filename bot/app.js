@@ -547,7 +547,7 @@ function bindCoin() {
 // ---------- падающий фон
 let fallN = 0;
 function spawnFall() {
-  const m = LS("fall", 0), layer = $("#fall"); if (!m || !layer || fallN >= 26) return;
+  const m = LS("fall", 0), layer = $("#fall"); if (!m || !layer || fallN >= 26 || document.body.classList.contains("winter")) return;
   let kind, col;
   const cs = ["var(--gold)", "var(--pri)", "var(--on)"];
   if (m === 1) { kind = "flake"; col = "color-mix(in srgb,var(--pri) 25%,#fff)"; }
@@ -762,12 +762,13 @@ const _render0 = render;
 render = function () { _render0(); if (tab === 0) bindCoin(); bindCards(); if (OVL === null) { const v = $("#view"); } };
 
 // ---------- «Награды»: сеты с карточками, «Ещё»: настройки как в плагине
+const offRow = (title, why) => `<div class="t2" style="font-weight:700;margin-top:6px">${title}</div><div class="sgr off" style="opacity:.45;pointer-events:none"><button>Недоступно</button></div><div class="t2" style="font-size:12px;margin:2px 4px 0">${why}</div>`;
 const optRow = (title, names, key, vals, cur) => `<div class="t2" style="font-weight:700;margin-top:6px">${title}</div><div class="sgr">${names.map((n, i) => `<button class="${vals[i] === cur ? "on" : ""}" data-a="opt" data-k="${key}" data-v="${vals[i]}">${n}</button>`).join("")}</div>`;
 const tog = (label, key, on) => `<div class="card click" style="margin:4px 0 0;padding:8px 0;background:none;border:0" data-a="tgl" data-k="${key}"><div class="t1 grow" style="font-size:14px">${label}</div><div class="sw ${on ? "on" : ""}"></div></div>`;
 tMore = function () {
   let h = `<div class="card"><div class="grow"><div class="t1">${esc(me.name || "Игрок")}</div><div class="t2">ID ${me.id}</div></div></div>`;
   const fn = ["Нет", "Снежинки", "Тыквы"], fv = [0, 1, 2]; SETS.forEach((x, i) => { if (S.sets.includes(x[0])) { fn.push(x[1]); fv.push(3 + i); } });
-  h += `<div class="card col"><div class="t1" style="color:var(--pri)">Оформление</div>${optRow("Тема", THEMES.map(t => t[0]), "th", THEMES.map((_, i) => i), LS("th", 8))}${optRow("Падающий фон", fn, "fall", fv, LS("fall", 0))}</div>`;
+  h += `<div class="card col"><div class="t1" style="color:var(--pri)">Оформление</div>${optRow("Тема", THEMES.map(t => t[0]), "th", THEMES.map((_, i) => i), LS("th", 8))}${(document.body.classList.contains("winter") ? offRow("Падающий фон", "В зимней теме есть свой снег") : optRow("Падающий фон", fn, "fall", fv, LS("fall", 0)))}</div>`;
   h += `<div class="card col"><div class="t1" style="color:var(--pri)">Игра</div>${tog("Вибрация", "hap", LS("hap", 1))}${tog("Звуки кейсов", "snd", LS("snd", 1))}${tog("Звуки игры (клики, покупки)", "sgm", LS("sgm", 1))}${tog("Анимации клика", "fxt", LS("fxt", 1))}${tog("Анимации открытия кейсов", "fxc", LS("fxc", 1))}</div>`;
   const st = [["Всего тапов", fmt(S.taps)], ["Накоплено за всё время", fmt(S.total)], ["За текущий забег", fmt(S.run)], ["Генераторов", owned()], ["Самоцветов", S.gems], ["Перерождений", S.prest], ["Звёзд поймано", S.stars], ["Лихорадок", S.fevers], ["Общий множитель", "x" + baseMult().toFixed(2)]];
   h += `<div class="card col" style="gap:0">${st.map(r => `<div style="display:flex;padding:3px 0"><span class="t2 grow" style="font-size:14px;margin:0">${r[0]}</span><span style="font-size:14px;font-weight:700">${r[1]}</span></div>`).join("")}</div>`;
