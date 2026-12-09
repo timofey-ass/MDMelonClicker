@@ -106,6 +106,13 @@ function patchView(v, html) {
   const t = document.createElement("div"); t.innerHTML = html; const pk0 = v._pk;
   const a = Array.from(v.children), b = Array.from(t.children);
   const key = tab + ":" + (typeof moreSub !== "undefined" ? moreSub : 0) + ":" + (typeof sub !== "undefined" ? sub : 0) + ":" + (typeof cz !== "undefined" ? cz.sub : 0);
+  const si = a.findIndex((x, i) => i < 2 && x.classList.contains("seg")), sj = b.findIndex((x, i) => i < 2 && x.classList.contains("seg"));
+  if (pk0 && pk0 !== key && v._pk && si >= 0 && si === sj && a[si].querySelectorAll("button").length === b[si].querySelectorAll("button").length && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    for (let i = 0; i < a.length; i++) if (i !== si) a[i].remove();
+    const sg = a[si], nb = b[si].querySelectorAll("button"); sg.querySelectorAll("button").forEach((x, i) => { const y = nb[i]; x.className = y.className; x.innerHTML = y.innerHTML; x.dataset.i = y.dataset.i; x.dataset.a = y.dataset.a; });
+    let n = 0; for (let i = 0; i < b.length; i++) { if (i === sj) continue; const c = b[i]; c.style.animation = `cmIn .5s var(--sp-def, ease) ${Math.min(n++, 8) * 40}ms both`; if (i < sj) v.insertBefore(c, sg); else v.appendChild(c); }
+    v._pk = key; v.classList.remove("vin"); return;
+  }
   if (!a.length || a.length !== b.length || v._pk !== key) { v.innerHTML = html; if (pk0 && pk0 !== key && !matchMedia("(prefers-reduced-motion: reduce)").matches) { v.classList.remove("vin"); void v.offsetWidth; v.classList.add("vin"); } }
   else for (let i = 0; i < a.length; i++) if (a[i].outerHTML !== b[i].outerHTML) a[i].replaceWith(b[i]);
   v._pk = tab + ":" + (typeof moreSub !== "undefined" ? moreSub : 0) + ":" + (typeof sub !== "undefined" ? sub : 0) + ":" + (typeof cz !== "undefined" ? cz.sub : 0);
