@@ -53,7 +53,7 @@ function tapValue() { if (("70" in S.inv) || ("71" in S.inv)) return 1; return n
 const BGR = [1.15, 1.15, 1.15, 1.16, 1.17, 1.18, 1.18];
 const anCheap = () => { try { return !!isAn; } catch (e) { return false; } };
 function bCost(i, n) { if (anCheap()) return n; const g = BGR[i] || 1.15; return BUILDS[i][2] * Math.pow(g, S.b[i]) * (Math.pow(g, n) - 1) / (g - 1); }
-function bCount(i) { if (qty === 1) return 1; if (qty === 10) return 10; let n = 0; while (n < 500 && bCost(i, n + 1) <= S.pts) n++; return Math.max(1, n); }
+function bCount(i, q) { q = q || qty; if (q === 1) return 1; if (q === 10) return 10; let n = 0; while (n < 500 && bCost(i, n + 1) <= S.pts) n++; return Math.max(1, n); }
 const UK = ["click", "crit", "fev"];
 const uCost = i => anCheap() ? 1 : Math.floor(UPGR[i][3] * Math.pow(UPGR[i][4], S[UK[i]]));
 const freeEvery = () => FREE_EVERY * (1 - .15 * perk("case"));
@@ -160,7 +160,7 @@ function tGame() {
   <div class="card p" id="daily" style="display:none"><div class="grow t1" style="display:flex;align-items:center;gap:8px">${ic("box", 18)}Ежедневный бонус готов</div>${btn("Забрать", "daily")}</div>`;
 }
 function tShop() {
-  let h = `<div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><span class="t2 grow" style="font-weight:700">Покупать:</span>${[1, 10, 999].map(q => `<button class="chip ${qty === q ? "p" : ""}" style="border:0;font-family:inherit" data-a="qty" data-i="${q}">${q === 999 ? "MAX" : "x" + q}</button>`).join("")}</div>`;
+  let h = "";
   const bc = Math.max(5000, cps() * 300);
   h += row("bolt", "Ускорение x2 на 60 с", "Удваивает весь доход и тапы", btn(fmt(bc), "boost", cost(bc)));
   h += row("gem", "Перерождение", "Сброс прогресса за самоцветы. Каждые 25 самоцветов дают +10% ко всему навсегда", btn("", "prest", 'id="pres"', "o"));
@@ -170,7 +170,7 @@ function tShop() {
   h += `<div class="sec">Улучшения</div>`;
   UPGR.forEach((u, i) => { const c = uCost(i), mx = S[UK[i]] >= u[5]; h += row(u[0], `${u[1]}  ур. ${S[UK[i]]}`, u[2], mx ? `<span class="chip p">МАКС</span>` : btn(fmt(c), "upg", `data-i="${i}" ${cost(c)}`)); });
   h += `<div class="sec">Генераторы</div>`;
-  BUILDS.forEach((b, i) => { const n = bCount(i), c = bCost(i, n), cp = b[3] * factor(); h += row(b[0], `${b[1]}  ×${S.b[i]}`, `+${fmt(cp)}/с каждый · сейчас ${fmt(cp * S.b[i])}/с`, btn((n > 1 ? "×" + n + " · " : "") + fmt(c), "bld", `data-i="${i}" ${cost(c)}`)); });
+  BUILDS.forEach((b, i) => { const cp = b[3] * factor(), c1 = bCost(i, 1), it = [1, 10, 999].map(q => { const n = bCount(i, q), c = bCost(i, n); return `<button data-a="bld" data-i="${i}" data-n="${q}" ${cost(c)}><span>${q === 999 ? "MAX" : "×" + q}${q === 999 ? " · " + n : ""}</span><b>${fmt(c)}</b></button>`; }).join(""); h += row(b[0], `${b[1]}  ×${S.b[i]}`, `+${fmt(cp)}/с каждый · сейчас ${fmt(cp * S.b[i])}/с`, `<div class="spl sm"><button class="splm" data-a="bld" data-i="${i}" data-n="1" ${cost(c1)}>${fmt(c1)}</button><button class="splc" data-a="splt" aria-label="Количество"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="splmenu">${it}</div></div>`); });
   return h;
 }
 function tCases() {
@@ -279,7 +279,7 @@ const A = {
   prest() { const g = pendingGems(); if (g < 1) return toast("Нужно накопить хотя бы 1 000 000 за забег"); if (!armed) { armed = true; toast("Нажми ещё раз: сброс за 💎 " + g); setTimeout(() => armed = false, 4000); return; } armed = false; Object.assign(S, {pts: 0, run: 0, click: 0, crit: 0, fev: 0, b: BUILDS.map(() => 0), boost: 0}); S.gems += g; S.gt += g; S.prest++; fever = frenzy = 0; toast("💎 +" + g + ". Бонус теперь +" + 10 * S.gt + "%"); hap("ok"); mark(); save(true); render(); },
   perk(e) { const k = e.dataset.i, p = PERKS.find(x => x[0] === k), lv = perk(k), c = anCheap() ? 1 : p[4] * (lv + 1); if (lv >= p[5]) return; if (S.gems < c) return toast("Не хватает самоцветов"); S.gems -= c; S.perks[k] = lv + 1; mark(); hap(); render(); },
   upg(e) { const i = +e.dataset.i, c = uCost(i); if (S.pts < c || S[UK[i]] >= UPGR[i][5]) return; S.pts -= c; S[UK[i]]++; mark(); hap(); gsfx("buy"); render(); },
-  bld(e) { const i = +e.dataset.i, n = bCount(i), c = bCost(i, n); if (S.pts < c) return; S.pts -= c; S.b[i] += n; checkAch(); mark(); hap(); gsfx("buy"); render(); },
+  bld(e) { const i = +e.dataset.i, n = bCount(i, +e.dataset.n || 1), c = bCost(i, n); if (S.pts < c) return; S.pts -= c; S.b[i] += n; checkAch(); mark(); hap(); gsfx("buy"); render(); },
   free() { openCase(0, 1); },
   lvcase(e) { openCase(+e.dataset.i, 2); },
   case(e) { openCase(+e.dataset.i, 0, +e.dataset.n); },

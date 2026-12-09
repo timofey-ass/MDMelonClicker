@@ -1184,3 +1184,15 @@ body.winter #view{z-index:auto}
 .splmenu button:hover,.splmenu button:active{background:color-mix(in srgb,var(--pri) 18%,transparent)}
 </style>
 <style>.mbtn .grow{display:flex;align-items:center;gap:6px;min-width:0}.mbtn .grow b{font-size:17px;line-height:1.2}</style>
+<style>
+.spl.sm{margin:0;flex:none}.spl.sm button{height:44px;font-size:14px}
+.spl.sm .splm{border-radius:22px 6px 6px 22px;min-width:84px;padding:0 14px}
+.spl.sm .splc{width:44px;border-radius:6px 22px 22px 6px}
+.spl.sm.open .splc{border-radius:22px}
+.splmenu{border-radius:28px!important;padding:8px!important;min-width:210px;z-index:40}
+.splmenu button{border-radius:20px!important;display:flex!important;align-items:center;justify-content:space-between;gap:14px;width:100%;height:48px!important}
+.splmenu button b{font-weight:700;color:var(--pri)}
+.splmenu button.dis{opacity:.45}
+.card:has(.spl.open){position:relative;z-index:30;overflow:visible!important}.gml:has(.spl.open){overflow:visible!important}
+</style>
+<style>.card:has(.spl.open){position:relative!important;z-index:60!important;transform:none!important;animation:none!important;filter:none!important;contain:none!important}.gml:has(.spl.open){position:relative!important;z-index:60!important;overflow:visible!important}#view>*:has(.spl.open){z-index:60!important;position:relative}</style>
