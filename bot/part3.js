@@ -2925,3 +2925,27 @@ function ihSpawn(n) {
   if (n - ih.ls > Math.max(45, 180 - sp * 6)) { ih.ls = n; const e = document.createElement("span"); e.className = "ihst"; e.innerHTML = ic("star", 10 + Math.random() * 12); e.style.color = ["#ffd54f", "#fff", "var(--pri)", "#ff8fb1"][Math.floor(Math.random() * 4)]; put(e, 130); }
   if (home.sup && home.sup.length && n - ih.ln > 700) { ih.ln = n; const r = home.sup[Math.floor(Math.random() * home.sup.length)], e = document.createElement("span"); e.className = "ihnk"; e.innerHTML = bdg("s", 14) + esc(r.name || "Игрок"); put(e, 150); }
 }
+
+
+// ---------- тема «Зимняя»
+const _stW = setTheme;
+setTheme = function (i) {
+  _stW(i); const win = THEMES[i] && THEMES[i][0] === "Зимняя", r = document.documentElement.style, lt = LS("lt", 0);
+  document.body.classList.toggle("winter", !!win); winFx(!!win); if (!win) return;
+  const m = lt ? {"--surf": "#f1f8ff", "--sc": "#e6f1fc", "--sch": "#d8e8f8", "--pri": "#1e6fc2", "--onpri": "#ffffff", "--prc": "#cfe5fb", "--onprc": "#0a2a4f", "--on": "#0d2238", "--onv": "#3a5877", "--out": "#6f8eab", "--g1": "#dcecfb", "--g2": "#f1f8ff"}
+    : {"--surf": "#091526", "--sc": "#0f2036", "--sch": "#162d4b", "--pri": "#bfe3ff", "--onpri": "#06223f", "--prc": "#1f4e82", "--onprc": "#e8f4ff", "--on": "#eef6ff", "--onv": "#b6cfe6", "--out": "#6f8eab"};
+  for (const k in m) r.setProperty(k, m[k]); r.colorScheme = lt ? "light" : "dark";
+  try { tg && (tg.setHeaderColor(m["--surf"]), tg.setBackgroundColor(m["--surf"])); } catch (e) {}
+};
+function winFx(on) {
+  let L = document.getElementById("winfx");
+  if (!on) { if (L) L.remove(); return; }
+  if (L) return; L = document.createElement("div"); L.id = "winfx";
+  const flakes = Array.from({length: 34}, (_, i) => { const sz = 3 + (i * 7 % 7), x = (i * 29 + 11) % 100, du = 7 + (i * 3 % 8), de = -(i * 1.3 % 9); return `<i class="wsf" style="left:${x}%;width:${sz}px;height:${sz}px;animation-duration:${du}s;animation-delay:${de}s;--sw:${(i % 2 ? 1 : -1) * (14 + i % 5 * 6)}px;opacity:${.5 + (i % 4) * .13}"></i>`; }).join("");
+  const cols = ["#ff5d6c", "#ffd54f", "#5dd6ff", "#8cff9b", "#c79bff"];
+  const n = 12, bulbs = Array.from({length: n}, (_, i) => { const x = (i + .5) * 100 / n, y = 8 + Math.sin(i / n * Math.PI * 2 * 3) * 0 + (i % 2 ? 7 : 0); return `<i class="wbl" style="left:${x}%;top:${4 + (Math.abs(Math.sin((i + .5) / n * Math.PI * 3)) * 9)}px;--c:${cols[i % 5]};animation-delay:${(i % 5) * .35}s"></i>`; }).join("");
+  const wire = `<svg class="wwr" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 2 Q8.3 30 16.6 2 T33.3 2 T50 2 T66.6 2 T83.3 2 T100 2" fill="none" stroke="#2a4a6b" stroke-width=".7" vector-effect="non-scaling-stroke"/></svg>`;
+  const hill = `<svg class="wdr" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80V46Q40 20 90 40T190 34T290 42T400 28V80z" fill="#fff" opacity=".95"/><path d="M0 80V62Q60 42 130 58T260 54T400 50V80z" fill="#dcecfa"/></svg>`;
+  L.innerHTML = `<div class="wgar">${wire}${bulbs}</div>${flakes}${hill}`; document.body.appendChild(L);
+}
+winFx(false); try { setTheme(LS("th", 0)); } catch (e) {}
