@@ -1413,7 +1413,7 @@ function drwFill() {
   const it = (icon, label, k) => `<button class="dri" data-a="drwgo" data-k="${k}">${ic(icon, 26)}<span>${label}</span></button>`;
   drwEl.querySelector(".drp").innerHTML = `<div class="drh"><div class="dra">${av}</div><button class="drt" data-a="ltheme" aria-label="Тема">${ic(lt ? "moon" : "sun", 26)}</button></div>
     <div class="drn">${nm(me.name, myBadges)}</div><div class="dru">${u.username ? "@" + esc(u.username) : "ID " + me.id}</div>
-    <div class="drl">${it("podium", "Сообщество", "com")}${it("cat", "Энциклопедия", "enc")}${it("cube", "Мастерская", "ws")}<div class="drd"></div>${it("tune", "Настройки", "set")}${it("check", "Информация", "info")}${isAdm ? it("crown", "Админка", "adm") : isAn ? it("crown", "Админка · анархия", "adm") : isMod ? it("crown", "Модерация", "adm") : ""}</div>
+    <div class="drl">${it("podium", "Сообщество", "com")}${it("cat", "Энциклопедия", "enc")}${it("cube", "Мастерская", "ws")}${isAdm || isAn || isMod ? '<div class="drd"></div>' : ""}${isAdm ? it("crown", "Админка", "adm") : isAn ? it("crown", "Админка · анархия", "adm") : isMod ? it("crown", "Модерация", "adm") : ""}</div>
     <button class="adc hot" data-a="tgchat"><div class="adt">${ic("tg", 26)}</div><div class="adx"><span class="adbd"><i></i>ЖИВОЙ ЧАТ</span><b>Заходи в ТГ чат</b><span>Обмены, секреты и новости игры раньше всех</span></div><div class="adgo">${ic("arrow", 20)}</div></button>
     ${isApp() ? "" : `<button class="adc" data-a="adweb"><div class="adm"></div><div class="adx"><span class="adbd nw">НОВОЕ</span><b>Скачай приложение</b><span>На весь экран, быстрее и без Telegram</span></div><div class="adgo">${ic("arrow", 20)}</div></button>`}
     <div class="drv">MDMelonClicker v${CHANGES[0][0]}</div>`;
