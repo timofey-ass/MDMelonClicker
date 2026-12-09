@@ -825,7 +825,7 @@ tCasino = function () {
   const back = `<button class="btn t bkb" data-a="czgo" data-k="0">← Казино</button>`;
   const jp = jpRow();
   const bal = `<div class="card" style="padding:10px 16px"><span class="t2 grow" style="margin:0">Баланс</span><b id="czbal" style="font-size:18px">${fmt(S.pts)}</b></div>`;
-  if (cz.sub === 0) return jp + `<div class="gml"><button class="mbtn" data-a="czgo" data-k="1"><div class="circ">${ic("roulette", 26)}</div><span class="grow">Рулетка<div class="t2" style="margin:0;font-size:12px;font-weight:500">Красное и чёрное ×2, зелёное ×24 и сектор с джекпотом</div></span>${ic("arrow", 20)}</button>${gm("cards", "Покер", "5 карт, одна замена. В одиночку раздаёт арбуз, вдвоём победитель забирает банк", 2, 3)}${gm("dice", "Кости-блеф", "Спрятанные кубики: заявляй, блефуй или скажи «Не верю!»", 8, 6)}</div><div class="inote"><button class="ibtn" data-a="inf" data-t="Играть можно только на монеты. Выигрыш не идёт в таблицу лидеров и не считается за забег. Играй осторожно!">i</button></div>`;
+  if (cz.sub === 0) return jp + `<div class="gml"><button class="mbtn" data-a="czgo" data-k="1"><div class="circ">${ic("roulette", 26)}</div><span class="grow"><b>Рулетка</b><div class="t2" style="margin:0;font-size:12px;font-weight:500">Красное и чёрное ×2, зелёное ×24 и сектор с джекпотом</div></span>${ic("arrow", 20)}</button>${gm("cards", "Покер", "5 карт, одна замена. В одиночку раздаёт арбуз, вдвоём победитель забирает банк", 2, 3)}${gm("dice", "Кости-блеф", "Спрятанные кубики: заявляй, блефуй или скажи «Не верю!»", 8, 6)}</div><div class="inote"><button class="ibtn" data-a="inf" data-t="Играть можно только на монеты. Выигрыш не идёт в таблицу лидеров и не считается за забег. Играй осторожно!">i</button></div>`;
   if (cz.sub === 1) {
     const stops = Array.from({length: ZN}, (_, i) => `${ZC[secCol(i)]} ${i * ZS}deg ${(i + 1) * ZS}deg`).join(",");
     const lab = (i, t) => `<span class="rlab" style="transform:rotate(${(i + .5) * ZS}deg) translateY(-104px)">${t}</span>`;
@@ -2588,10 +2588,7 @@ setInterval(feTick, 75000);
 }; }
 
 { const _tc = tCasino; tCasino = function () {
-  if (cz.sub === 13) return tdPage();
-  const h = _tc(); if (cz.sub !== 0) return h;
-  const card = `<div class="gmc"><div class="gmh"><div class="circ">${ic("tap", 26)}</div><span class="grow"><b>Дуэли тапов · 20 секунд</b><div class="t2" style="margin:2px 0 0;font-size:12px;font-weight:500">Кто больше натапает, тот забирает ставку. Есть рейтинг</div></span></div><div class="gmb"><button data-a="czgo" data-k="13">Играть</button></div></div>`;
-  const k = h.indexOf('<div class="inote"'); if (k < 6 || h.slice(k - 6, k) !== "</div>") return h + card; return h.slice(0, k - 6) + card + h.slice(k - 6);
+  const h = _tc(); return h;
 }; }
 { const _cg = A.czgo; A.czgo = function (e) { if (+e.dataset.k === 13) { if (S.pts < 0) return kickOut(); cz.sub = 13; render(); tdLoad(); $("#view").scrollTop = 0; return; } return _cg.apply(this, arguments); }; }
 
