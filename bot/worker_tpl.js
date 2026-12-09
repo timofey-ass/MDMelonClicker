@@ -334,6 +334,31 @@ async function api(path, req, env) {
     if (!u.state) return J({reset: true, rev: u.rev});
     return J({conflict: true, state: JSON.parse(u.state), rev: u.rev});
   }
+  if (path === "tg_posts") {
+    let c = null; try { const r = await db.prepare("SELECT v FROM kv WHERE k='tgposts'").first(); if (r) c = JSON.parse(r.v); } catch (e) {}
+    if (!c || Date.now() - c.at > 300000) {
+      try {
+        const html = await (await fetch("https://t.me/s/tmfqp", {headers: {"user-agent": "Mozilla/5.0"}})).text();
+        const dec = t => t.replace(/<br\s*\/?>/gi, "\n").replace(/<[^>]+>/g, "").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
+        const posts = [];
+        for (const part of html.split('tgme_widget_message_wrap').slice(1)) {
+          const m = /data-post="tmfqp\/(\d+)"/.exec(part); if (!m) continue;
+          const tx = /class="tgme_widget_message_text[^"]*"[^>]*>([\s\S]*?)<\/div>/.exec(part);
+          const imgs = []; const re = /tgme_widget_message_photo_wrap[^>]*background-image:url\('([^']+)'\)/g; let x; while ((x = re.exec(part))) imgs.push(x[1]);
+          const tm = /<time[^>]*datetime="([^"]+)"/.exec(part);
+          const text = tx ? dec(tx[1]).slice(0, 1500) : "";
+          if (text || imgs.length) posts.push({id: +m[1], text, imgs: imgs.slice(0, 6), t: tm ? Date.parse(tm[1]) : 0});
+        }
+        c = {at: Date.now(), posts: posts.slice(-12).reverse()};
+        await db.prepare("INSERT INTO kv(k,v) VALUES('tgposts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify(c)).run();
+      } catch (e) { if (!c) c = {at: 0, posts: []}; }
+    }
+    return J({posts: c.posts});
+  }
+  if (path === "supporters") {
+    const rows = (await db.prepare("SELECT id,name,badges,un FROM users WHERE badges LIKE '%s%' AND banned<2 ORDER BY id LIMIT 200").all()).results.filter(r => bLet(r.badges).includes("s")).map(r => ({id: r.id, name: r.name, badges: bd(r.id, r.badges), un: r.un}));
+    await addPh(db, rows, "id"); return J({rows});
+  }
   if (path === "top") {
     const rows = (await db.prepare("SELECT id,name,cur AS total,badges FROM users WHERE cur>0 AND banned<2 ORDER BY cur DESC LIMIT 50").all()).results.map(r => ({...r, badges: bd(r.id, r.badges)})); await addPh(db, rows, "id");
     const u = await getUser(db, id); let rank = 0;

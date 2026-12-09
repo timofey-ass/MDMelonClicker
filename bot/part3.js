@@ -20,10 +20,10 @@ const BADGES = {
   c: ["Создатель MDMC", "#ffd54f", `<path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>`],
   t: ["Тестер", "#69f0ae", `<path d="M9 9a3 3 0 016 0v7a3 3 0 01-6 0zM12 9v10M5 11h4M15 11h4M5 17h4M15 17h4M9 6L7 4M15 6l2-2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
   g: ["Гений", "#b388ff", `<path d="M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
-  s: ["Поддержал оплату лимитов на Клауд и создателя игры", "#ff8fb1", `<path d="M12 20s-7-4.4-7-10a4 4 0 017-2.4A4 4 0 0119 10c0 5.6-7 10-7 10z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>`],
+  s: ["Поддержавший", "#ff8fb1", `<path d="M12 1.5l2.5 2.2 3.3-.5 1.3 3.1 3 1.5-.7 3.3 1.6 2.9-2.3 2.4-.3 3.3-3.3.6-1.9 2.8L12 21l-1.2 1.1-1.9-2.8-3.3-.6-.3-3.3-2.3-2.4 1.6-2.9-.7-3.3 3-1.5 1.3-3.1 3.3.5z" fill="currentColor"/><path d="M12 16.6s-4.2-2.6-4.2-5.9a2.4 2.4 0 014.2-1.5 2.4 2.4 0 014.2 1.5c0 3.3-4.2 5.9-4.2 5.9z" fill="#fff"/><path d="M7 5l1 1.6M17 4.5l-.8 1.6" stroke="#fff" stroke-opacity=".7" stroke-width="1.3" stroke-linecap="round"/>`],
   l: ["Продержался 3 дня на 1 месте в лидерах", "#ffd54f", `<path d="M8 4h8v5a4 4 0 01-8 0zM6 5H4v2a3 3 0 003 3M18 5h2v2a3 3 0 01-3 3M12 13v4M8 20h8M10 17h4v3h-4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
 };
-const bdg = (s, sz) => String(s || "").split("").filter(c => BADGES[c]).map(c => `<svg class="bdg" title="${BADGES[c][0]}" viewBox="0 0 24 24" width="${sz || 15}" height="${sz || 15}" style="color:${BADGES[c][1]}">${BADGES[c][2]}</svg>`).join("");
+const bdg = (s, sz) => String(s || "").split("").filter(c => BADGES[c]).map(c => `<svg class="bdg${c === "s" ? " sup" : ""}" title="${BADGES[c][0]}" viewBox="0 0 24 24" width="${sz || 15}" height="${sz || 15}" style="color:${BADGES[c][1]}">${BADGES[c][2]}</svg>`).join("");
 const CBADGES = {
   v: ["Подтверждённый клан", "#40c4ff", `<path d="M12 2l2.4 2 3.1-.3 1 3 2.6 1.8-1 3 1 3-2.6 1.8-1 3-3.1-.3L12 22l-2.4-2-3.1.3-1-3L2.9 15.5l1-3-1-3L5.5 7.7l1-3 3.1.3z" fill="currentColor"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
   o: ["Официальный клан", "#ffd54f", `<path d="M3 18h18l-1.5-10-4.5 4-3-7-3 7-4.5-4z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>`],
@@ -254,10 +254,10 @@ function lbPrize() {
   return `<div class="card col lbprize"><i class="lbsp" style="left:46%;top:10px"></i><i class="lbsp" style="left:72%;top:44px;animation-delay:.7s"></i><i class="lbsp" style="left:90%;top:12px;animation-delay:1.3s"></i><i class="lbsp" style="left:30%;top:58px;animation-delay:1.9s"></i><div style="display:flex;gap:10px;align-items:center"><div class="lbpimg" style="background-image:url(${img})"></div><div class="grow"><div class="lbtt">Золотой лидер ${bdg("l", 14)}</div><div class="t2" style="margin:1px 0 3px;font-size:11px;line-height:1.25">3 дня на 1 месте = Золотой кот и значок</div>${st}</div></div>${bar(Math.max(0, Math.min(1, f)))}</div>`;
 }
 tTop = function () {
-  let h = `<div class="seg"><button class="${sub === 0 ? "on" : ""}" data-a="sub" data-i="0">Лидеры</button><button class="${sub === 1 ? "on" : ""}" data-a="sub" data-i="1">Обмен</button><button class="${sub === 2 ? "on" : ""}" data-a="sub" data-i="2">Главная</button><button class="${sub === 3 ? "on" : ""}" data-a="sub" data-i="3">Друзья</button><button class="${sub === 4 ? "on" : ""}" data-a="sub" data-i="4">Кланы</button></div>`;
+  let h = `<div class="seg">${[[2, "Главная"], [0, "Лидеры"], [1, "Обмен"], [3, "Друзья"], [4, "Кланы"]].map(x => `<button class="${sub === x[0] ? "on" : ""}" data-a="sub" data-i="${x[0]}">${x[1]}</button>`).join("")}</div>`;
   if (sub >= 3) { if (!soc.at || Date.now() - soc.at > 20000) socLoad(); return h + tSocial(); }
   if (sub === 2) {
-    return h + `<div class="t2" style="text-align:center;margin:40px 0">Пока пусто</div>`;
+    return h + tHome();
   }
   if (sub === 0) {
     h += `<div class="card"><div class="grow"><div class="t1" style="display:flex;align-items:center;gap:8px">${ic("medal", 18)}Таблица лидеров</div><div class="t2">Монеты на данный момент, траты в казино тоже считаются</div></div>${btn("Обновить", "reloadtop")}</div>`;
@@ -546,7 +546,7 @@ const mback = `<button class="btn t bkb" data-a="mnu" data-k="back">← Наза
 A.mnu = function (e) {
   const k = e.dataset.k;
   if (k === "back") { moreSub = 0; tab = 0; }
-  else if (k === "com" || k === "lead" || k === "trade" || k === "chat") { tab = 4; sub = k === "trade" ? 1 : k === "chat" ? 2 : 0; }
+  else if (k === "com" || k === "lead" || k === "trade" || k === "chat") { tab = 4; sub = k === "trade" ? 1 : k === "lead" ? 0 : 2; }
   else { tab = 5; moreSub = {set: 1, info: 2, adm: 3, ws: 4}[k]; if (k === "ws") wsLoad(); if (k === "info") loanCheck(); }
   render(); $("#view").scrollTop = 0;
 };
@@ -562,7 +562,7 @@ tMore = function () {
   if (moreSub === 2) {
     const st = [["Всего тапов", fmt(S.taps)], ["Накоплено за всё время", fmt(S.total)], ["За текущий забег", fmt(S.run)], ["Генераторов", owned()], ["Самоцветов", S.gems], ["Перерождений", S.prest], ["Звёзд поймано", S.stars], ["Лихорадок", S.fevers], ["Общий множитель", "x" + baseMult().toFixed(2)]];
     return mback + `<div class="card col" style="gap:0">${st.map(r => `<div style="display:flex;padding:3px 0"><span class="t2 grow" style="font-size:14px;margin:0">${r[0]}</span><span style="font-size:14px;font-weight:700">${r[1]}</span></div>`).join("")}</div>` +
-      refCard() + burnCard() + `<div class="card col"><div class="t1" style="color:var(--pri)">Как играть</div><div class="t2" style="font-size:13px">${TIPS}</div><button class="btn o" data-a="tutstart">Пройти обучение</button></div>` +
+      refCard() + burnCard() + supCard() + `<div class="card col"><div class="t1" style="color:var(--pri)">Как играть</div><div class="t2" style="font-size:13px">${TIPS}</div><button class="btn o" data-a="tutstart">Пройти обучение</button></div>` +
       `<div class="card col"><div class="t1" style="color:var(--pri)">Что нового</div>${CHANGES.map(c => `<div style="font-size:13px;font-weight:700;margin-top:8px">v${c[0]}</div>${c[1].map(x => `<div class="t2" style="font-size:12px;margin-top:2px">• ${x}</div>`).join("")}`).join("")}</div>`;
   }
   const fn = ["Нет", "Снежинки", "Тыквы"], fv = [0, 1, 2]; SETS.forEach((x, i) => { if (S.sets.includes(x[0])) { fn.push(x[1]); fv.push(3 + i); } });
@@ -2818,3 +2818,59 @@ function grpCards(h) {
   for (const k of [...t.content.children]) { if (k.classList.contains("card") && !k.classList.contains("col") && !k.hasAttribute("id")) run.push(k); else flush(); }
   flush(); return t.innerHTML;
 }
+
+
+// ---------- Главная: карточка-кошелёк, поддержка, активы
+const HOME_H = 178, HOME_CHIP = 46;
+const home = {posts: null, at: 0, sup: null, supAt: 0};
+const TMF = u => { try { if (tg && tg.openTelegramLink) return tg.openTelegramLink(u); } catch (x) {} window.open(u, "_blank"); };
+async function homeLoad() { home.at = Date.now(); try { const r = await api("tg_posts", {}); home.posts = (r && r.posts) || []; } catch (e) { home.posts = home.posts || []; } if (tab === 4 && sub === 2) render(); }
+async function supLoad() { home.supAt = Date.now(); try { const r = await api("supporters", {}); home.sup = (r && r.rows) || []; } catch (e) { home.sup = home.sup || []; } if ((tab === 4 && sub === 2) || (tab === 5 && moreSub === 2)) render(); }
+const supCard = () => {
+  if (!home.sup && Date.now() - home.supAt > 20000) supLoad();
+  const rows = home.sup || [];
+  return `<div class="card col supc"><div class="t1" style="color:var(--pri);display:flex;align-items:center;gap:8px">${bdg("s", 22)}Поддержавшие проект</div><div class="t2" style="font-size:12px;margin:0">Эти игроки помогли проекту. Спасибо!</div>${!home.sup ? `<div class="skw"><i class="skl"></i><i class="skl s"></i></div>` : rows.length ? `<div class="gml" style="margin:6px 0 0">${rows.map(r => `<div class="card click" data-a="prof" data-i="${r.id}" style="padding:10px 12px">${av(r.name, r.id, 38)}<div class="grow"><div class="t1" style="font-size:14px">${nm(r.name, r.badges)}</div><div class="t2" style="font-size:11px;margin:0">ID ${r.id}</div></div></div>`).join("")}</div>` : `<div class="t2" style="margin:8px 0 0">Пока никого. Станешь первым?</div>`}${btn("Как поддержать", "supwho", "", "o")}</div>`;
+};
+function tHome() {
+  if (!home.posts && Date.now() - home.at > 30000) homeLoad();
+  else if (home.posts && Date.now() - home.at > 120000) homeLoad();
+  const nmv = esc(me.name || "Игрок"), got = String(myBadges || "").split("~")[0].includes("s");
+  const sp = [["8%", "22%", 0], ["30%", "70%", .8], ["62%", "18%", 1.4], ["84%", "58%", .4], ["92%", "20%", 2], ["48%", "82%", 1.1]].map(x => `<i class="wsp" style="left:${x[0]};top:${x[1]};animation-delay:${x[2]}s"></i>`).join("");
+  const card = `<div class="wcs"><div class="wc" id="wc" style="--p:0"><div class="wcbg"></div>${sp}<div class="wct"><div class="wca">${av(me.name, me.id, 30)}</div><div class="wcn">${nmv}${got ? bdg("s", 14) : ""}</div></div><div class="wcb"><span id="wcb">${fmt(Math.max(0, S.pts))}</span></div><div class="wcc"><span class="wch">${ic("bolt", 12)}${fmt(cps())}/сек</span><span class="wch">ID ${me.id}</span></div></div></div><div style="height:${HOME_H + 8}px"></div>`;
+  const act = (i, t, a, off) => `<button class="wac${off ? " off" : ""}" ${off ? 'data-a="soon"' : `data-a="${a}"`}><span class="wai">${ic(i, 22)}</span><span class="wal">${t}</span>${off ? '<span class="wsn">Скоро</span>' : ""}</button>`;
+  const acts = `<div class="war">${act("star", "Поддержать", "supwho")}${act("up", "Пополнить", "", 1)}${act("arrow", "Отправить", "", 1)}${act("swap", "Торговля", "", 1)}</div>`;
+  const plans = [["done", "Кланы, казино, дуэли и сезоны"], ["done", "Анархия и ремастер интерфейса"], ["now", "Загрузка в Google Play"], ["now", "Главная: кошелёк и посты канала"], ["next", "Клановые войны и турниры"], ["next", "Новые режимы казино"], ["next", "Покупки за поддержку и награды"]];
+  const pc = {done: ["Готово", "check"], now: ["В работе", "bolt"], next: ["В планах", "sparkle"]};
+  const rm = `<div class="sec">Планы и цели</div><div class="gml">${plans.map(p => `<div class="card" style="padding:12px 14px"><div class="circ" style="width:34px;height:34px">${ic(pc[p[0]][1], 18)}</div><div class="t1 grow" style="font-size:14px">${p[1]}</div><span class="chip ${p[0] === "now" ? "p" : ""}" style="font-size:11px">${pc[p[0]][0]}</span></div>`).join("")}</div>`;
+  let ps = `<div class="sec" style="display:flex;align-items:center">Посты канала<span class="grow"></span><button class="chip" data-a="tgch">${ic("tg", 12)} @tmfqp</button></div>`;
+  if (!home.posts) ps += `<div class="skw"><i class="skl"></i><i class="skl"></i><i class="skl s"></i></div>`;
+  else if (!home.posts.length) ps += `<div class="card col"><div class="t2" style="margin:0">Постов пока нет или канал недоступен. Загляни в сам канал.</div>${btn("Открыть канал", "tgch")}</div>`;
+  else ps += home.posts.map((p, pi) => `<div class="card col wpost"><div class="t2" style="font-size:11px;margin:0">${p.t ? new Date(p.t).toLocaleDateString("ru-RU", {day: "numeric", month: "long"}) : ""}</div>${p.imgs.length ? `<div class="wimg n${Math.min(p.imgs.length, 3)}">${p.imgs.slice(0, 4).map((u, i) => `<button data-a="wlb" data-p="${pi}" data-i="${i}" style="background-image:url('${esc(u)}')"></button>`).join("")}</div>` : ""}${p.text ? `<div class="wtx">${esc(p.text).replace(/\n/g, "<br>")}</div>` : ""}<button class="chip" data-a="tgpost" data-i="${p.id}" style="align-self:flex-start">Открыть в Telegram</button></div>`).join("");
+  return card + acts + rm + ps + `<div class="sec">Поддержка</div>` + supCard();
+}
+A.soon = function () { toast("Скоро будет доступно"); };
+A.tgch = function () { TMF("https://t.me/tmfqp"); };
+A.tgpost = function (e) { TMF("https://t.me/tmfqp/" + (+e.dataset.i)); };
+A.tgprof = function () { TMF("https://t.me/tmfqq"); };
+A.supwho = function () {
+  modal(`<div class="pfc" style="text-align:center">${bdg("s", 56)}<div class="t1" style="font-size:21px;margin-top:6px">Стань поддержавшим</div><div class="t2" style="margin:2px 0 10px">Поддержи проект и получи особый значок</div></div>
+  <div class="gml" style="margin:0 0 10px"><div class="card" style="padding:12px 14px"><div class="circ" style="width:34px;height:34px">${ic("star", 18)}</div><div class="grow t1" style="font-size:14px">Отправь 50 звёзд Telegram профилю @tmfqq</div></div><div class="card" style="padding:12px 14px"><div class="circ" style="width:34px;height:34px">${ic("user", 18)}</div><div class="grow t1" style="font-size:14px">Скинь туда же свой ID: <b>${me.id}</b></div></div></div>
+  <div class="t2" style="margin:0 0 4px;font-weight:700">Что получишь</div>
+  <div class="gml" style="margin:0 0 12px"><div class="card" style="padding:10px 14px"><span style="color:#ff8fb1">${bdg("s", 22)}</span><div class="grow t2" style="margin:0;font-size:13px">Значок «Поддержавший» у имени везде в игре</div></div><div class="card" style="padding:10px 14px"><div class="circ" style="width:30px;height:30px">${ic("image", 16)}</div><div class="grow t2" style="margin:0;font-size:13px">Ты появишься в конце каждого TikTok-видео</div></div><div class="card" style="padding:10px 14px"><div class="circ" style="width:30px;height:30px">${ic("users", 16)}</div><div class="grow t2" style="margin:0;font-size:13px">Попадёшь в список в боковом меню, раздел «Информация»</div></div></div>
+  <div style="display:flex;gap:8px"><button class="btn" data-a="tgprof" style="flex:1;justify-content:center">${ic("tg", 16)} Открыть профиль @tmfqq</button></div>`);
+};
+A.wlb = function (e) {
+  const p = home.posts && home.posts[+e.dataset.p]; if (!p) return; const o = document.createElement("div"); o.className = "wlb";
+  o.innerHTML = `<div class="wls">${p.imgs.map(u => `<img src="${esc(u)}" alt="">`).join("")}</div><button class="wlx">${ic("close", 22)}</button>`;
+  o.addEventListener("click", ev => { if (ev.target.tagName !== "IMG") { o.classList.add("out"); setTimeout(() => o.remove(), 200); } });
+  document.body.appendChild(o); const s = o.querySelector(".wls"); s.scrollLeft = s.clientWidth * (+e.dataset.i);
+};
+function wcUpd() {
+  const c = document.getElementById("wc"), v = document.getElementById("view"); if (!c || !v) return;
+  const p = Math.max(0, Math.min(1, v.scrollTop / 150)), w = c.parentElement.clientWidth, cw = 150;
+  c.style.setProperty("--p", p.toFixed(3)); c.style.height = (HOME_H - p * (HOME_H - HOME_CHIP)) + "px"; c.style.width = (w - p * (w - cw)) + "px"; c.style.marginLeft = (p * (w - cw) / 2) + "px";
+}
+document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("view"); if (v) v.addEventListener("scroll", wcUpd, {passive: true}); });
+{ const v = document.getElementById("view"); if (v) v.addEventListener("scroll", wcUpd, {passive: true}); }
+{ const _rW = render; render = function () { _rW(); wcUpd(); }; }
+setInterval(() => { const e = document.getElementById("wcb"); if (e && tab === 4 && sub === 2) e.textContent = fmt(Math.max(0, S.pts)); }, 400);
