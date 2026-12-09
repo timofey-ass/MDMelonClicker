@@ -2837,7 +2837,7 @@ function tHome() {
   else if (home.posts && Date.now() - home.at > 120000) homeLoad();
   const nmv = esc(me.name || "Игрок"), got = String(myBadges || "").split("~")[0].includes("s");
   const sp = [["8%", "22%", 0], ["30%", "70%", .8], ["62%", "18%", 1.4], ["84%", "58%", .4], ["92%", "20%", 2], ["48%", "82%", 1.1]].map(x => `<i class="wsp" style="left:${x[0]};top:${x[1]};animation-delay:${x[2]}s"></i>`).join("");
-  const card = `<div class="wcs"><div class="wc" id="wc" style="--p:0"><div class="wcbg"></div>${sp}<div class="wct"><div class="wca">${av(me.name, me.id, 30)}</div><div class="wcn">${nmv}${got ? bdg("s", 14) : ""}</div></div><div class="wcb"><span id="wcb">${fmt(Math.max(0, S.pts))}</span></div><div class="wcc"><span class="wch">${ic("bolt", 12)}${fmt(cps())}/сек</span><span class="wch">ID ${me.id}</span></div></div></div><div style="height:${HOME_H + 8}px"></div>`;
+  const card = `<div class="wcs"><div class="wc" id="wc" style="--p:0"><div class="wcbg"></div><div class="wgl"></div>${sp}<div class="wct"><div class="wca">${av(me.name, me.id, 30)}</div><div class="wcn">${nmv}${got ? bdg("s", 14) : ""}</div></div><div class="wcb"><span id="wcb">${fmt(Math.max(0, S.pts))}</span></div><div class="wcc"><span class="wch">${ic("bolt", 12)}${fmt(cps())}/сек</span><span class="wch">ID ${me.id}</span></div></div></div><div style="height:${HOME_H + 8}px"></div>`;
   const act = (i, t, a, off) => `<button class="wac${off ? " off" : ""}" ${off ? 'data-a="soon"' : `data-a="${a}"`}><span class="wai">${ic(i, 22)}</span><span class="wal">${t}</span>${off ? '<span class="wsn">Скоро</span>' : ""}</button>`;
   const acts = `<div class="war">${act("star", "Поддержать", "supwho")}${act("up", "Пополнить", "", 1)}${act("arrow", "Отправить", "", 1)}${act("swap", "Торговля", "", 1)}</div>`;
   const plans = [["done", "Кланы, казино, дуэли и сезоны"], ["done", "Анархия и ремастер интерфейса"], ["now", "Загрузка в Google Play"], ["now", "Главная: кошелёк и посты канала"], ["next", "Клановые войны и турниры"], ["next", "Новые режимы казино"], ["next", "Покупки за поддержку и награды"]];
@@ -2868,10 +2868,22 @@ A.wlb = function (e) {
 };
 function wcUpd() {
   const c = document.getElementById("wc"), v = document.getElementById("view"); if (!c || !v) return;
-  const p = Math.max(0, Math.min(1, v.scrollTop / 150)), w = c.parentElement.clientWidth, cw = 150;
+  const p = Math.max(0, Math.min(1, v.scrollTop / 150));
   const q = Math.max(0, Math.min(1, (v.scrollTop - 20) / 130)); document.querySelectorAll(".war .wac").forEach((b, i) => { const k = Math.max(0, Math.min(1, q * 1.4 - i * .08)); b.style.transform = `translateY(${-k * 10}px) scale(${1 - k * .35})`; b.style.opacity = 1 - k; });
-  c.style.setProperty("--p", p.toFixed(3)); c.style.height = (HOME_H - p * (HOME_H - HOME_CHIP)) + "px"; c.style.width = (w - p * (w - cw)) + "px"; c.style.marginLeft = (p * (w - cw) / 2) + "px";
+  if (wcP > .5 && p <= .02) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); }
+  wcP = p; c.style.setProperty("--p", p.toFixed(3)); c.style.setProperty("--s", (1 - p * .5).toFixed(3)); c.style.height = (HOME_H - p * 96) + "px";
 }
+let wcP = 0;
+function wcTouch(ev) {
+  const c = document.getElementById("wc"); if (!c) return; const t = ev.touches ? ev.touches[0] : ev, r = c.getBoundingClientRect(); if (!r.width) return;
+  const x = Math.max(0, Math.min(1, (t.clientX - r.left) / r.width)), y = Math.max(0, Math.min(1, (t.clientY - r.top) / r.height));
+  c.classList.add("tch"); c.style.setProperty("--mx", (x * 100).toFixed(1)); c.style.setProperty("--my", (y * 100).toFixed(1)); c.style.setProperty("--ry", ((x - .5) * 16).toFixed(2) + "deg"); c.style.setProperty("--rx", ((.5 - y) * 12).toFixed(2) + "deg");
+}
+function wcEnd() { const c = document.getElementById("wc"); if (!c) return; c.classList.remove("tch"); c.style.setProperty("--rx", "0deg"); c.style.setProperty("--ry", "0deg"); }
+document.addEventListener("touchstart", e => { if (e.target.closest && e.target.closest("#wc")) wcTouch(e); }, {passive: true});
+document.addEventListener("touchmove", e => { if (document.querySelector("#wc.tch")) wcTouch(e); }, {passive: true});
+document.addEventListener("touchend", wcEnd, {passive: true}); document.addEventListener("touchcancel", wcEnd, {passive: true});
+document.addEventListener("mousemove", e => { if (e.target.closest && e.target.closest("#wc")) wcTouch(e); else if (document.querySelector("#wc.tch")) wcEnd(); }, {passive: true});
 document.addEventListener("DOMContentLoaded", () => { const v = document.getElementById("view"); if (v) v.addEventListener("scroll", wcUpd, {passive: true}); });
 { const v = document.getElementById("view"); if (v) v.addEventListener("scroll", wcUpd, {passive: true}); }
 { const _rW = render; render = function () { _rW(); wcUpd(); }; }
