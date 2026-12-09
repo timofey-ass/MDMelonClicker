@@ -1141,3 +1141,16 @@ body.winter{background-image:radial-gradient(120% 60% at 50% 0%,rgba(120,190,255
 </style>
 <style>#winfx{z-index:1}.wgar{height:26px}.wwr{height:16px}.wbl{width:8px;height:11px;margin-left:-4px}.wdr{height:44px}body.winter #nav{z-index:7!important}body.winter #view{position:relative;z-index:2}</style>
 <style>body.winter #nav{position:fixed}body.winter #nav::after{content:"";position:absolute;left:14px;right:14px;top:-9px;height:14px;pointer-events:none;background:radial-gradient(circle at 12px 14px,#fff 9px,transparent 10px) 0 0/34px 14px repeat-x,radial-gradient(circle at 26px 14px,#e3f0fc 6px,transparent 7px) 0 0/34px 14px repeat-x;filter:drop-shadow(0 -2px 4px rgba(160,200,240,.4))}</style>
+<style>
+.avw{position:relative;display:inline-block;flex:none;line-height:0}
+.shat{position:absolute;left:50%;transform:translateX(-46%) rotate(-10deg);pointer-events:none;z-index:3;filter:none}
+.dra{flex:none}
+/* опт.: без тяжёлых фильтров, сугробы как раньше но ниже */
+body.winter #nav::after{display:none}
+.wdr{filter:none!important;height:74px!important;transform:translateY(34px);z-index:8}
+#winfx{z-index:8}
+.wsf{box-shadow:none!important;will-change:transform}
+.wbl{box-shadow:0 0 6px 1px var(--c)!important;animation-name:wbl2!important}
+@keyframes wbl2{0%,100%{opacity:.45}50%{opacity:1}}
+body.winter #view{z-index:auto}
+</style>

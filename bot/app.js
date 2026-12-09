@@ -222,7 +222,7 @@ function offerCard(o, mineF) {
 function tCasino() { return `<div class="card col" style="align-items:center;text-align:center;padding:36px 16px"><div style="font-size:54px">🎰</div><div class="t1" style="font-size:20px">Казино</div><div class="t2">Скоро здесь что-то появится</div></div>`; }
 function tMore() {
   let h = `<div class="card"><div class="grow"><div class="t1">${esc(me.name || "Игрок")}</div><div class="t2">ID ${me.id}</div></div></div>`;
-  h += `<div class="sec">Тема</div><div class="hs">${THEMES.map((t, i) => `<button class="chip ${LS("th", 0) === i ? "p" : ""}" style="border:0;font-family:inherit" data-a="theme" data-i="${i}">${t[0]}</button>`).join("")}</div>`;
+  h += `<div class="sec">Тема</div><div class="hs">${THEMES.map((t, i) => `<button class="chip ${LS("th", 8) === i ? "p" : ""}" style="border:0;font-family:inherit" data-a="theme" data-i="${i}">${t[0]}</button>`).join("")}</div>`;
   h += `<div class="sec">Настройки</div><div class="card click" data-a="hap"><div class="t1 grow">Вибрация</div><div class="sw ${LS("hap", 1) ? "on" : ""}"></div></div>`;
   h += `<div class="sec">Перенос из плагина</div><div class="card col"><div class="t2">В плагине MDMelonClicker: Ещё → «Код переноса в бота». Скопируй код и вставь сюда. Перенос можно сделать один раз, он заменит прогресс в боте.</div><textarea id="imp" rows="3" placeholder="MDC1:…"></textarea>${btn("Перенести прогресс", "import")}</div>`;
   h += `<div class="sec">О боте</div><div class="card col"><div class="t2">Питомец-тамагочи, рыбки, задания и админка живут в плагине для exteraGram: ставь плагин, и твой прогресс можно переносить сюда. Прогресс бота хранится на сервере и привязан к твоему аккаунту Телеграма.</div></div>`;
@@ -414,7 +414,7 @@ async function decodeCode(code) {
   return JSON.parse(await new Response(ds.readable).text());
 }
 async function boot() {
-  setTheme(LS("th", 0)); buildNav();
+  setTheme(LS("th", 8)); buildNav();
   const lm = $("#lm"), bar = $("#lbar"), lt = $("#lt"), step = (p, t) => { if (bar) bar.style.width = p + "%"; if (t && lt) lt.textContent = t; };
   try { const url = ADM_IMG.replace("admin/0.jpg", "mascot.png?v=1"), im = new Image(); im.onload = () => { lm.style.backgroundImage = `url(${url})`; lm.classList.add("img"); lm.textContent = ""; }; im.src = url; } catch (e) {}
   const LT = ["Тапай подряд — включится лихорадка!", "Лови золотые звёзды: они дают бонус.", "Генераторы приносят монеты даже когда ты не в игре.", "Меняйся котами с другими игроками.", "Предлагай своих котов в мастерской."];
@@ -767,7 +767,7 @@ const tog = (label, key, on) => `<div class="card click" style="margin:4px 0 0;p
 tMore = function () {
   let h = `<div class="card"><div class="grow"><div class="t1">${esc(me.name || "Игрок")}</div><div class="t2">ID ${me.id}</div></div></div>`;
   const fn = ["Нет", "Снежинки", "Тыквы"], fv = [0, 1, 2]; SETS.forEach((x, i) => { if (S.sets.includes(x[0])) { fn.push(x[1]); fv.push(3 + i); } });
-  h += `<div class="card col"><div class="t1" style="color:var(--pri)">Оформление</div>${optRow("Тема", THEMES.map(t => t[0]), "th", THEMES.map((_, i) => i), LS("th", 0))}${optRow("Падающий фон", fn, "fall", fv, LS("fall", 0))}</div>`;
+  h += `<div class="card col"><div class="t1" style="color:var(--pri)">Оформление</div>${optRow("Тема", THEMES.map(t => t[0]), "th", THEMES.map((_, i) => i), LS("th", 8))}${optRow("Падающий фон", fn, "fall", fv, LS("fall", 0))}</div>`;
   h += `<div class="card col"><div class="t1" style="color:var(--pri)">Игра</div>${tog("Вибрация", "hap", LS("hap", 1))}${tog("Звуки кейсов", "snd", LS("snd", 1))}${tog("Звуки игры (клики, покупки)", "sgm", LS("sgm", 1))}${tog("Анимации клика", "fxt", LS("fxt", 1))}${tog("Анимации открытия кейсов", "fxc", LS("fxc", 1))}</div>`;
   const st = [["Всего тапов", fmt(S.taps)], ["Накоплено за всё время", fmt(S.total)], ["За текущий забег", fmt(S.run)], ["Генераторов", owned()], ["Самоцветов", S.gems], ["Перерождений", S.prest], ["Звёзд поймано", S.stars], ["Лихорадок", S.fevers], ["Общий множитель", "x" + baseMult().toFixed(2)]];
   h += `<div class="card col" style="gap:0">${st.map(r => `<div style="display:flex;padding:3px 0"><span class="t2 grow" style="font-size:14px;margin:0">${r[0]}</span><span style="font-size:14px;font-weight:700">${r[1]}</span></div>`).join("")}</div>`;
