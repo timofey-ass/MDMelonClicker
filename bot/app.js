@@ -102,9 +102,13 @@ function row(icon, t1, t2, rightHtml, click) { return `<div class="card ${click 
 
 // ---------- render
 const infEsc = d => d.replace(/<[^>]+>/g, "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+const CAS_RULES = [["Рулетка", "Красное и чёрное платят ×2, зелёное ×24, а особый сектор открывает джекпот."], ["Покер", "5 карт, одна замена. В одиночку раздаёт арбуз, вдвоём победитель забирает банк."], ["Кости-блеф", "Кубики спрятаны: заявляй, блефуй или скажи «Не верю!»."], ["Шахматы · 5 минут", "Играй с Арбуз-ботом (победа ×1.9) или с другим игроком на банк. Есть рейтинг."]];
+const CAS_GEN = "Играть можно только на монеты. Выигрыш не идёт в таблицу лидеров и не считается за забег. Играй осторожно!";
+const CASE_GEN = "×5 — пачкой. Каждые 10 открытий без эпика дают гарантированный эпик+. Голограмма: шанс 6% (12% в Золотом и Алмазном), даёт ×2 к бонусу.";
+let PGI = {2: [], 6: []};
 function infoize(html) {
-  if (tab === 6) html = html.replace(/<div class="t2" style="margin:(?:2px 0 0|0);font-size:12px;font-weight:500">([\s\S]*?)<\/div>/g, (m, d) => `<span class="ibtn s" data-a="inf" data-t="${infEsc(d)}">i</span>`);
-  if (tab === 2) html = html.replace(/(<div class="t1">[^<]*)(<\/div>)<div class="t2" style="font-size:11px">([\s\S]*?)<\/div>/g, (m, t, e, d) => `${t.replace('<div class="t1">', '<div class="t1" style="display:flex;align-items:center;gap:8px">')}<span class="ibtn s" data-a="inf" data-t="${infEsc(d)}">i</span></div>`);
+  if (tab === 6) html = html.replace(/<div class="t2" style="margin:(?:2px 0 0|0);font-size:12px;font-weight:500">[\s\S]*?<\/div>/g, "");
+  if (tab === 2) { PGI[2] = []; html = html.replace(/(<div class="t1">[^<]*)(<\/div>)<div class="t2" style="font-size:11px">([\s\S]*?)<\/div>/g, (m, t, e, d) => { PGI[2].push([t.replace('<div class="t1">', ""), d.replace(/<[^>]+>/g, "")]); return t + e; }); }
   return html;
 }
 function patchView(v, html) {
@@ -180,7 +184,7 @@ function tCases() {
     const tot = c[3].reduce((a, b) => a + b, 0); const ch = c[3].map((x, i) => x ? RARS[i][0].slice(0, 5) + ". " + String(+(x / tot * 100).toFixed(1)) + "%" : "").filter(Boolean).join(" · "); const cur = ci === GEM_CASE ? "gems" : "pts";
     h += `<div class="card${ci === 4 ? " bluecase" : ci === 5 ? " redcase" : ""}">${circ(c[0], 54)}<div class="grow"><div class="t1">${c[1]}</div><div class="t2" style="font-size:11px">${ci === 5 ? "70% — монеты (от 0.4× до 3× цены), 30% — течкот: Google, OnePlus, Vivo, Apple, Xiaomi, Samsung. Каждый даёт +50% ко всему" : ci === 4 ? "Шанс 2% выбить Королевского арбуза (×40 к тапу), 5% — особого кота Джоске (+100% ко всему). Иначе падает как в Золотом: " + ch : ch}</div></div><div class="jb">${btn((ci === GEM_CASE ? ic("gem", 14) : "") + fmt(pr), "case", `data-i="${ci}" data-n="1" ${cost(pr, cur)}`)}${btn("×5", "case", `data-i="${ci}" data-n="5" ${cost(pr * 5, cur)}`, "o")}</div></div>`;
   });
-  h += `<div class="inote"><button class="ibtn" data-a="inf" data-t="×5 — пачкой. Каждые 10 открытий без эпика дают гарантированный эпик+. Голограмма: шанс 6% (12% в Золотом и Алмазном), даёт ×2 к бонусу.">i</button></div>`;
+  h += `<div class="inote"><button class="ibtn" data-a="rules">i</button></div>`;
   if (S.hist.length) h += `<div class="sec">Последние выпадения</div><div class="hs">${S.hist.slice(-10).reverse().map(i => catEl(i, 44)).join("")}</div>`;
   { const sl = RARS.map((R, r) => [r, dupCount(r)]).filter(([r, n]) => r <= 6 && n >= 1);
     if (sl.length) h += `<div class="sec">Продать дубликаты</div><div class="gml" style="margin:0 0 8px">` + sl.map(([r, n]) => `<div class="card" style="padding:10px 14px"><div class="t1 grow" style="font-size:14px;color:${RC[r]}">${RARS[r][0]} ×${n}</div><button class="chip" style="border:0;font-family:inherit;color:var(--gold)" data-a="sell" data-i="${r}">${ic("coin", 14)}${fmt(n * sellVal(r))}${SELLGEM[r] ? " +" + n * SELLGEM[r] + ic("gem", 12) : ""}</button></div>`).join("") + `</div>`; }

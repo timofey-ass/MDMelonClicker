@@ -564,7 +564,7 @@ tMore = function () {
   if (moreSub === 3 && isAn) return mback + anInfo() + admCard(2);
   if (moreSub === 2) {
     const st = [["Всего тапов", fmt(S.taps)], ["Накоплено за всё время", fmt(S.total)], ["За текущий забег", fmt(S.run)], ["Генераторов", owned()], ["Самоцветов", S.gems], ["Перерождений", S.prest], ["Звёзд поймано", S.stars], ["Лихорадок", S.fevers], ["Общий множитель", "x" + baseMult().toFixed(2)]];
-    return mback + icoHero() + `<div class="card col" style="gap:0">${st.map(r => `<div style="display:flex;padding:3px 0"><span class="t2 grow" style="font-size:14px;margin:0">${r[0]}</span><span style="font-size:14px;font-weight:700">${r[1]}</span></div>`).join("")}</div>` +
+    return mback + icoHero() + rulesCard() + `<div class="card col" style="gap:0">${st.map(r => `<div style="display:flex;padding:3px 0"><span class="t2 grow" style="font-size:14px;margin:0">${r[0]}</span><span style="font-size:14px;font-weight:700">${r[1]}</span></div>`).join("")}</div>` +
       refCard() + burnCard() + supCard() + `<div class="card col"><div class="t1" style="color:var(--pri)">Как играть</div><div class="t2" style="font-size:13px">${TIPS}</div><button class="btn o" data-a="tutstart">Пройти обучение</button></div>` +
       `<div class="card col"><div class="t1" style="color:var(--pri)">Что нового</div>${CHANGES.map(c => `<div style="font-size:13px;font-weight:700;margin-top:8px">v${c[0]}</div>${c[1].map(x => `<div class="t2" style="font-size:12px;margin-top:2px">• ${x}</div>`).join("")}`).join("")}</div>`;
   }
@@ -825,7 +825,7 @@ tCasino = function () {
   const back = `<button class="btn t bkb" data-a="czgo" data-k="0">← Казино</button>`;
   const jp = jpRow();
   const bal = `<div class="card" style="padding:10px 16px"><span class="t2 grow" style="margin:0">Баланс</span><b id="czbal" style="font-size:18px">${fmt(S.pts)}</b></div>`;
-  if (cz.sub === 0) return jp + `<div class="gml"><button class="mbtn" data-a="czgo" data-k="1"><div class="circ">${ic("roulette", 26)}</div><span class="grow"><b>Рулетка</b><div class="t2" style="margin:0;font-size:12px;font-weight:500">Красное и чёрное ×2, зелёное ×24 и сектор с джекпотом</div></span>${ic("arrow", 20)}</button>${gm("cards", "Покер", "5 карт, одна замена. В одиночку раздаёт арбуз, вдвоём победитель забирает банк", 2, 3)}${gm("dice", "Кости-блеф", "Спрятанные кубики: заявляй, блефуй или скажи «Не верю!»", 8, 6)}</div><div class="inote"><button class="ibtn" data-a="inf" data-t="Играть можно только на монеты. Выигрыш не идёт в таблицу лидеров и не считается за забег. Играй осторожно!">i</button></div>`;
+  if (cz.sub === 0) return jp + `<div class="gml"><button class="mbtn" data-a="czgo" data-k="1"><div class="circ">${ic("roulette", 26)}</div><span class="grow"><b>Рулетка</b><div class="t2" style="margin:0;font-size:12px;font-weight:500">Красное и чёрное ×2, зелёное ×24 и сектор с джекпотом</div></span>${ic("arrow", 20)}</button>${gm("cards", "Покер", "5 карт, одна замена. В одиночку раздаёт арбуз, вдвоём победитель забирает банк", 2, 3)}${gm("dice", "Кости-блеф", "Спрятанные кубики: заявляй, блефуй или скажи «Не верю!»", 8, 6)}</div><div class="inote"><button class="ibtn" data-a="rules">i</button></div>`;
   if (cz.sub === 1) {
     const stops = Array.from({length: ZN}, (_, i) => `${ZC[secCol(i)]} ${i * ZS}deg ${(i + 1) * ZS}deg`).join(",");
     const lab = (i, t) => `<span class="rlab" style="transform:rotate(${(i + .5) * ZS}deg) translateY(-104px)">${t}</span>`;
@@ -2955,3 +2955,13 @@ A.inf = function (e) { modal(`<div class="pfc" style="text-align:center"><div cl
 
 A.splt = function (e) { const sp = e.closest(".spl"), o = sp.classList.contains("open"); document.querySelectorAll(".spl.open").forEach(x => x.classList.remove("open")); if (!o) sp.classList.add("open"); };
 document.addEventListener("click", e => { if (!e.target.closest || e.target.closest(".splc")) return; document.querySelectorAll(".spl.open").forEach(x => x.classList.remove("open")); }, true);
+
+function rulesCard() {
+  const row = x => `<div class="card col" style="padding:12px 14px;gap:2px"><div class="t1" style="font-size:14px">${x[0]}</div><div class="t2" style="margin:0;font-size:13px;line-height:1.4">${x[1]}</div></div>`;
+  return `<div class="card col"><div class="t1" style="color:var(--pri);display:flex;align-items:center;gap:8px">${ic("info", 20)}Правила игр</div><div class="gml" style="margin:6px 0 0">${CAS_RULES.concat([["Кейсы", CASE_GEN], ["Общее", CAS_GEN]]).map(row).join("")}</div></div>`;
+}
+
+A.rules = function () {
+  const L = tab === 2 ? PGI[2].map(x => [x[0], x[1]]).concat([["Общее", CASE_GEN]]) : CAS_RULES.concat([["Общее", CAS_GEN]]);
+  modal(`<div class="pfc" style="text-align:center"><div class="circ" style="width:48px;height:48px;margin:0 auto 8px">${ic("info", 24)}</div><div class="t1" style="font-size:19px;margin-bottom:10px">${tab === 2 ? "Правила кейсов" : "Правила игр"}</div></div><div class="gml" style="margin:0">${L.map(x => `<div class="card col" style="padding:12px 14px;gap:2px"><div class="t1" style="font-size:14px">${x[0]}</div><div class="t2" style="margin:0;font-size:13px;line-height:1.4">${x[1]}</div></div>`).join("")}</div>`);
+};
