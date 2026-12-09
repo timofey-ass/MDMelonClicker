@@ -103,6 +103,7 @@ function row(icon, t1, t2, rightHtml, click) { return `<div class="card ${click 
 // ---------- render
 const infEsc = d => d.replace(/<[^>]+>/g, "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 function infoize(html) {
+  if (tab === 6) html = html.replace(/<div class="gmb">((?:<button[^>]*>[^<]*<\/button>){2,})<\/div>/g, (m, bs) => { const L = bs.match(/<button[^>]*>[^<]*<\/button>/g); return `<div class="spl"><button class="splm" ${L[0].match(/data-a="[^"]*" data-k="[^"]*"/)[0]}>${L[0].replace(/<[^>]*>/g, "")}</button><button class="splc" data-a="splt" aria-label="Режимы"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button><div class="splmenu">${L.slice(1).join("")}</div></div>`; });
   if (tab === 6) html = html.replace(/<div class="t2" style="margin:(?:2px 0 0|0);font-size:12px;font-weight:500">([\s\S]*?)<\/div>/g, (m, d) => `<span class="ibtn s" data-a="inf" data-t="${infEsc(d)}">i</span>`);
   if (tab === 2) html = html.replace(/(<div class="t1">[^<]*)(<\/div>)<div class="t2" style="font-size:11px">([\s\S]*?)<\/div>/g, (m, t, e, d) => `${t.replace('<div class="t1">', '<div class="t1" style="display:flex;align-items:center;gap:8px">')}<span class="ibtn s" data-a="inf" data-t="${infEsc(d)}">i</span></div>`);
   return html;

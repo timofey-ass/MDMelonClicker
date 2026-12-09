@@ -2955,3 +2955,6 @@ winFx(false); try { setTheme(LS("th", 8)); } catch (e) {}
 document.addEventListener("visibilitychange", () => { const L = document.getElementById("winfx"); if (L) L.style.display = document.hidden ? "none" : ""; });
 
 A.inf = function (e) { modal(`<div class="pfc" style="text-align:center"><div class="circ" style="width:48px;height:48px;margin:0 auto 8px">${ic("info", 24)}</div><div class="t1" style="font-size:18px;margin-bottom:6px">Подсказка</div><div class="t2" style="margin:0;font-size:14px;line-height:1.45;text-align:left;white-space:pre-line">${esc(e.dataset.t || "")}</div></div>`); };
+
+A.splt = function (e) { const sp = e.closest(".spl"), o = sp.classList.contains("open"); document.querySelectorAll(".spl.open").forEach(x => x.classList.remove("open")); if (!o) sp.classList.add("open"); };
+document.addEventListener("click", e => { if (!e.target.closest || e.target.closest(".splc")) return; document.querySelectorAll(".spl.open").forEach(x => x.classList.remove("open")); }, true);
