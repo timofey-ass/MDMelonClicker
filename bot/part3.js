@@ -557,7 +557,7 @@ const _tTopOld = tTop; tTop = function () { return mback + _tTopOld(); };
 const _tab0 = A.tab; A.tab = function (e) { moreSub = 0; return _tab0(e); };
 tMore = function () {
   const head = `<div class="card"><div class="grow"><div class="t1">${nm(me.name, myBadges)}</div><div class="t2">ID ${me.id}</div></div></div>`;
-  if (moreSub === 0) return head + `<div class="t2" style="margin:12px 4px 0;font-weight:700">Сообщество</div>` + mbtn("podium", "Сообщество", "com") + mbtn("cube", "Мастерская", "ws") + `<div style="height:10px"></div>` + mbtn("tune", "Настройки", "set") + mbtn("check", "Информация", "info") + (isAdm ? mbtn("crown", "Админка", "adm", "adm") : isAn ? mbtn("crown", "Админка · анархия", "adm", "adm") : isMod ? mbtn("crown", "Модерация", "adm", "adm") : "");
+  if (moreSub === 0) return head + `<div class="t2" style="margin:12px 4px 0;font-weight:700">Сообщество</div>` + mbtn("podium", "Сообщество", "com") + mbtn("cube", "Мастерская", "ws") + `<div style="height:10px"></div>` + mbtn("tune", "Настройки", "set") + (isAdm ? mbtn("crown", "Админка", "adm", "adm") : isAn ? mbtn("crown", "Админка · анархия", "adm", "adm") : isMod ? mbtn("crown", "Модерация", "adm", "adm") : "");
   if (moreSub === 4) return mback + tWorkshop();
   if (moreSub === 3 && !isAdm && isMod) { if (isSMod) { if (!promoList) promoList = []; return mback + modCard() + admCard(true); } return mback + modCard(); }
   if (moreSub === 3 && isAdm) { if (!promoList) loadPromos(); return mback + anOwnerCard() + admCard(); }
@@ -1086,7 +1086,7 @@ async function loanCheck() {
   if (collBusy || !S) return; let r; try { r = await api("loan_info", {}); } catch (e) { return; } if (!r || r.error) return;
   cz.lmax = r.max; cz.loan = r.loan; cz.ban = r.ban || 0; if (r.loan) r.loan.at = Date.now() + r.loan.left * 1000;
   if (r.loan && r.loan.status === "overdue") return collect();
-  const sig = r.loan ? r.loan.id + r.loan.status : "n" + r.max; if (sig !== lnSig) { lnSig = sig; if ((tab === 6 && cz.sub === 0 && !cz.busy) || (tab === 5 && moreSub === 2)) render(); }
+  const sig = r.loan ? r.loan.id + r.loan.status : "n" + r.max; if (sig !== lnSig) { lnSig = sig; if ((tab === 6 && cz.sub === 0 && !cz.busy) || (tab === 5 && (moreSub === 1 || moreSub === 2))) render(); }
 }
 setInterval(() => { if (!document.hidden) loanCheck(); }, 15000);
 setTimeout(loanCheck, 3500);
@@ -2825,7 +2825,7 @@ const HOME_H = 178, HOME_CHIP = 46;
 const home = {posts: null, at: 0, sup: null, supAt: 0};
 const TMF = u => { try { if (tg && tg.openTelegramLink) return tg.openTelegramLink(u); } catch (x) {} window.open(u, "_blank"); };
 async function homeLoad() { home.at = Date.now(); try { const r = await api("tg_posts", {}); home.posts = (r && r.posts) || []; } catch (e) { home.posts = home.posts || []; } if (tab === 4 && sub === 2) render(); }
-async function supLoad() { home.supAt = Date.now(); try { const r = await api("supporters", {}); home.sup = (r && r.rows) || []; } catch (e) { home.sup = home.sup || []; } if ((tab === 4 && sub === 2) || (tab === 5 && moreSub === 2)) render(); }
+async function supLoad() { home.supAt = Date.now(); try { const r = await api("supporters", {}); home.sup = (r && r.rows) || []; } catch (e) { home.sup = home.sup || []; } if ((tab === 4 && sub === 2) || (tab === 5 && (moreSub === 1 || moreSub === 2))) render(); }
 const supCard = () => {
   if (!home.sup && Date.now() - home.supAt > 20000) supLoad();
   const rows = home.sup || [];
@@ -2838,7 +2838,7 @@ function tHome() {
   const sp = [["8%", "22%", 0], ["30%", "70%", .8], ["62%", "18%", 1.4], ["84%", "58%", .4], ["92%", "20%", 2], ["48%", "82%", 1.1]].map(x => `<i class="wsp" style="left:${x[0]};top:${x[1]};animation-delay:${x[2]}s"></i>`).join("");
   const card = `<div class="wcs"><div class="wc" id="wc" style="--p:0"><div class="wcbg"></div><div class="wgl"></div>${sp}<div class="wct"><div class="wca">${av(me.name, me.id, 30)}</div><div class="wcn">${nmv}${got ? bdg("s", 14) : ""}</div></div><div class="wcb"><span id="wcb">${fmt(Math.max(0, S.pts))}</span></div><div class="wcc"><span class="wch">${ic("bolt", 12)}${fmt(cps())}/сек</span><span class="wch">ID ${me.id}</span></div></div></div><div style="height:${HOME_H + 8}px"></div>`;
   const act = (i, t, d) => `<button class="wac" ${d}><span class="wai">${ic(i, 22)}</span><span class="wal">${t}</span></button>`;
-  const acts = `<div class="war">${act("star", "Поддержать", 'data-a="supwho"')}${act("tune", "Настройки", 'data-a="mnu" data-k="set"')}${act("check", "Информация", 'data-a="mnu" data-k="info"')}${act("user", "Профиль", `data-a="prof" data-i="${me.id}"`)}</div>`;
+  const acts = `<div class="war">${act("star", "Поддержать", 'data-a="supwho"')}${act("tune", "Настройки", 'data-a="mnu" data-k="set"')}${act("user", "Профиль", `data-a="prof" data-i="${me.id}"`)}</div>`;
   const plans = [["done", "Кланы, казино, дуэли и сезоны", 100], ["done", "Анархия и ремастер интерфейса", 100], ["now", "Загрузка в Google Play", 55], ["now", "Главная: кошелёк и посты канала", 90], ["next", "Клановые войны и турниры", 10], ["next", "Новые режимы казино", 5], ["next", "Покупки за поддержку и награды", 0]];
   const pc = {done: ["Готово", "check"], now: ["В работе", "bolt"], next: ["В планах", "sparkle"]};
   const tot = Math.round(plans.reduce((a, p) => a + p[2], 0) / plans.length), dn = plans.filter(p => p[0] === "done").length;
@@ -2965,3 +2965,10 @@ A.rules = function () {
   const L = tab === 2 ? PGI[2].map(x => [x[0], x[1]]).concat([["Общее", CASE_GEN]]) : CAS_RULES.concat([["Общее", CAS_GEN]]);
   modal(`<div class="pfc" style="text-align:center"><div class="circ" style="width:48px;height:48px;margin:0 auto 8px">${ic("info", 24)}</div><div class="t1" style="font-size:19px;margin-bottom:10px">${tab === 2 ? "Правила кейсов" : "Правила игр"}</div></div><div class="gml" style="margin:0">${L.map(x => `<div class="card col" style="padding:12px 14px;gap:2px"><div class="t1" style="font-size:14px">${x[0]}</div><div class="t2" style="margin:0;font-size:13px;line-height:1.4">${x[1]}</div></div>`).join("")}</div>`);
 };
+
+{ const _tm = tMore; tMore = function () {
+  if (moreSub !== 1 && moreSub !== 2) return _tm();
+  const sv = moreSub; moreSub = 1; const a = _tm(); moreSub = 2; const b = _tm(); moreSub = sv;
+  return a + `<div class="sec">Информация</div>` + b.replace(mback, "");
+}; }
+const _mnu2 = A.mnu; A.mnu = function (e) { if (e.dataset.k === "info") { e.dataset.k = "set"; } const r = _mnu2.apply(this, arguments); if (moreSub === 1) loanCheck(); return r; };
