@@ -2968,7 +2968,8 @@ A.rules = function () {
 
 { const _tm = tMore; tMore = function () {
   if (moreSub !== 1 && moreSub !== 2) return _tm();
-  const sv = moreSub; moreSub = 1; const a = _tm(); moreSub = 2; const b = _tm(); moreSub = sv;
-  return a + `<div class="sec">Информация</div>` + b.replace(mback, "");
+  const sv = moreSub; moreSub = 1; const a = _tm(); moreSub = 2; let b = _tm(); moreSub = sv;
+  const hero = icoHero(); b = b.replace(mback, "").replace(hero, "");
+  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + `<div class="sec">Информация</div>` + b;
 }; }
 const _mnu2 = A.mnu; A.mnu = function (e) { if (e.dataset.k === "info") { e.dataset.k = "set"; } const r = _mnu2.apply(this, arguments); if (moreSub === 1) loanCheck(); return r; };
