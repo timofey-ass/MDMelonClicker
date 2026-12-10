@@ -785,7 +785,7 @@ const tog = (label, key, on) => `<div class="card click" style="margin:4px 0 0;p
 tMore = function () {
   let h = `<div class="card"><div class="grow"><div class="t1">${esc(me.name || "Игрок")}</div><div class="t2">ID ${me.id}</div></div></div>`;
   const fn = ["Нет", "Снежинки", "Тыквы"], fv = [0, 1, 2]; SETS.forEach((x, i) => { if (S.sets.includes(x[0])) { fn.push(x[1]); fv.push(3 + i); } });
-  h += `<div class="card col"><div class="t1" style="color:var(--pri)">Оформление</div>${optRow("Тема", THEMES.map(t => t[0]), "th", THEMES.map((_, i) => i), LS("th", 8))}${(document.body.classList.contains("winter") ? offRow("Падающий фон", "В зимней теме есть свой снег") : optRow("Падающий фон", fn, "fall", fv, LS("fall", 0)))}</div>`;
+  h += `<div class="card col"><div class="t1" style="color:var(--pri)">Оформление</div>${optRow("Тема", THEMES.map(t => t[0]), "th", THEMES.map((_, i) => i), LS("th", 8))}${(document.body.classList.contains("winter") ? offRow("Падающий фон", "В зимней теме есть свой снег") : optRow("Падающий фон", fn, "fall", fv, LS("fall", 0)))}${optRow("Режим экономии (меньше эффектов)", ["Авто", "Вкл", "Выкл"], "lite", [0, 1, 2], LS("lite", 0))}</div>`;
   h += `<div class="card col"><div class="t1" style="color:var(--pri)">Игра</div>${tog("Вибрация", "hap", LS("hap", 1))}${tog("Звуки кейсов", "snd", LS("snd", 1))}${tog("Звуки игры (клики, покупки)", "sgm", LS("sgm", 1))}${tog("Анимации клика", "fxt", LS("fxt", 1))}${tog("Анимации открытия кейсов", "fxc", LS("fxc", 1))}</div>`;
   const st = [["Всего тапов", fmt(S.taps)], ["Накоплено за всё время", fmt(S.total)], ["За текущий забег", fmt(S.run)], ["Генераторов", owned()], ["Самоцветов", S.gems], ["Перерождений", S.prest], ["Звёзд поймано", S.stars], ["Лихорадок", S.fevers], ["Общий множитель", "x" + baseMult().toFixed(2)]];
   h += `<div class="card col" style="gap:0">${st.map(r => `<div style="display:flex;padding:3px 0"><span class="t2 grow" style="font-size:14px;margin:0">${r[0]}</span><span style="font-size:14px;font-weight:700">${r[1]}</span></div>`).join("")}</div>`;
@@ -794,7 +794,7 @@ tMore = function () {
   h += `<button class="btn t" data-a="reset" style="width:100%;justify-content:center;margin-top:4px">Сбросить весь прогресс</button>`;
   return h;
 };
-A.opt = function (e) { const k = e.dataset.k, v = +e.dataset.v; if (k === "th") { LSset("th", v); setTheme(v); } else LSset(k, v); render(); };
+A.opt = function (e) { const k = e.dataset.k, v = +e.dataset.v; if (k === "th") { LSset("th", v); setTheme(v); } else LSset(k, v); if (k === "lite") liteApply(); render(); };
 A.tgl = function (e) { const k = e.dataset.k; LSset(k, LS(k, 1) ? 0 : 1); if (k === "snd") actx(); render(); };
 let rst = 0;
 A.reset = function (e) { if (!rst) { rst = 1; e.textContent = "Нажми ещё раз: всё пропадёт!"; setTimeout(() => { rst = 0; }, 4000); return; } rst = 0; const keep = S.ts; S = defState(); fever = frenzy = 0; mark(); snap = {inv: {}}; save(true); toast("Прогресс сброшен"); render(); };

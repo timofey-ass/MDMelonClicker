@@ -2480,48 +2480,6 @@ function runTaps(title, dur, sub) {
     $b.addEventListener("pointerdown", ev => { if (!on || !ev.isTrusted) return; taps.push(Math.round(performance.now() - t0)); $n.textContent = taps.length; $b.classList.add("pr"); setTimeout(() => $b.classList.remove("pr"), 70); hap("light"); });
   });
 }
-async function tdLoad() {
-  const r = await api("td_list", {}); if (!r || r.error) return; TDS = r;
-  for (const id of r.claims || []) { const c = await api("td_claim", {id}); if (c && c.amount > 0) { S.pts += c.amount; mark(); save(true); toast("Дуэль: +" + fmt(c.amount)); } }
-  if (cz.sub === 13) render();
-}
-function tdPage() {
-  const back = `<button class="btn t bkb" data-a="czgo" data-k="0">← Казино</button>`;
-  if (!TDS) return back + `<div class="skw"><i class="skl"></i><i class="skl"></i><i class="skl s"></i></div>`;
-  const T = TDS, m = T.me, g = m.w + m.l + m.d, wr = g ? Math.round(m.w / g * 100) : 0, st = [1e3, 1e4, 1e5, 1e6, 1e7, 1e8];
-  const cell = (v, k, c) => `<div class="cell" style="padding:10px 2px"><b style="font-size:18px;color:${c || "var(--on)"}">${v}</b><span style="color:var(--onv);font-weight:500">${k}</span></div>`;
-  let h = back + `<div class="card col chrme"><div style="display:flex;align-items:center;gap:12px"><div class="chav" style="width:56px;height:56px">${ic("tap", 28)}</div><div class="grow"><div class="t2" style="margin:0">Твой рейтинг</div><div style="font-size:34px;font-weight:700;color:var(--pri);line-height:1.1">${m.elo}</div></div><div style="text-align:right"><div class="t2" style="margin:0">Место</div><div class="t1" style="font-size:22px">${m.rank ? "#" + m.rank : "—"}</div></div></div>
-    <div class="t2" style="margin:2px 0 -2px;font-size:12px;font-weight:700">Дуэли${g ? " · " + wr + "% побед" : ""}</div><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${cell(m.w, "Победы", "var(--good)")}${cell(m.d, "Ничьи")}${cell(m.l, "Поражения", "#ff8a80")}</div></div>`;
-  h += `<div class="card col"><div class="t1" style="display:flex;align-items:center;gap:8px;color:var(--pri)">${ic("tap", 20)} Дуэль тапов</div><div class="t2" style="margin:0;font-size:12px;line-height:1.4">20 секунд, кто больше натапает. Победитель забирает ×1.9 от ставки. Автокликеры и нечеловеческий ритм определяет сервер: за это поражение и бан дуэлей.</div></div>`;
-  h += `<div class="sec">Бросить вызов</div><div class="gml" style="margin:0 0 8px;display:grid;grid-template-columns:repeat(3,1fr);gap:2px">${st.map((v, i) => `<button class="btn ${S.pts >= v ? "" : "dis"}" style="background:var(--sch);color:var(--onv);border-radius:${i === 0 ? "20px 6px 6px 6px" : i === 2 ? "6px 20px 6px 6px" : i === 3 ? "6px 6px 6px 20px" : i === 5 ? "6px 6px 20px 6px" : "6px"}" data-a="tdnew" data-v="${v}">${fmt(v)}</button>`).join("")}</div>`;
-  if (T.mine) h += `<div class="card col"><div class="t2" style="margin:0">У тебя уже есть активная дуэль. Дождись соперника или закрой её.</div>${btn("Закрыть дуэль", "tdcancel", `data-i="${T.mine}"`, "o")}</div>`;
-  h += `<div class="sec">Открытые вызовы · ${T.rows.length}</div>`;
-  h += T.rows.length ? `<div class="gml" style="margin:0 0 8px">${T.rows.map(x => `<div class="card" style="padding:10px 14px"><div class="grow"><div class="t1" style="font-size:15px">${esc(x.n1)}</div><div class="t2" style="margin:0;font-size:12px">Ставка ${fmt(x.stake)} · бьёт ${x.t1} тапов</div></div>${btn("Принять", "tdjoin", `data-i="${x.id}" data-v="${x.stake}"`)}</div>`).join("")}</div>` : `<div class="t2" style="text-align:center;margin:8px">Пока никто не вызвал. Брось вызов первым</div>`;
-  h += `<div class="sec">Таблица лидеров</div>`;
-  h += T.top.length ? `<div class="gml" style="margin:0 0 8px">${T.top.map((x, k) => `<div class="card${x.uid === T.id ? " p" : ""}" style="padding:10px 14px"><div style="width:28px;font-weight:800;font-size:16px;color:${k === 0 ? "#ffd54f" : k === 1 ? "#cfd8dc" : k === 2 ? "#ffab76" : "var(--out)"}">${k < 3 ? ic("medal", 22) : k + 1}</div><div class="grow"><div class="t1" style="font-size:15px">${esc(x.name)}</div><div class="t2" style="margin:0;font-size:11px">${x.w} п · ${x.d} н · ${x.l} пор</div></div><b style="font-size:18px">${x.elo}</b></div>`).join("")}</div>` : `<div class="t2" style="text-align:center;margin:16px">Пока никто не сыграл. Брось вызов и стань первым!</div>`;
-  return h + `<div class="t2" style="font-size:12px;margin:4px 6px">Старт 1000. Побеждаешь сильного, получаешь больше.</div>`;
-}
-async function tdPlay(r0, mine) {
-  const taps = await runTaps("Дуэль тапов", r0.dur || 20000, "Ставка " + fmt(r0.stake) + (r0.t1 ? " · нужно больше " + r0.t1 : ""));
-  const r = await api("td_end", {id: r0.id, taps}); if (!r || r.error) { toast((r && r.error) || "Нет связи"); tdLoad(); return; }
-  if (r.cheat) { toast("Автокликер замечен: дуэль проиграна"); tdLoad(); return; }
-  if (r.st === "done") {
-    const c = r.claimed ? {amount: 0} : await api("td_claim", {id: r0.id}); if (c && c.amount > 0) { S.pts += c.amount; mark(); save(true); }
-    const w = r.winner; modal(`<div style="text-align:center"><div class="t1" style="font-size:22px;color:${w === 1 ? "var(--pri)" : "inherit"}">${w === 1 ? "Победа!" : w === 2 ? "Поражение" : "Ничья"}</div><div class="t2">Ты: ${r.my} · соперник: ${r.their < 0 ? "не сыграл" : r.their}</div><div class="t1" style="font-size:18px">${c && c.amount ? "+" + fmt(c.amount) : ""}</div>${btn("Ок", "mclose")}</div>`); if (w === 1) try { fxConfetti(80); jingle(2); } catch (e) {}
-  } else toast("Результат: " + r.score + " тапов. Ждём соперника");
-  tdLoad();
-}
-A.tdnew = async function (e) {
-  const v = +e.dataset.v; if (S.pts < v) return toast("Не хватает монет");
-  S.pts -= v; mark(); save(true); const r = await api("td_create", {stake: v}); if (!r || r.error) { S.pts += v; mark(); save(true); return toast((r && r.error) || "Нет связи"); }
-  tdPlay({id: r.id, stake: v, dur: r.dur});
-};
-A.tdjoin = async function (e) {
-  const v = +e.dataset.v; if (S.pts < v) return toast("Не хватает монет");
-  S.pts -= v; mark(); save(true); const r = await api("td_join", {id: +e.dataset.i}); if (!r || r.error) { S.pts += v; mark(); save(true); toast((r && r.error) || "Нет связи"); return tdLoad(); }
-  tdPlay({id: r.id, stake: r.stake, dur: r.dur, t1: r.t1});
-};
-A.tdcancel = async function (e) { const r = await api("td_cancel", {id: +e.dataset.i}); if (r && r.error) toast(r.error); tdLoad(); };
 
 async function crLoad() { const r = await api("cr_state", {}); CRS = r || {error: "Нет связи"}; if (moreSub === 8) render(); }
 const crTime = s => s >= 3600 ? Math.ceil(s / 3600) + " ч" : Math.ceil(s / 60) + " мин";
@@ -2590,7 +2548,6 @@ setInterval(feTick, 75000);
 { const _tc = tCasino; tCasino = function () {
   const h = _tc(); return h;
 }; }
-{ const _cg = A.czgo; A.czgo = function (e) { if (+e.dataset.k === 13) { if (S.pts < 0) return kickOut(); cz.sub = 13; render(); tdLoad(); $("#view").scrollTop = 0; return; } return _cg.apply(this, arguments); }; }
 
 // ---------- объявление о заморозке проекта
 A.frzlink = function () { const u = "https://t.me/tmfqp"; try { if (tg && tg.openTelegramLink) return tg.openTelegramLink(u); } catch (e) {} window.open(u, "_blank"); };
@@ -2973,3 +2930,13 @@ A.rules = function () {
   return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + `<div class="sec">Информация</div>` + b;
 }; }
 const _mnu2 = A.mnu; A.mnu = function (e) { if (e.dataset.k === "info") { e.dataset.k = "set"; } const r = _mnu2.apply(this, arguments); if (moreSub === 1) loanCheck(); return r; };
+
+// ---------- режим экономии: авто-замер FPS
+let liteAuto = false;
+function liteApply() { const m = LS("lite", 0); document.body.classList.toggle("lite", m === 1 || (m === 0 && liteAuto)); }
+function liteProbe() {
+  if (LS("lite", 0) !== 0 || document.hidden) return; let n = 0, t0 = 0;
+  const f = t => { if (!t0) t0 = t; n++; if (t - t0 < 2500) return requestAnimationFrame(f); const fps = n * 1000 / (t - t0); if (fps < 38) { liteAuto = true; liteApply(); } };
+  requestAnimationFrame(f);
+}
+liteApply(); setTimeout(liteProbe, 3500); setInterval(() => { if (!liteAuto) liteProbe(); }, 90000);

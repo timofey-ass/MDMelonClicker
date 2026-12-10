@@ -350,8 +350,9 @@ async function api(path, req, env) {
           if (text || imgs.length) posts.push({id: +m[1], text, imgs: imgs.slice(0, 6), t: tm ? Date.parse(tm[1]) : 0});
         }
         c = {at: Date.now(), posts: posts.slice(-12).reverse()};
+        if (!c.posts.length) { const rb = await db.prepare("SELECT v FROM kv WHERE k='tgbot_posts'").first(); if (rb) c.posts = JSON.parse(rb.v); }
         await db.prepare("INSERT INTO kv(k,v) VALUES('tgposts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify(c)).run();
-      } catch (e) { if (!c) c = {at: 0, posts: []}; }
+      } catch (e) { if (!c) c = {at: 0, posts: []}; try { if (!c.posts.length) { const rb = await db.prepare("SELECT v FROM kv WHERE k='tgbot_posts'").first(); if (rb) c.posts = JSON.parse(rb.v); } } catch (e2) {} }
     }
     return J({posts: c.posts});
   }
@@ -1980,14 +1981,33 @@ export default {
       if (p === "/setup") {
         if (!env.BOT_TOKEN) return new Response("Нет секрета BOT_TOKEN", {status: 500});
         const base = url.origin;
-        const a = await tgcall(env, "setWebhook", {url: base + "/bot", secret_token: await secret(env), allowed_updates: ["message"]});
+        const a = await tgcall(env, "setWebhook", {url: base + "/bot", secret_token: await secret(env), allowed_updates: ["message", "channel_post"]});
         const b = await tgcall(env, "setChatMenuButton", {menu_button: {type: "web_app", text: "Играть", web_app: {url: base}}});
         const c = await tgcall(env, "setMyCommands", {commands: [{command: "start", description: "Открыть игру"}, {command: "top", description: "Таблица лидеров"}, {command: "link", description: "Адрес игры и скачивание"}]});
         return new Response(JSON.stringify({webhook: a, menu: b, commands: c}, null, 1), {headers: {"content-type": "application/json"}});
       }
+      if (p === "/tgimg" && env.BOT_TOKEN) {
+        const f = url.searchParams.get("f") || ""; if (!/^[\w-]{10,200}$/.test(f)) return new Response("bad", {status: 400});
+        try {
+          const g = await tgcall(env, "getFile", {file_id: f}); const path = g && g.result && g.result.file_path; if (!path) return new Response("nf", {status: 404});
+          const r = await fetch("https://api.telegram.org/file/bot" + env.BOT_TOKEN + "/" + path);
+          return new Response(r.body, {headers: {"content-type": r.headers.get("content-type") || "image/jpeg", "cache-control": "public, max-age=86400"}});
+        } catch (e) { return new Response("err", {status: 502}); }
+      }
       if (p === "/bot" && req.method === "POST") {
         if (req.headers.get("x-telegram-bot-api-secret-token") !== await secret(env)) return new Response("no", {status: 403});
-        const u = await req.json(), m = u.message; if (!m || !m.text) return new Response("ok");
+        const u = await req.json(), cp = u.channel_post;
+        if (cp && cp.chat && cp.chat.username === "tmfqp" && env.DB) {
+          try {
+            const r0 = await env.DB.prepare("SELECT v FROM kv WHERE k='tgbot_posts'").first(); let L = []; try { L = JSON.parse(r0.v); } catch (e) {}
+            const ph = cp.photo && cp.photo.length ? cp.photo[cp.photo.length - 1].file_id : null; L = L.filter(x => x.id !== cp.message_id);
+            L.unshift({id: cp.message_id, text: (cp.text || cp.caption || "").slice(0, 1500), imgs: ph ? ["/tgimg?f=" + encodeURIComponent(ph)] : [], t: (cp.date || 0) * 1000});
+            await env.DB.prepare("INSERT INTO kv(k,v) VALUES('tgbot_posts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify(L.slice(0, 12))).run();
+            await env.DB.prepare("DELETE FROM kv WHERE k='tgposts'").run();
+          } catch (e) {}
+          return new Response("ok");
+        }
+        const m = u.message; if (!m || !m.text) return new Response("ok");
         const base = url.origin;
         try { if (env.DB && m.from && m.from.id !== ADMIN) { const bb = await env.DB.prepare("SELECT banned FROM users WHERE id=?").bind(m.from.id).first(); if (bb && bb.banned === 2) { await tgcall(env, "sendMessage", {chat_id: m.chat.id, text: "🚫 Ты заблокирован администратором."}); return new Response("ok"); } } } catch (e) {}
         const lg = m.text.match(/^\/start login_([0-9a-f]{32})$/);

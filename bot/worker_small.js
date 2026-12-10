@@ -440,8 +440,9 @@ async function api(path, req, env) {
           if (text || imgs.length) posts.push({id: +m[1], text, imgs: imgs.slice(0, 6), t: tm ? Date.parse(tm[1]) : 0});
         }
         c = {at: Date.now(), posts: posts.slice(-12).reverse()};
+        if (!c.posts.length) { const rb = await db.prepare("SELECT v FROM kv WHERE k='tgbot_posts'").first(); if (rb) c.posts = JSON.parse(rb.v); }
         await db.prepare("INSERT INTO kv(k,v) VALUES('tgposts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify(c)).run();
-      } catch (e) { if (!c) c = {at: 0, posts: []}; }
+      } catch (e) { if (!c) c = {at: 0, posts: []}; try { if (!c.posts.length) { const rb = await db.prepare("SELECT v FROM kv WHERE k='tgbot_posts'").first(); if (rb) c.posts = JSON.parse(rb.v); } } catch (e2) {} }
     }
     return J({posts: c.posts});
   }
@@ -1269,7 +1270,7 @@ async function api(path, req, env) {
     let clb = 0; try { const cb = await db.prepare("SELECT c.bank FROM clan_m m JOIN clans c ON c.id=m.cid WHERE m.uid=?").bind(id).first(); if (cb) clb = clLevel(cb.bank); } catch (e) {}
     let chaos = null, an = null; try { an = await anarchyOn(db); const ch = await db.prepare("SELECT v FROM kv WHERE k='chaos'").first(); if (ch) { const c = JSON.parse(ch.v); const l = (Array.isArray(c) ? c : [c]).filter(x => x.until > now); if (l.length) chaos = l; } } catch (e) {}
     let fl = []; if (an) { try { const f = await db.prepare("SELECT v FROM kv WHERE k='floats'").first(); if (f) fl = JSON.parse(f.v).slice(-10); } catch (e) {} }
-    return J({bv: "41e3f79c", clb, evt, uc, an: !!an, chaos, fl, grants: g, bc, maxbc, online, rev: u ? u.rev : 0, banned: !!(u && u.banned), badges: bd(id, u && u.badges), maintA: id === ADMIN ? maintT : undefined, maint: null});
+    return J({bv: "56124780", clb, evt, uc, an: !!an, chaos, fl, grants: g, bc, maxbc, online, rev: u ? u.rev : 0, banned: !!(u && u.banned), badges: bd(id, u && u.badges), maintA: id === ADMIN ? maintT : undefined, maint: null});
   }
   if (path.startsWith("fr_")) {
     const t = Number(b.uid), isF = async (x, y) => !!(await db.prepare("SELECT 1 AS o FROM friends WHERE st=1 AND ((a=? AND b=?) OR (a=? AND b=?))").bind(x, y, y, x).first());
@@ -1988,7 +1989,7 @@ async function tgcall(env, method, body) {
 async function secret(env) { return hex(await crypto.subtle.digest("SHA-256", enc("md:" + env.BOT_TOKEN))).slice(0, 32); }
 
 const DEMO = "<script>window.__DEV=1;(function(){var f=window.fetch;var seed={pts:1500000,run:1500000,total:3000000,gems:12,taps:1234,b:[12,8,5,3,1,0,0],inv:{\"3\":1,\"10\":1,\"22\":1,\"40\":1,\"64\":1,\"73\":1,\"80\":1,\"63\":1}};var rows=[[1,\"Мурка\",9.5e9],[2,\"Барсик\",4.2e8],[3,\"Демо\",3e6]].map(function(r){return{id:r[0],name:r[1],total:r[2],badges:\"\"}});var m={auth:{id:3,name:\"Демо\",state:seed,rev:1,admin:false,badges:\"\"},save:{ok:true,rev:1},poll:{grants:[],bc:null,maxbc:0,online:5,rev:1,badges:\"\"},top:{rows:rows,rank:3},offers:{offers:[]},chat:{rows:[{id:1,uid:1,name:\"Мурка\",text:\"Привет! Кто трейд?\",ts:0,badges:\"b\"},{id:2,uid:2,name:\"Барсик\",text:\"Выбил Королевского арбуза!\",ts:0,badges:\"\"}]}};window.fetch=function(u,o){u=String(u);if(u.indexOf(\"/api/\")===0){return Promise.resolve(new Response(JSON.stringify(m[u.slice(5)]||{}),{headers:{\"content-type\":\"application/json\"}}))}return f.apply(this,arguments)}})()</script>";
-const ANN = ["14.8.8", ["РЕМАСТЕР интерфейса: плавающая навигация-таблетка, новые карточки, кнопки и заголовки", "Мягкие тени, градиенты и пружинные нажатия, быстрее отрисовка списков", "M3 Expressive: пружинные анимации везде (вход экранов, нажатия с изменением формы, навигация, окна, переключатели, прогресс)", "Анимация везде: волна-нажатие на всех кнопках, пружина у окон и шапки, плавные состояния", "Новый экран загрузки: вращающееся кольцо, пружинный кот, живая полоска, плавное исчезновение", "Анимации M3: сдвиг экранов по направлению вкладок, сворачивающаяся шапка, скользящий индикатор сегментов, волнистые полоски прогресса, шторки закрываются свайпом вниз, окна растут из точки нажатия", "Из M3 Expressive: нижняя панель прячется при прокрутке вниз, обновление свайпом вниз с превращающимся индикатором, новая загрузка с живой формой и прогрессом с зазором", "Убрано событие «Угадай арбуз»; обновление свайпом проверяет новую версию и перезапускает игру", "Убран «Мировой арбуз»; новый заголовок вкладки «Награды» с кубком, плитками и статистикой", "Альбом котов: прогресс по редкости, медали сетов, полка в профиле; главный экран ожил: дыхание кота, огоньки по орбите, всплывающий доход", "Единый стиль как в казино: карточки в Наградах, Магазине, Топе и сетах склеены в группы со скруглёнными краями", "Чат убран из «Сообщества» (вкладка теперь «Главная»), кнопка ТГ-чата переехала в боковое меню", "Рекламные карточки в боковом меню: блик, пульс, «живой чат» и «новое»", "Переключатели-сегменты и кнопка «Назад» в новом стиле; плотность панелей снова работает", "«Главная» стала первой вкладкой сообщества: карточка-кошелёк с балансом, именем, фото и ID, сворачивается в плашку при прокрутке; «Поддержать», планы, посты канала @tmfqp с картинками; новый значок «Поддержавший» и список поддержавших в «Информации»", "«Главная»: прогресс-бары целей и общий прогресс", "Вкладки сообщества переключаются плавно, как в альбоме: панель остаётся на месте, индикатор скользит, контент плавно появляется", "«Информация»: объёмная иконка игры, которую можно крутить пальцем и которая сама переворачивается", "Новая тема «Зимняя»: сине-белые цвета, падающий снег, гирлянды и сугробы", "Скоро полный ремастер, много идей, а также загрузка в Плей Маркет"], "Ремастер: этап 14"];
+const ANN = ["14.8.8", ["РЕМАСТЕР интерфейса: плавающая навигация-таблетка, новые карточки, кнопки и заголовки", "Мягкие тени, градиенты и пружинные нажатия, быстрее отрисовка списков", "M3 Expressive: пружинные анимации везде (вход экранов, нажатия с изменением формы, навигация, окна, переключатели, прогресс)", "Анимация везде: волна-нажатие на всех кнопках, пружина у окон и шапки, плавные состояния", "Новый экран загрузки: вращающееся кольцо, пружинный кот, живая полоска, плавное исчезновение", "Анимации M3: сдвиг экранов по направлению вкладок, сворачивающаяся шапка, скользящий индикатор сегментов, волнистые полоски прогресса, шторки закрываются свайпом вниз, окна растут из точки нажатия", "Из M3 Expressive: нижняя панель прячется при прокрутке вниз, обновление свайпом вниз с превращающимся индикатором, новая загрузка с живой формой и прогрессом с зазором", "Убрано событие «Угадай арбуз»; обновление свайпом проверяет новую версию и перезапускает игру", "Убран «Мировой арбуз»; новый заголовок вкладки «Награды» с кубком, плитками и статистикой", "Альбом котов: прогресс по редкости, медали сетов, полка в профиле; главный экран ожил: дыхание кота, огоньки по орбите, всплывающий доход", "Единый стиль как в казино: карточки в Наградах, Магазине, Топе и сетах склеены в группы со скруглёнными краями", "Чат убран из «Сообщества» (вкладка теперь «Главная»), кнопка ТГ-чата переехала в боковое меню", "Рекламные карточки в боковом меню: блик, пульс, «живой чат» и «новое»", "Переключатели-сегменты и кнопка «Назад» в новом стиле; плотность панелей снова работает", "«Главная» стала первой вкладкой сообщества: карточка-кошелёк с балансом, именем, фото и ID, сворачивается в плашку при прокрутке; «Поддержать», планы, посты канала @tmfqp с картинками; новый значок «Поддержавший» и список поддержавших в «Информации»", "«Главная»: прогресс-бары целей и общий прогресс", "Вкладки сообщества переключаются плавно, как в альбоме: панель остаётся на месте, индикатор скользит, контент плавно появляется", "«Информация»: объёмная иконка игры, которую можно крутить пальцем и которая сама переворачивается", "Новая тема «Зимняя»: сине-белые цвета, падающий снег, гирлянды и сугробы", "Режим экономии (авто-замер FPS), политика конфиденциальности, запасной источник постов канала, чистка дуэлей тапов", "Скоро полный ремастер, много идей, а также загрузка в Плей Маркет"], "Ремастер: этап 14"];
 let annBusy = false;
 async function announce(env, origin) {
   if (annBusy || !env.DB || !env.BOT_TOKEN) return;
@@ -2070,14 +2071,33 @@ export default {
       if (p === "/setup") {
         if (!env.BOT_TOKEN) return new Response("Нет секрета BOT_TOKEN", {status: 500});
         const base = url.origin;
-        const a = await tgcall(env, "setWebhook", {url: base + "/bot", secret_token: await secret(env), allowed_updates: ["message"]});
+        const a = await tgcall(env, "setWebhook", {url: base + "/bot", secret_token: await secret(env), allowed_updates: ["message", "channel_post"]});
         const b = await tgcall(env, "setChatMenuButton", {menu_button: {type: "web_app", text: "Играть", web_app: {url: base}}});
         const c = await tgcall(env, "setMyCommands", {commands: [{command: "start", description: "Открыть игру"}, {command: "top", description: "Таблица лидеров"}, {command: "link", description: "Адрес игры и скачивание"}]});
         return new Response(JSON.stringify({webhook: a, menu: b, commands: c}, null, 1), {headers: {"content-type": "application/json"}});
       }
+      if (p === "/tgimg" && env.BOT_TOKEN) {
+        const f = url.searchParams.get("f") || ""; if (!/^[\w-]{10,200}$/.test(f)) return new Response("bad", {status: 400});
+        try {
+          const g = await tgcall(env, "getFile", {file_id: f}); const path = g && g.result && g.result.file_path; if (!path) return new Response("nf", {status: 404});
+          const r = await fetch("https://api.telegram.org/file/bot" + env.BOT_TOKEN + "/" + path);
+          return new Response(r.body, {headers: {"content-type": r.headers.get("content-type") || "image/jpeg", "cache-control": "public, max-age=86400"}});
+        } catch (e) { return new Response("err", {status: 502}); }
+      }
       if (p === "/bot" && req.method === "POST") {
         if (req.headers.get("x-telegram-bot-api-secret-token") !== await secret(env)) return new Response("no", {status: 403});
-        const u = await req.json(), m = u.message; if (!m || !m.text) return new Response("ok");
+        const u = await req.json(), cp = u.channel_post;
+        if (cp && cp.chat && cp.chat.username === "tmfqp" && env.DB) {
+          try {
+            const r0 = await env.DB.prepare("SELECT v FROM kv WHERE k='tgbot_posts'").first(); let L = []; try { L = JSON.parse(r0.v); } catch (e) {}
+            const ph = cp.photo && cp.photo.length ? cp.photo[cp.photo.length - 1].file_id : null; L = L.filter(x => x.id !== cp.message_id);
+            L.unshift({id: cp.message_id, text: (cp.text || cp.caption || "").slice(0, 1500), imgs: ph ? ["/tgimg?f=" + encodeURIComponent(ph)] : [], t: (cp.date || 0) * 1000});
+            await env.DB.prepare("INSERT INTO kv(k,v) VALUES('tgbot_posts',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v").bind(JSON.stringify(L.slice(0, 12))).run();
+            await env.DB.prepare("DELETE FROM kv WHERE k='tgposts'").run();
+          } catch (e) {}
+          return new Response("ok");
+        }
+        const m = u.message; if (!m || !m.text) return new Response("ok");
         const base = url.origin;
         try { if (env.DB && m.from && m.from.id !== ADMIN) { const bb = await env.DB.prepare("SELECT banned FROM users WHERE id=?").bind(m.from.id).first(); if (bb && bb.banned === 2) { await tgcall(env, "sendMessage", {chat_id: m.chat.id, text: "🚫 Ты заблокирован администратором."}); return new Response("ok"); } } } catch (e) {}
         const lg = m.text.match(/^\/start login_([0-9a-f]{32})$/);
