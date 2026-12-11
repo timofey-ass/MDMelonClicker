@@ -2162,28 +2162,111 @@ const FLAGS = {
   kk: '<rect width="90" height="60" fill="#00afca"/><circle cx="45" cy="26" r="11" fill="#ffd500"/><path d="M28 46q17 8 34 0" stroke="#ffd500" stroke-width="4" fill="none" stroke-linecap="round"/>'
 };
 const WEL_LANGS = [["ru", "Русский", 1], ["uk", "Українська", 0], ["en", "English", 1], ["be", "Беларуская", 0], ["kk", "Қазақ тілі", 0]];
+const WT = {
+  hi: ["Приветствую", "Welcome"], gr: ["Графика", "Graphics"], lg: ["Вход", "Sign in"], fe: ["Возможности", "Features"],
+  lang: ["Язык / Language", "Язык / Language"], soon: ["скоро", "soon"],
+  grs: ["Выбери, как будет выглядеть игра", "Choose how the game looks"],
+  g2: ["Максимум", "Maximum"], g2d: ["Все эффекты, размытие и анимации", "All effects, blur and animations"],
+  g0: ["Авто", "Auto"], g0d: ["Подстроится под твой телефон", "Adapts to your phone"],
+  g1: ["Экономия", "Saver"], g1d: ["Меньше эффектов, плавнее на слабых телефонах", "Fewer effects, smoother on weak phones"],
+  th: ["Цвет оформления", "Color theme"],
+  lgs: ["Прогресс привязан к твоему Telegram", "Your progress is tied to Telegram"],
+  l1: ["Прогресс сохраняется на сервере", "Progress is saved on the server"], l2: ["Друзья, кланы и рейтинг", "Friends, clans and ranking"], l3: ["Играй с любого устройства", "Play from any device"],
+  in: ["Войти как", "Continue as"], next: ["Далее", "Next"], back: ["Назад", "Back"], skip: ["Пропустить", "Skip"], tut: ["Обучение", "Tutorial"],
+  fes: ["Листай и узнавай, что тебя ждёт", "Swipe to see what awaits"], player: ["Игрок", "Player"], ok: ["Этот язык скоро появится, пока Русский", "This language is coming soon, English for now"]
+};
+const WEL_FE = [
+  ["tap", 28, ["Тапай и расти", "Tap and grow"], ["Каждый тап даёт очки. Чем больше очков, тем быстрее растёт доход.", "Every tap gives points. The more points, the faster income grows."]],
+  ["bag", 175, ["Магазин и генераторы", "Shop and generators"], ["Котята, фабрики и порталы приносят монеты, даже пока тебя нет.", "Kittens, factories and portals earn coins even while you are away."]],
+  ["box", 270, ["Кейсы и редкие призы", "Cases and rare prizes"], ["Открывай кейсы, собирай коллекцию и находи легендарные предметы.", "Open cases, build a collection and find legendary items."]],
+  ["roulette", 355, ["Казино и мини-игры", "Casino and mini-games"], ["Рулетка, карты и кости. Рискни монетами ради большого выигрыша.", "Roulette, cards and dice. Risk coins for a big win."]],
+  ["users", 210, ["Друзья и кланы", "Friends and clans"], ["Собери клан, зови друзей и поднимайся в таблице лидеров.", "Build a clan, invite friends and climb the leaderboard."]],
+  ["planet", 140, ["Мировой арбуз", "World melon"], ["Общая цель всего сервера. Качайте арбуз вместе со всеми игроками.", "A shared goal for the whole server. Grow the melon together."]],
+  ["palette", 330, ["Темы и награды", "Themes and rewards"], ["Меняй оформление, получай значки и ежедневные награды.", "Change the look, earn badges and daily rewards."]]
+];
+let welStep = 0;
+const wlg = () => LS("lang", "ru") === "en" ? 1 : 0;
+const wt = k => WT[k][wlg()];
+function welBody() {
+  const L = wlg();
+  if (welStep === 0) {
+    return `<div class="wel-h">${wt("lang")}</div><div class="wel-list">${WEL_LANGS.map(([k, n, ok], i) => `<button class="wlr" data-a="welpick" data-i="${k}" style="--d:${.05 + i * .06}s"><span class="wln">${n}${ok ? "" : `<i>${wt("soon")}</i>`}</span><svg class="wlf" viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice">${FLAGS[k]}</svg></button>`).join("")}</div>`;
+  }
+  if (welStep === 1) {
+    const cur = LS("lite", 0), th = LS("th", 8);
+    const opts = [[2, "sparkle", "g2"], [0, "tune", "g0"], [1, "bolt", "g1"]].map(([v, i, k], n) => `<button class="wgo${cur === v ? " on" : ""}" data-a="welg" data-v="${v}" style="--d:${.05 + n * .07}s"><span class="wgi">${ic(i, 26)}</span><span class="wgt"><b>${wt(k)}</b><small>${wt(k + "d")}</small></span><span class="wgc">${ic("check", 18)}</span></button>`).join("");
+    const sw = THEMES.map((t, i) => `<button class="wsw${th === i ? " on" : ""}" data-a="welth" data-i="${i}" style="--h:${t[1] === null ? 205 : t[1]}"></button>`).join("");
+    return `<div class="wel-h">${wt("grs")}</div><div class="wel-list">${opts}</div><div class="wel-h">${wt("th")}</div><div class="wsws">${sw}</div>`;
+  }
+  if (welStep === 2) {
+    const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, nm = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || wt("player"), ph = u.photo_url;
+    const av = ph ? `<img src="${esc(ph)}" alt="">` : `<span>${esc(nm.slice(0, 1).toUpperCase())}</span>`;
+    return `<div class="wel-h">${wt("lgs")}</div><div class="wlc"><div class="wla">${av}<i>${ic("tg", 16)}</i></div><div class="wlnm">${esc(nm)}</div><div class="wlsb">Telegram${u.username ? " · @" + esc(u.username) : ""}</div></div><div class="wel-list">${["l1", "l2", "l3"].map((k, n) => `<div class="wlp" style="--d:${.1 + n * .07}s">${ic("check", 18)}<span>${wt(k)}</span></div>`).join("")}</div>`;
+  }
+  const sl = WEL_FE.map(([i, h, t, d], n) => `<div class="wci" style="--h:${h}"><div class="wcia"><span>${ic(i, 64)}</span></div><div class="wcit">${t[L]}</div><div class="wcid">${d[L]}</div></div>`).join("");
+  return `<div class="wel-h">${wt("fes")}</div><div class="wcar" id="wcar">${sl}</div><div class="wcdots" id="wcd">${WEL_FE.map(() => "<i></i>").join("")}</div>`;
+}
+function welNav() {
+  if (welStep === 0) return "";
+  if (welStep === 3) return `<button class="btn o" data-a="weldone" data-i="0">${wt("skip")}</button><button class="btn" data-a="weldone" data-i="1">${ic("star", 18)}${wt("tut")}</button>`;
+  return `<button class="btn o" data-a="welgo" data-i="-1">${wt("back")}</button><button class="btn" data-a="welgo" data-i="1">${welStep === 2 ? wt("in") + " " + esc(((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || "")) : wt("next")}</button>`;
+}
+function welTitle() { return wt(["hi", "gr", "lg", "fe"][welStep]); }
 function welHtml() {
-  const rows = WEL_LANGS.map(([k, n, ok], i) => `<button class="wlr" data-a="welpick" data-i="${k}" style="--d:${.25 + i * .07}s"><span class="wln">${n}${ok ? "" : '<i>скоро</i>'}</span><svg class="wlf" viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice">${FLAGS[k]}</svg></button>`).join("");
   const lay = Array.from({length: 5}, (_, i) => `<i class="wil" style="transform:translateZ(${(i - 2) * 3}px)"></i>`).join("");
-  return `<div class="wel-bg"></div><div class="wel-in"><div class="wel-top"><div class="wel-logo" role="img" aria-label="MDMelonClicker"></div><div class="wihp" id="wihp"></div><div class="wih" id="wih"><div class="ihr" id="wihr">${lay}<div class="wif f" style="transform:translateZ(8px)"></div><div class="wif b" style="transform:rotateY(180deg) translateZ(8px)"></div></div></div><div class="wel-hi">Приветствую</div><div class="wel-steps"><i class="on"></i><i></i><i></i><i></i></div></div><div class="wel-h">Язык / Language</div><div class="wel-list">${rows}</div></div>`;
+  const sp = Array.from({length: 26}, (_, i) => `<i class="wsp" style="left:${(i * 41 + 7) % 100}%;top:${(i * 29 + 11) % 100}%;animation-delay:${(i % 9) * .55}s;--z:${.6 + (i % 4) * .3}"></i>`).join("");
+  return `<div class="wel-bg"><i class="wb1"></i><i class="wb2"></i><i class="wb3"></i>${sp}</div><div class="wel-in"><div class="wel-top"><div class="wel-logo" role="img" aria-label="MDMelonClicker"></div><div class="wih-w"><div class="wglow"></div><div class="wihp" id="wihp"></div><div class="wih" id="wih"><div class="ihr" id="wihr">${lay}<div class="wif f" style="transform:translateZ(8px)"></div><div class="wif b" style="transform:rotateY(180deg) translateZ(8px)"></div></div></div></div><div class="wel-hi" id="welhi">${welTitle()}</div><div class="wel-steps" id="welst">${[0, 1, 2, 3].map(i => `<i class="${i === welStep ? "on" : i < welStep ? "dn" : ""}"></i>`).join("")}</div></div><div class="wel-body" id="welbody">${welBody()}</div><div class="wel-nav" id="welnav">${welNav()}</div></div>`;
+}
+function welGo(n, dir) {
+  const d = document.getElementById("wel"); if (!d) return;
+  welStep = Math.max(0, Math.min(3, n));
+  const body = document.getElementById("welbody"); body.style.setProperty("--dx", (dir || 1) * 40 + "px");
+  body.classList.remove("wan"); void body.offsetWidth;
+  body.innerHTML = welBody(); body.classList.add("wan");
+  document.getElementById("welnav").innerHTML = welNav();
+  const hi = document.getElementById("welhi"); hi.classList.remove("wan"); void hi.offsetWidth; hi.textContent = welTitle(); hi.classList.add("wan");
+  document.querySelectorAll("#welst i").forEach((e, i) => { e.className = i === welStep ? "on" : i < welStep ? "dn" : ""; });
+  d.scrollTop = 0;
+  if (welStep === 3) welCar();
+}
+function welCar() {
+  const c = document.getElementById("wcar"); if (!c) return;
+  const items = [...c.children], dots = [...document.querySelectorAll("#wcd i")];
+  const upd = () => {
+    const cr = c.getBoundingClientRect(), cx = cr.left + cr.width / 2; let best = 0, bd = 1e9;
+    items.forEach((it, i) => {
+      const r = it.getBoundingClientRect(), d = (r.left + r.width / 2 - cx) / r.width, ad = Math.min(Math.abs(d), 1.6);
+      if (ad < bd) { bd = ad; best = i; }
+      const s = Math.max(.74, 1 - ad * .2);
+      it.style.transform = `scale(${s.toFixed(3)}) rotateY(${(-d * 14).toFixed(1)}deg)`; it.style.opacity = Math.max(.35, 1 - ad * .45).toFixed(2);
+    });
+    dots.forEach((e, i) => e.classList.toggle("on", i === best));
+  };
+  c.addEventListener("scroll", () => requestAnimationFrame(upd), {passive: true}); upd(); setTimeout(upd, 60);
 }
 function welShow() {
   if (document.getElementById("wel")) return;
+  welStep = 0; LSset("welp", 1);
   const d = document.createElement("div"); d.id = "wel"; d.setAttribute("data-nt", "1"); d.innerHTML = welHtml(); document.body.appendChild(d);
   requestAnimationFrame(() => d.classList.add("in")); if (!ih.on) { ih.on = true; ih.nx = performance.now() + 900; requestAnimationFrame(ihLoop); }
 }
+function welClose(cb) {
+  const d = document.getElementById("wel"); if (d) { d.classList.remove("in"); d.classList.add("out"); setTimeout(() => d.remove(), 500); }
+  LSset("welp", 0); try { render(); } catch (e) {} if (cb) setTimeout(cb, 520);
+}
 A.welpick = function (e) {
   const l = e.dataset.i, ok = l === "ru" || l === "en", real = ok ? l : "ru";
-  LSset("lang2", l);
-  const d = document.getElementById("wel"); if (d) { d.classList.remove("in"); d.classList.add("out"); setTimeout(() => d.remove(), 500); }
-  const was = LS("lang", "ru") === "en"; LSset("lang", real);
-  if (real === "ru" && was) { location.reload(); return; }
-  langApply(); try { render(); } catch (err) {}
-  if (!ok) toast("Этот язык скоро появится, пока Русский");
+  LSset("lang2", l); LSset("lang", real); langApply();
+  if (!ok) toast(wt("ok"));
+  welGo(1, 1);
 };
+A.welgo = function (e) { welGo(welStep + +e.dataset.i, +e.dataset.i); };
+A.welg = function (e) { LSset("lite", +e.dataset.v); liteApply(); document.querySelectorAll(".wgo").forEach(b => b.classList.toggle("on", b === e)); };
+A.welth = function (e) { const i = +e.dataset.i; LSset("th", i); setTheme(i); document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b === e)); };
+A.weldone = function (e) { const t = e.dataset.i === "1"; LSset("tut", t ? null : 1); welClose(t ? () => tutShow(0) : null); };
 A.welview = function () { closeModal(); welShow(); };
 setTimeout(() => {
-  if (LS("lang", null) === null) welShow(); else langApply();
+  if (LS("lang", null) === null || LS("welp", 0) === 1) welShow(); else langApply();
 }, 1200);
 
 // ---------- Мировой арбуз: общий арбуз всего сервера
@@ -2240,7 +2323,7 @@ A.tutstart = function () { closeModal(); tutShow(0); };
 A.tutnext = function () { tutShow(tutI + 1); };
 A.tutskip = function () { tutEnd(); };
 addEventListener("resize", () => { if (tutI >= 0) tutShow(tutI); });
-setTimeout(() => { if (LS("tut", null) === null && LS("lang", null) !== null && (S.taps || 0) < 30 && !document.querySelector(".modal,#mdl")) tutShow(0); }, 2500);
+setTimeout(() => { if (LS("tut", null) === null && LS("lang", null) !== null && (S.taps || 0) < 30 && !document.querySelector(".modal,#mdl,#wel")) tutShow(0); }, 2500);
 
 // ================= Реквием, Вознесение, секреты, рейтинг шахмат, энциклопедия, кот-призрак
 // requiem: по одному коту на редкость; при пробуждении меняется картинка, включается бесконечная лихорадка, аура и свои эффекты тапа
