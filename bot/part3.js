@@ -2130,38 +2130,62 @@ Object.assign(EN, {
 });
 EN_LIST.length = 0; Object.keys(EN).filter(k => k.length >= 4).sort((a, b) => b.length - a.length).forEach(k => EN_LIST.push(k));
 let langObs = null;
+
+const trDone = new WeakMap();
+const OLD_D = {"где": "гдѣ", "здесь": "здѣсь", "тебе": "тебѣ", "мне": "мнѣ", "себе": "себѣ", "мир": "міръ", "победа": "побѣда", "цена": "цѣна", "победы": "побѣды", "лес": "лѣсъ", "белый": "бѣлый", "нет": "нѣтъ", "свет": "свѣтъ", "друзья": "друзья", "всего": "всего", "вместе": "вмѣстѣ", "между": "между", "после": "послѣ", "хлеб": "хлѣбъ", "дело": "дѣло", "цель": "цѣль", "цели": "цѣли", "время": "время", "сейчас": "сейчасъ", "ещё": "еще", "тест": "тестъ", "верить": "вѣрить", "вера": "вѣра", "лето": "лѣто", "место": "мѣсто", "число": "число", "теперь": "теперь", "снег": "снѣгъ", "дети": "дѣти", "рекорд": "рекордъ"};
+function trOld(s) {
+  if (!CY.test(s)) return s;
+  return s.replace(/[А-Яа-яЁё]{2,}/g, w => {
+    const lw = w.toLowerCase(); let r = OLD_D[lw];
+    if (r === undefined) { r = lw.replace(/и(?=[аеёиоуыэюяй])/g, "і"); if (/[бвгджзклмнпрстфхцчшщ]$/.test(r)) r += "ъ"; }
+    if (w === w.toUpperCase()) return r.toUpperCase();
+    return w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r;
+  });
+}
+const WM_SYL = ["арб", "уз", "дын", "мяу", "бух", "арбу", "зик", "кот", "мел", "он", "ляп", "бзз", "хру", "арбуз", "тык", "бла", "мур", "кис", "зёр", "ням"];
+function trWm(s) {
+  if (!CY.test(s)) return s;
+  return s.replace(/[А-Яа-яЁё]{2,}/g, w => {
+    let h = 2166136261; const lw = w.toLowerCase(); for (let i = 0; i < lw.length; i++) { h ^= lw.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+    const n = Math.min(3, Math.max(1, Math.round(lw.length / 4))); let r = "";
+    for (let i = 0; i < n; i++) { r += WM_SYL[h % WM_SYL.length]; h = Math.imul(h ^ (h >>> 13), 1274126177) >>> 0; }
+    if (w === w.toUpperCase()) return r.toUpperCase();
+    return w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r;
+  });
+}
+const trCur = s => { const l = LS("lang", "ru"); return l === "old" ? trOld(s) : l === "wm" ? trWm(s) : trEn(s); };
 function trNode(n) {
-  if (n.nodeType === 3) { const p = n.parentNode; if (!p || p.closest && p.closest("[data-nt], #chatlist, textarea, script, style")) return; const v = trEn(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; return; }
+  if (n.nodeType === 3) { const p = n.parentNode; if (!p || p.closest && p.closest("[data-nt], #chatlist, textarea, script, style")) return; if (trDone.get(n) === n.nodeValue) return; const v = trCur(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; trDone.set(n, v); return; }
   if (n.nodeType !== 1 || (n.closest && n.closest("[data-nt], #chatlist"))) return;
-  if (n.placeholder && CY.test(n.placeholder)) n.placeholder = trEn(n.placeholder);
-  if (n.title && CY.test(n.title)) n.title = trEn(n.title);
+  if (n.placeholder && CY.test(n.placeholder)) n.placeholder = trCur(n.placeholder);
+  if (n.title && CY.test(n.title)) n.title = trCur(n.title);
   for (const c of n.childNodes) trNode(c);
 }
 function langApply() {
-  const en = LS("lang", "ru") === "en";
-  document.documentElement.lang = en ? "en" : "ru";
+  const lg = LS("lang", "ru");
+  document.documentElement.lang = lg === "en" ? "en" : "ru";
   if (langObs) { langObs.disconnect(); langObs = null; }
-  if (!en) return;
+  if (lg === "ru") return;
   let q = new Set(), t = 0;
   const flush = () => { t = 0; langObs.disconnect(); q.forEach(n => { if (document.body.contains(n)) trNode(n); }); q.clear(); langObs.observe(document.body, {childList: true, subtree: true, characterData: true}); };
   langObs = new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") q.add(m.target); else m.addedNodes.forEach(n => q.add(n)); } if (!t) t = requestAnimationFrame(flush); });
   trNode(document.body); langObs.observe(document.body, {childList: true, subtree: true, characterData: true});
 }
 function langSet(l) { LSset("lang", l); if (l === "ru") { location.reload(); return; } langApply(); try { render(); } catch (e) {} }
-A.lang = function (e) { const l = e.dataset.i; closeModal(); if (l === "ru") { const was = LS("lang", "ru") === "en"; LSset("lang", "ru"); if (was) location.reload(); else langApply(); return; } langSet(l); };
+A.lang = function (e) { const l = e.dataset.i, was = LS("lang", "ru"); closeModal(); LSset("lang", l); if (l === was) return; if (l === "ru" || was !== "ru") { location.reload(); return; } langApply(); try { render(); } catch (x) {} };
 function langCard() {
-  const en = LS("lang", "ru") === "en";
-  return `<div class="card col" data-nt="1"><div class="t1" style="color:var(--pri)">Язык / Language</div><div class="seg" style="margin:0"><button class="${en ? "" : "on"}" data-a="lang" data-i="ru">Русский</button><button class="${en ? "on" : ""}" data-a="lang" data-i="en">English</button></div><button class="btn o" data-a="welview" style="margin-top:10px">Показать начальный экран</button></div>`;
+  const cur = LS("lang", "ru"), L = [["ru", "Русский"], ["en", "English"], ["old", "Старорусскій"], ["wm", "Арбузный"]];
+  return `<div class="card col" data-nt="1"><div class="t1" style="color:var(--pri)">Язык / Language</div><div class="seg" style="margin:0;overflow-x:auto">${L.map(([k, n]) => `<button class="${cur === k ? "on" : ""}" data-a="lang" data-i="${k}">${n}</button>`).join("")}</div><button class="btn o" data-a="welview" style="margin-top:10px">Показать начальный экран</button></div>`;
 }
 // ---------- Начальный экран: приветствие + выбор языка
 const FLAGS = {
   ru: '<rect width="90" height="20" fill="#fff"/><rect y="20" width="90" height="20" fill="#2a5db0"/><rect y="40" width="90" height="20" fill="#d52b1e"/>',
   uk: '<rect width="90" height="30" fill="#2a6fd6"/><rect y="30" width="90" height="30" fill="#ffd500"/>',
   en: '<rect width="90" height="60" fill="#1f3a8a"/><path d="M0 0L90 60M90 0L0 60" stroke="#fff" stroke-width="12"/><path d="M0 0L90 60M90 0L0 60" stroke="#d52b1e" stroke-width="4"/><path d="M45 0V60M0 30H90" stroke="#fff" stroke-width="20"/><path d="M45 0V60M0 30H90" stroke="#d52b1e" stroke-width="12"/>',
-  be: '<rect width="90" height="40" fill="#cf2b2b"/><rect y="40" width="90" height="20" fill="#1f9a4a"/><rect width="14" height="60" fill="#fff"/><path d="M7 4l5 6-5 6-5-6zM7 20l5 6-5 6-5-6zM7 36l5 6-5 6-5-6z" fill="#cf2b2b"/>',
-  kk: '<rect width="90" height="60" fill="#00afca"/><circle cx="45" cy="26" r="11" fill="#ffd500"/><path d="M28 46q17 8 34 0" stroke="#ffd500" stroke-width="4" fill="none" stroke-linecap="round"/>'
+  old: '<rect width="90" height="20" fill="#111"/><rect y="20" width="90" height="20" fill="#f2c200"/><rect y="40" width="90" height="20" fill="#fff"/>',
+  wm: '<rect width="90" height="60" fill="#2f8f3a"/><path d="M0 0h10v60H0zM22 0h10v60H22zM44 0h10v60H44zM66 0h10v60H66z" fill="#1f6b2b" opacity=".7"/><path d="M0 34Q45 10 90 34V60H0z" fill="#ff4d6a"/><path d="M0 34Q45 10 90 34" stroke="#e8f7c8" stroke-width="4" fill="none"/><g fill="#222"><ellipse cx="24" cy="46" rx="2.2" ry="3.4"/><ellipse cx="45" cy="42" rx="2.2" ry="3.4"/><ellipse cx="66" cy="46" rx="2.2" ry="3.4"/></g>'
 };
-const WEL_LANGS = [["ru", "Русский", 1], ["uk", "Українська", 0], ["en", "English", 1], ["be", "Беларуская", 0], ["kk", "Қазақ тілі", 0]];
+const WEL_LANGS = [["ru", "Русский", 1], ["en", "English", 1], ["old", "Старорусскій", 1], ["wm", "Арбузный", 1], ["uk", "Українська", 0]];
 const WT = {
   hi: ["Приветствую", "Welcome"], gr: ["Графика", "Graphics"], lg: ["Вход", "Sign in"], fe: ["Возможности", "Features"],
   lang: ["Язык / Language", "Язык / Language"], soon: ["скоро", "soon"],
@@ -2262,8 +2286,10 @@ function welClose(cb) {
   LSset("welp", 0); try { render(); } catch (e) {} if (cb) setTimeout(cb, 520);
 }
 A.welpick = function (e) {
-  const l = e.dataset.i, ok = l === "ru" || l === "en", real = ok ? l : "ru";
-  LSset("lang2", l); LSset("lang", real); langApply();
+  const l = e.dataset.i, ok = l !== "uk", real = ok ? l : "ru", was = LS("lang", "ru");
+  LSset("lang2", l); LSset("lang", real);
+  if (real !== was && (real === "ru" || was !== "ru")) { location.reload(); return; }
+  langApply();
   if (!ok) toast(wt("ok"));
   welGo(1, 1);
 };
