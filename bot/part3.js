@@ -2217,6 +2217,14 @@ function welHtml() {
   const sp = Array.from({length: 26}, (_, i) => `<i class="wsp" style="left:${(i * 41 + 7) % 100}%;top:${(i * 29 + 11) % 100}%;animation-delay:${(i % 9) * .55}s;--z:${.6 + (i % 4) * .3}"></i>`).join("");
   return `<div class="wel-bg"><i class="wb1"></i><i class="wb2"></i><i class="wb3"></i>${sp}</div><div class="wel-in"><div class="wel-top"><div class="wel-logo" role="img" aria-label="MDMelonClicker"></div><div class="wih-w"><div class="wglow"></div><div class="wihp" id="wihp"></div><div class="wih" id="wih"><div class="ihr" id="wihr">${lay}<div class="wif f" style="transform:translateZ(8px)"></div><div class="wif b" style="transform:rotateY(180deg) translateZ(8px)"></div></div></div></div><div class="wel-hi" id="welhi">${welTitle()}</div><div class="wel-steps" id="welst">${[0, 1, 2, 3].map(i => `<i class="${i === welStep ? "on" : i < welStep ? "dn" : ""}"></i>`).join("")}</div></div><div class="wel-body" id="welbody">${welBody()}</div><div class="wel-nav" id="welnav">${welNav()}</div></div>`;
 }
+function welWin() {
+  const d = document.getElementById("wel"); if (!d) return; let w = document.getElementById("welw");
+  if (LS("th", 8) !== 8) { if (w) w.remove(); return; }
+  if (w) return; w = document.createElement("div"); w.id = "welw";
+  const fl = Array.from({length: 26}, (_, i) => { const sz = 3 + (i * 7 % 7), x = (i * 29 + 11) % 100, du = 7 + (i * 3 % 8), de = -(i * 1.3 % 9); return `<i class="wsf" style="left:${x}%;width:${sz}px;height:${sz}px;animation-duration:${du}s;animation-delay:${de}s;--sw:${(i % 2 ? 1 : -1) * (14 + i % 5 * 6)}px;opacity:${.5 + (i % 4) * .13}"></i>`; }).join("");
+  w.innerHTML = fl + `<svg class="wdr" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80V46Q40 20 90 40T190 34T290 42T400 28V80z" fill="#fff" opacity=".95"/><path d="M0 80V62Q60 42 130 58T260 54T400 50V80z" fill="#dcecfa"/></svg>`;
+  d.insertBefore(w, d.querySelector(".wel-in"));
+}
 function welGo(n, dir) {
   const d = document.getElementById("wel"); if (!d) return;
   welStep = Math.max(0, Math.min(3, n));
@@ -2248,7 +2256,7 @@ function welShow() {
   if (document.getElementById("wel")) return;
   welStep = 0; LSset("welp", 1);
   const d = document.createElement("div"); d.id = "wel"; d.setAttribute("data-nt", "1"); d.innerHTML = welHtml(); document.body.appendChild(d);
-  requestAnimationFrame(() => d.classList.add("in")); if (!ih.on) { ih.on = true; ih.nx = performance.now() + 900; requestAnimationFrame(ihLoop); }
+  welWin(); requestAnimationFrame(() => d.classList.add("in")); if (!ih.on) { ih.on = true; ih.nx = performance.now() + 900; requestAnimationFrame(ihLoop); }
 }
 function welClose(cb) {
   const d = document.getElementById("wel"); if (d) { d.classList.remove("in"); d.classList.add("out"); setTimeout(() => d.remove(), 500); }
@@ -2262,7 +2270,7 @@ A.welpick = function (e) {
 };
 A.welgo = function (e) { welGo(welStep + +e.dataset.i, +e.dataset.i); };
 A.welg = function (e) { LSset("lite", +e.dataset.v); liteApply(); document.querySelectorAll(".wgo").forEach(b => b.classList.toggle("on", b === e)); };
-A.welth = function (e) { const i = +e.dataset.i; LSset("th", i); setTheme(i); document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b === e)); };
+A.welth = function (e) { const i = +e.dataset.i; LSset("th", i); setTheme(i); welWin(); document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b === e)); };
 A.weldone = function (e) { const t = e.dataset.i === "1"; LSset("tut", t ? null : 1); welClose(t ? () => tutShow(0) : null); };
 A.welview = function () { closeModal(); welShow(); };
 setTimeout(() => {
