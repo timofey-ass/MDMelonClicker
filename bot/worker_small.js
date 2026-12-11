@@ -1270,7 +1270,7 @@ async function api(path, req, env) {
     let clb = 0; try { const cb = await db.prepare("SELECT c.bank FROM clan_m m JOIN clans c ON c.id=m.cid WHERE m.uid=?").bind(id).first(); if (cb) clb = clLevel(cb.bank); } catch (e) {}
     let chaos = null, an = null; try { an = await anarchyOn(db); const ch = await db.prepare("SELECT v FROM kv WHERE k='chaos'").first(); if (ch) { const c = JSON.parse(ch.v); const l = (Array.isArray(c) ? c : [c]).filter(x => x.until > now); if (l.length) chaos = l; } } catch (e) {}
     let fl = []; if (an) { try { const f = await db.prepare("SELECT v FROM kv WHERE k='floats'").first(); if (f) fl = JSON.parse(f.v).slice(-10); } catch (e) {} }
-    return J({bv: "6c1b3863", clb, evt, uc, an: !!an, chaos, fl, grants: g, bc, maxbc, online, rev: u ? u.rev : 0, banned: !!(u && u.banned), badges: bd(id, u && u.badges), maintA: id === ADMIN ? maintT : undefined, maint: null});
+    return J({bv: "f9e62b27", clb, evt, uc, an: !!an, chaos, fl, grants: g, bc, maxbc, online, rev: u ? u.rev : 0, banned: !!(u && u.banned), badges: bd(id, u && u.badges), maintA: id === ADMIN ? maintT : undefined, maint: null});
   }
   if (path.startsWith("fr_")) {
     const t = Number(b.uid), isF = async (x, y) => !!(await db.prepare("SELECT 1 AS o FROM friends WHERE st=1 AND ((a=? AND b=?) OR (a=? AND b=?))").bind(x, y, y, x).first());
