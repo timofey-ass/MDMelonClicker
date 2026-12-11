@@ -2181,7 +2181,6 @@ const WEL_FE = [
   ["box", 270, ["Кейсы и редкие призы", "Cases and rare prizes"], ["Открывай кейсы, собирай коллекцию и находи легендарные предметы.", "Open cases, build a collection and find legendary items."]],
   ["roulette", 355, ["Казино и мини-игры", "Casino and mini-games"], ["Рулетка, карты и кости. Рискни монетами ради большого выигрыша.", "Roulette, cards and dice. Risk coins for a big win."]],
   ["users", 210, ["Друзья и кланы", "Friends and clans"], ["Собери клан, зови друзей и поднимайся в таблице лидеров.", "Build a clan, invite friends and climb the leaderboard."]],
-  ["planet", 140, ["Мировой арбуз", "World melon"], ["Общая цель всего сервера. Качайте арбуз вместе со всеми игроками.", "A shared goal for the whole server. Grow the melon together."]],
   ["palette", 330, ["Темы и награды", "Themes and rewards"], ["Меняй оформление, получай значки и ежедневные награды.", "Change the look, earn badges and daily rewards."]]
 ];
 let welStep = 0;
