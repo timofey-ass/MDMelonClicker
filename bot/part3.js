@@ -2151,13 +2151,38 @@ function langSet(l) { LSset("lang", l); if (l === "ru") { location.reload(); ret
 A.lang = function (e) { const l = e.dataset.i; closeModal(); if (l === "ru") { const was = LS("lang", "ru") === "en"; LSset("lang", "ru"); if (was) location.reload(); else langApply(); return; } langSet(l); };
 function langCard() {
   const en = LS("lang", "ru") === "en";
-  return `<div class="card col" data-nt="1"><div class="t1" style="color:var(--pri)">Язык / Language</div><div class="seg" style="margin:0"><button class="${en ? "" : "on"}" data-a="lang" data-i="ru">Русский</button><button class="${en ? "on" : ""}" data-a="lang" data-i="en">English</button></div></div>`;
+  return `<div class="card col" data-nt="1"><div class="t1" style="color:var(--pri)">Язык / Language</div><div class="seg" style="margin:0"><button class="${en ? "" : "on"}" data-a="lang" data-i="ru">Русский</button><button class="${en ? "on" : ""}" data-a="lang" data-i="en">English</button></div><button class="btn o" data-a="welview" style="margin-top:10px">Показать начальный экран</button></div>`;
 }
+// ---------- Начальный экран: приветствие + выбор языка
+const FLAGS = {
+  ru: '<rect width="90" height="20" fill="#fff"/><rect y="20" width="90" height="20" fill="#2a5db0"/><rect y="40" width="90" height="20" fill="#d52b1e"/>',
+  uk: '<rect width="90" height="30" fill="#2a6fd6"/><rect y="30" width="90" height="30" fill="#ffd500"/>',
+  en: '<rect width="90" height="60" fill="#1f3a8a"/><path d="M0 0L90 60M90 0L0 60" stroke="#fff" stroke-width="12"/><path d="M0 0L90 60M90 0L0 60" stroke="#d52b1e" stroke-width="4"/><path d="M45 0V60M0 30H90" stroke="#fff" stroke-width="20"/><path d="M45 0V60M0 30H90" stroke="#d52b1e" stroke-width="12"/>',
+  be: '<rect width="90" height="40" fill="#cf2b2b"/><rect y="40" width="90" height="20" fill="#1f9a4a"/><rect width="14" height="60" fill="#fff"/><path d="M7 4l5 6-5 6-5-6zM7 20l5 6-5 6-5-6zM7 36l5 6-5 6-5-6z" fill="#cf2b2b"/>',
+  kk: '<rect width="90" height="60" fill="#00afca"/><circle cx="45" cy="26" r="11" fill="#ffd500"/><path d="M28 46q17 8 34 0" stroke="#ffd500" stroke-width="4" fill="none" stroke-linecap="round"/>'
+};
+const WEL_LANGS = [["ru", "Русский", 1], ["uk", "Українська", 0], ["en", "English", 1], ["be", "Беларуская", 0], ["kk", "Қазақ тілі", 0]];
+function welHtml() {
+  const rows = WEL_LANGS.map(([k, n, ok], i) => `<button class="wlr" data-a="welpick" data-i="${k}" style="--d:${.25 + i * .07}s"><span class="wln">${n}${ok ? "" : '<i>скоро</i>'}</span><svg class="wlf" viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice">${FLAGS[k]}</svg></button>`).join("");
+  return `<div class="wel-bg"></div><div class="wel-in"><div class="wel-top"><div class="wel-logo"><span>MD</span><img src="/icon.jpg" alt=""><span>Melon</span></div><div class="wel-hi">Приветствую</div><div class="wel-steps"><i class="on"></i><i></i><i></i><i></i></div></div><div class="wel-h">Язык / Language</div><div class="wel-list">${rows}</div></div>`;
+}
+function welShow() {
+  if (document.getElementById("wel")) return;
+  const d = document.createElement("div"); d.id = "wel"; d.setAttribute("data-nt", "1"); d.innerHTML = welHtml(); document.body.appendChild(d);
+  requestAnimationFrame(() => d.classList.add("in"));
+}
+A.welpick = function (e) {
+  const l = e.dataset.i, ok = l === "ru" || l === "en", real = ok ? l : "ru";
+  LSset("lang2", l);
+  const d = document.getElementById("wel"); if (d) { d.classList.remove("in"); d.classList.add("out"); setTimeout(() => d.remove(), 500); }
+  const was = LS("lang", "ru") === "en"; LSset("lang", real);
+  if (real === "ru" && was) { location.reload(); return; }
+  langApply(); try { render(); } catch (err) {}
+  if (!ok) toast("Этот язык скоро появится, пока Русский");
+};
+A.welview = function () { closeModal(); welShow(); };
 setTimeout(() => {
-  if (LS("lang", null) === null) {
-    let guess = "ru"; try { const lc = (tg.initDataUnsafe.user.language_code || "").toLowerCase(); if (lc && !["ru", "uk", "be"].includes(lc)) guess = "en"; } catch (e) {}
-    modal(`<div data-nt="1" style="text-align:center"><div class="t1" style="font-size:20px">Выбери язык · Choose language</div><div style="display:flex;gap:10px;justify-content:center;margin-top:14px"><button class="btn ${guess === "ru" ? "" : "o"}" data-a="lang" data-i="ru">Русский</button><button class="btn ${guess === "en" ? "" : "o"}" data-a="lang" data-i="en">English</button></div></div>`);
-  } else langApply();
+  if (LS("lang", null) === null) welShow(); else langApply();
 }, 1200);
 
 // ---------- Мировой арбуз: общий арбуз всего сервера
