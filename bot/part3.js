@@ -2164,12 +2164,13 @@ const FLAGS = {
 const WEL_LANGS = [["ru", "Русский", 1], ["uk", "Українська", 0], ["en", "English", 1], ["be", "Беларуская", 0], ["kk", "Қазақ тілі", 0]];
 function welHtml() {
   const rows = WEL_LANGS.map(([k, n, ok], i) => `<button class="wlr" data-a="welpick" data-i="${k}" style="--d:${.25 + i * .07}s"><span class="wln">${n}${ok ? "" : '<i>скоро</i>'}</span><svg class="wlf" viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice">${FLAGS[k]}</svg></button>`).join("");
-  return `<div class="wel-bg"></div><div class="wel-in"><div class="wel-top"><div class="wel-logo"><span>MD</span><img src="/icon.jpg" alt=""><span>Melon</span></div><div class="wel-hi">Приветствую</div><div class="wel-steps"><i class="on"></i><i></i><i></i><i></i></div></div><div class="wel-h">Язык / Language</div><div class="wel-list">${rows}</div></div>`;
+  const lay = Array.from({length: 5}, (_, i) => `<i class="wil" style="transform:translateZ(${(i - 2) * 3}px)"></i>`).join("");
+  return `<div class="wel-bg"></div><div class="wel-in"><div class="wel-top"><div class="wel-logo" role="img" aria-label="MDMelonClicker"></div><div class="wihp" id="wihp"></div><div class="wih" id="wih"><div class="ihr" id="wihr">${lay}<div class="wif f" style="transform:translateZ(8px)"></div><div class="wif b" style="transform:rotateY(180deg) translateZ(8px)"></div></div></div><div class="wel-hi">Приветствую</div><div class="wel-steps"><i class="on"></i><i></i><i></i><i></i></div></div><div class="wel-h">Язык / Language</div><div class="wel-list">${rows}</div></div>`;
 }
 function welShow() {
   if (document.getElementById("wel")) return;
   const d = document.createElement("div"); d.id = "wel"; d.setAttribute("data-nt", "1"); d.innerHTML = welHtml(); document.body.appendChild(d);
-  requestAnimationFrame(() => d.classList.add("in"));
+  requestAnimationFrame(() => d.classList.add("in")); if (!ih.on) { ih.on = true; ih.nx = performance.now() + 900; requestAnimationFrame(ihLoop); }
 }
 A.welpick = function (e) {
   const l = e.dataset.i, ok = l === "ru" || l === "en", real = ok ? l : "ru";
@@ -2880,7 +2881,7 @@ function icoHero() {
 }
 const ih = {a: 0, v: 0, t: 0, drag: false, lx: 0, nx: 0, on: false};
 function ihLoop() {
-  const r = document.getElementById("ihr"); if (!r) { ih.on = false; return; }
+  const r = document.getElementById("wihr") || document.getElementById("ihr"); if (!r) { ih.on = false; return; }
   const n = performance.now();
   if (!ih.drag) {
     if (n > ih.nx && Math.abs(ih.v) < .5 && Math.abs(ih.a - ih.t) < 2) { ih.t = Math.round(ih.a / 360) * 360 + 360; ih.nx = n + 4200; }
@@ -2892,14 +2893,14 @@ function ihLoop() {
   requestAnimationFrame(ihLoop);
 }
 const _rI = render; render = function () { _rI(); if (document.getElementById("ihr") && !ih.on) { ih.on = true; ih.nx = performance.now() + 900; requestAnimationFrame(ihLoop); } };
-document.addEventListener("pointerdown", e => { const el = e.target.closest && e.target.closest("#ih"); if (!el) return; ih.drag = true; ih.lx = e.clientX; ih.v = 0; try { el.setPointerCapture(e.pointerId); } catch (x) {} }, {passive: true});
+document.addEventListener("pointerdown", e => { const el = e.target.closest && e.target.closest("#ih,#wih"); if (!el) return; ih.drag = true; ih.lx = e.clientX; ih.v = 0; try { el.setPointerCapture(e.pointerId); } catch (x) {} }, {passive: true});
 document.addEventListener("pointermove", e => { if (!ih.drag) return; const d = e.clientX - ih.lx; ih.lx = e.clientX; ih.a += d * .9; ih.v = d * .9; }, {passive: true});
 const ihUp = () => { if (!ih.drag) return; ih.drag = false; ih.t = Math.round((ih.a + ih.v * 14) / 360) * 360; ih.nx = performance.now() + 4200; };
 document.addEventListener("pointerup", ihUp, {passive: true}); document.addEventListener("pointercancel", ihUp, {passive: true});
 
 ih.ls = 0; ih.ln = 0;
 function ihSpawn(n) {
-  const sp = Math.abs(ih.v), box = document.getElementById("ihp"); if (!box || sp < 2.5 || box.children.length > 26) return;
+  const sp = Math.abs(ih.v), box = document.getElementById("wihp") || document.getElementById("ihp"); if (!box || sp < 2.5 || box.children.length > 26) return;
   if (!home.sup && Date.now() - home.supAt > 20000) supLoad();
   const W = box.clientWidth, H = box.clientHeight, cx = W / 2, cy = 90;
   const put = (el, dist) => { const a = Math.random() * Math.PI * 2, d = dist * (.7 + Math.random() * .6); el.style.left = cx + "px"; el.style.top = cy + "px"; box.appendChild(el); const dx = Math.cos(a) * Math.min(d, W / 2 - 30) * 1.1, dy = Math.sin(a) * Math.min(d, H / 2) * .9; const an = el.animate([{transform: "translate(-50%,-50%) scale(.2) rotate(0)", opacity: 0}, {opacity: 1, offset: .2}, {transform: `translate(calc(-50% + ${dx}px),calc(-50% + ${dy}px)) scale(1) rotate(${(Math.random() - .5) * 200}deg)`, opacity: 0}], {duration: 1100 + Math.random() * 600, easing: "cubic-bezier(.2,.7,.3,1)"}); an.onfinish = () => el.remove(); };
