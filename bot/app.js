@@ -48,7 +48,7 @@ function baseMult() { return 1 + .10 * Math.floor(S.gt / 25) + .02 * S.ach.lengt
 let EVT = null, CLB = 0;
 function factor() { const t = now(); let f = baseMult(); if (EVT && t < EVT.until) f *= EVT.mult; if (CLB) f *= 1 + CLB / 100; if (t < S.boost) f *= 2; if (t < fever || reqOn()) f *= 2; if (t < frenzy) f *= 3; return f; }
 const nerf = x => x <= 1e3 ? x : 1e3 * Math.pow(x / 1e3, .7);
-function cpsRaw() { return BUILDS.reduce((a, b, i) => a + b[3] * S.b[i], 0) * factor() * (1 + .1 * perk("cps")); }
+function cpsRaw() { if (!S) return 0; return BUILDS.reduce((a, b, i) => a + b[3] * S.b[i], 0) * factor() * (1 + .1 * perk("cps")); }
 function cps() { return nerf(cpsRaw()); }
 function tapValue() { if (("70" in S.inv) || ("71" in S.inv)) return 1; return nerf((1 + S.click + .02 * cpsRaw() / Math.max(factor(), 1)) * factor() * (1 + .1 * perk("tap"))) * (("70" in S.inv) ? 1e21 : 1) * (("72" in S.inv) ? 40 : 1) * reqMul() * 10; }
 const BGR = [1.15, 1.15, 1.15, 1.16, 1.17, 1.18, 1.18];
@@ -388,35 +388,35 @@ function setBan(j) {
   o.innerHTML = `<div class="maintc"><div style="font-size:72px;filter:drop-shadow(0 0 18px #ff1744)">🚫</div><div class="t1" style="font-size:24px;color:#ff5252">Ты заблокирован</div><div class="t2" style="font-size:15px;margin-top:10px">Администратор закрыл тебе доступ к игре и чату.</div><div class="t2" style="font-size:13px;margin-top:14px">${left > 0 ? "Если это ошибка, напиши администратору: прогресс будет храниться ещё " + left + " дн." : "Прогресс удалён."}</div></div>`;
 }
 const wsGet = () => { try { return localStorage.getItem("mdws") || ""; } catch (e) { return ""; } };
-async function webLoginScreen(lt) {
-  const tr = document.querySelector("#load .tr"); if (tr) tr.style.display = "none";
-  lt.style.cssText = "text-align:center;padding:0 28px;display:block"; lt.innerHTML = `<div style="font-size:15px;margin-bottom:14px">Войди через Телеграм, чтобы сохранялся прогресс и был тот же аккаунт, что в боте.</div><button id="wlbtn" class="btn" style="margin:0 auto;display:inline-flex;font-size:16px;padding:12px 22px">Войти через Telegram</button><div id="wlst" class="t2" style="margin-top:12px;font-size:12px"></div>`;
-  const st = $("#wlst");
-  api("web_cfg", {}).then(c => {
-    if (!c || !c.gid) return;
-    const box = document.createElement("div"); box.style.cssText = "margin-top:20px";
-    box.innerHTML = `<div class="t2" style="font-size:12px;margin-bottom:10px">или</div><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><details style="margin-top:12px"><summary class="t2" style="font-size:12px;cursor:pointer">Уже играл в Telegram? Привязать прогресс</summary><input id="glc" placeholder="Код привязки" maxlength="8" style="margin-top:8px;text-transform:uppercase;text-align:center;width:160px"></details>`;
-    lt.appendChild(box);
-    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
-    s.onload = () => {
-      google.accounts.id.initialize({client_id: c.gid, callback: async r => {
-        const g = await api("google_login", {cred: r.credential, link: ($("#glc").value || "").trim()});
-        if (g && g.ok && g.sess) { try { localStorage.setItem("mdws", g.sess); } catch (e) {} location.reload(); } else st.textContent = (g && g.error) || "Не удалось войти";
-      }});
-      google.accounts.id.renderButton($("#gbtn"), {theme: "filled_blue", size: "large", shape: "pill", text: "signin_with"});
-    };
-    document.head.appendChild(s);
-  });
-  $("#wlbtn").onclick = async () => {
-    const r = await api("web_new", {}); if (!r || !r.tok) { st.textContent = "Нет связи с сервером"; return; }
-    try { window.open(r.link, "_blank") || (location.href = r.link); } catch (e) { location.href = r.link; }
-    st.textContent = "Открой бота, нажми «Запустить» и вернись сюда…"; const t0 = Date.now();
-    const iv = setInterval(async () => {
-      if (Date.now() - t0 > 600000) { clearInterval(iv); st.textContent = "Время вышло, нажми кнопку ещё раз."; return; }
-      const c = await api("web_check", {tok: r.tok}); if (c && c.ok && c.sess) { clearInterval(iv); try { localStorage.setItem("mdws", c.sess); } catch (e) {} location.reload(); }
-      else if (c && c.error && !/связи/.test(c.error)) { clearInterval(iv); st.textContent = c.error; }
-    }, 2000);
+let welWeb = false;
+async function webTg(st) {
+  const r = await api("web_new", {}); if (!r || !r.tok) { st.textContent = wt("nonet"); return; }
+  try { window.open(r.link, "_blank") || (location.href = r.link); } catch (e) { location.href = r.link; }
+  st.textContent = wt("opbot"); const t0 = Date.now();
+  const iv = setInterval(async () => {
+    if (Date.now() - t0 > 600000) { clearInterval(iv); st.textContent = wt("tout"); return; }
+    const c = await api("web_check", {tok: r.tok}); if (c && c.ok && c.sess) { clearInterval(iv); webDone(c.sess); }
+    else if (c && c.error && !/связи/.test(c.error)) { clearInterval(iv); st.textContent = c.error; }
+  }, 2000);
+}
+function webDone(sess) { try { localStorage.setItem("mdws", sess); } catch (e) {} LSset("welp", 1); LSset("welstep", 3); location.reload(); }
+async function webGoogle(box, st) {
+  const c = await api("web_cfg", {}); if (!c || !c.gid || !box) return;
+  box.style.display = "";
+  const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+  s.onload = () => {
+    google.accounts.id.initialize({client_id: c.gid, callback: async r => {
+      const g = await api("google_login", {cred: r.credential, link: (($("#glc") || {}).value || "").trim()});
+      if (g && g.ok && g.sess) webDone(g.sess); else st.textContent = (g && g.error) || wt("fail");
+    }});
+    google.accounts.id.renderButton($("#gbtn"), {theme: "filled_blue", size: "large", shape: "pill", text: "signin_with"});
   };
+  document.head.appendChild(s);
+}
+async function webWelcome() {
+  welWeb = true;
+  const l = $("#load"); if (l) { l.classList.add("out"); setTimeout(() => l.remove(), 480); }
+  welShow(LS("lang", null) === null ? 0 : 2);
 }
 async function api(path, body) {
   try { const r = await fetch("/api/" + path, {method: "POST", headers: {"content-type": "application/json", "x-init": tg ? tg.initData : "", "x-web": wsGet()}, body: JSON.stringify(body || {}), keepalive: path === "save"}); const j = await r.json(); if (j && j.fullban) setBan(j); else if (j && j.maint !== undefined) setMaint(j.maint); return j; }
@@ -451,10 +451,10 @@ async function boot() {
   try { const url = ADM_IMG.replace("admin/0.jpg", "mascot.png?v=1"), im = new Image(); im.onload = () => { lm.style.backgroundImage = `url(${url})`; lm.classList.add("img"); lm.textContent = ""; }; im.src = url; } catch (e) {}
   const LT = ["Тапай подряд — включится лихорадка!", "Лови золотые звёзды: они дают бонус.", "Генераторы приносят монеты даже когда ты не в игре.", "Меняйся котами с другими игроками.", "Предлагай своих котов в мастерской."];
   const tip = $("#ltip"); if (tip) tip.textContent = LT[Math.floor(Math.random() * LT.length)];
-  if ((!tg || !tg.initData) && !wsGet() && !window.__DEV) { await webLoginScreen(lt); return; }
+  if ((!tg || !tg.initData) && !wsGet() && !window.__DEV) { await webWelcome(); return; }
   const t0 = Date.now(); step(18, "Подключаюсь…");
   const [r] = await Promise.all([api("auth", {}), loadUcats().catch(() => {})]);
-  if (r.login && (!tg || !tg.initData)) { try { localStorage.removeItem("mdws"); } catch (e) {} await webLoginScreen(lt); return; }
+  if (r.login && (!tg || !tg.initData)) { try { localStorage.removeItem("mdws"); } catch (e) {} await webWelcome(); return; }
   if (r.error) { lt.textContent = r.error + ". Нужен интернет."; $("#load .tr").style.display = "none"; return; }
   step(60, "Загружаю прогресс…");
   me = {id: r.id, name: r.name};

@@ -2222,6 +2222,10 @@ const FLAGS = {
 };
 const WEL_LANGS = [["ru", "Русский"], ["uk", "Українська"], ["en", "English"], ["old", "Старорусскій"], ["wm", "Арбузный"]];
 const WT = {
+  lgw: ["Войди, чтобы сохранялся прогресс", "Sign in to save your progress", "Увійди, щоб зберігався прогрес"], tgb: ["Войти через Telegram", "Sign in with Telegram", "Увійти через Telegram"],
+  glk: ["Уже играл в Telegram? Привязать прогресс", "Played in Telegram? Link progress", "Уже грав у Telegram? Прив'язати прогрес"], code: ["Код привязки", "Link code", "Код прив'язки"],
+  nonet: ["Нет связи с сервером", "No connection", "Немає зв'язку"], opbot: ["Открой бота, нажми «Запустить» и вернись сюда…", "Open the bot, press Start and come back…", "Відкрий бота, натисни «Запустити» і повертайся…"],
+  tout: ["Время вышло, нажми кнопку ещё раз.", "Timed out, press again.", "Час вийшов, натисни ще раз."], fail: ["Не удалось войти", "Sign-in failed", "Не вдалося увійти"],
   hi: ["Приветствую", "Welcome", "Вітаю"], gr: ["Графика", "Graphics", "Графіка"], lg: ["Вход", "Sign in", "Вхід"], fe: ["Возможности", "Features", "Можливості"],
   lang: ["Язык / Language", "Язык / Language", "Мова / Language"],
   grs: ["Выбери, как будет выглядеть игра", "Choose how the game looks", "Обери, як виглядатиме гра"],
@@ -2255,6 +2259,9 @@ function welBody() {
     const sw = THEMES.map((t, i) => `<button class="wsw${th === i ? " on" : ""}" data-a="welth" data-i="${i}" style="--h:${t[1] === null ? 205 : t[1]}"></button>`).join("");
     return `<div class="wel-h">${wt("grs")}</div><div class="wel-list">${opts}</div><div class="wel-h">${wt("th")}</div><div class="wsws">${sw}</div>`;
   }
+  if (welStep === 2 && welWeb) {
+    return `<div class="wel-h">${wt("lgw")}</div><div class="wlc"><div class="wla"><span>${ic("tg", 30)}</span></div><button class="btn" id="wtgb" data-a="weltg" style="margin-top:14px;display:inline-flex;gap:8px">${ic("tg", 18)}${wt("tgb")}</button><div id="wlst" class="wlsb" style="margin-top:10px;min-height:16px"></div></div><div id="wgbox" style="display:none;margin-top:14px"><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><details style="margin-top:12px;text-align:center"><summary class="wlsb" style="cursor:pointer">${wt("glk")}</summary><input id="glc" maxlength="8" placeholder="${wt("code")}" style="margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--out,#888);background:transparent;color:inherit;text-align:center;font-size:16px;width:60%"></details></div>`;
+  }
   if (welStep === 2) {
     const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, nm = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || wt("player"), ph = u.photo_url;
     const av = ph ? `<img src="${esc(ph)}" alt="">` : `<span>${esc(nm.slice(0, 1).toUpperCase())}</span>`;
@@ -2265,6 +2272,7 @@ function welBody() {
 }
 function welNav() {
   if (welStep === 0) return "";
+  if (welStep === 2 && welWeb) return `<button class="btn o" data-a="welgo" data-i="-1">${wt("back")}</button>`;
   if (welStep === 3) return `<button class="btn o" data-a="weldone" data-i="0">${wt("skip")}</button><button class="btn" data-a="weldone" data-i="1">${ic("star", 18)}${wt("tut")}</button>`;
   return `<button class="btn o" data-a="welgo" data-i="-1">${wt("back")}</button><button class="btn" data-a="welgo" data-i="1">${welStep === 2 ? wt("in") + " " + esc(((tg && tg.initDataUnsafe && tg.initDataUnsafe.user && tg.initDataUnsafe.user.first_name) || "")) : wt("next")}</button>`;
 }
@@ -2293,6 +2301,7 @@ function welGo(n, dir) {
   document.querySelectorAll("#welst i").forEach((e, i) => { e.className = i === welStep ? "on" : i < welStep ? "dn" : ""; });
   d.scrollTop = 0;
   if (welStep === 3) welCar();
+  if (welStep === 2 && welWeb) webGoogle(document.getElementById("wgbox"), document.getElementById("wlst"));
 }
 function welCar() {
   const c = document.getElementById("wcar"); if (!c) return;
@@ -2309,11 +2318,12 @@ function welCar() {
   };
   c.addEventListener("scroll", () => requestAnimationFrame(upd), {passive: true}); upd(); setTimeout(upd, 60);
 }
-function welShow() {
+function welShow(st) {
   if (document.getElementById("wel")) return;
-  welStep = 0; LSset("welp", 1);
+  welStep = st || 0; LSset("welp", 1);
+  const rs = LS("welstep", 0); if (rs) { LSset("welstep", 0); welStep = rs; }
   const d = document.createElement("div"); d.id = "wel"; d.setAttribute("data-nt", "1"); d.innerHTML = welHtml(); document.body.appendChild(d);
-  welWin(); requestAnimationFrame(() => d.classList.add("in")); if (!ih.on) { ih.on = true; ih.nx = performance.now() + 900; requestAnimationFrame(ihLoop); }
+  welWin(); if (welStep) welGo(welStep, 1); requestAnimationFrame(() => d.classList.add("in")); if (!ih.on) { ih.on = true; ih.nx = performance.now() + 900; requestAnimationFrame(ihLoop); }
 }
 function welClose(cb) {
   const d = document.getElementById("wel"); if (d) { d.classList.remove("in"); d.classList.add("out"); setTimeout(() => d.remove(), 500); }
@@ -2324,8 +2334,10 @@ A.welgo = function (e) { welGo(welStep + +e.dataset.i, +e.dataset.i); };
 A.welg = function (e) { LSset("lite", +e.dataset.v); liteApply(); document.querySelectorAll(".wgo").forEach(b => b.classList.toggle("on", b === e)); };
 A.welth = function (e) { const i = +e.dataset.i; LSset("th", i); setTheme(i); welWin(); document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b === e)); };
 A.weldone = function (e) { const t = e.dataset.i === "1"; LSset("tut", t ? null : 1); welClose(t ? () => tutShow(0) : null); };
+A.weltg = function () { webTg(document.getElementById("wlst")); };
 A.welview = function () { closeModal(); welShow(); };
 setTimeout(() => {
+  if (welWeb) return;
   if (LS("lang", null) === null || LS("welp", 0) === 1) welShow(); else langApply();
 }, 1200);
 
