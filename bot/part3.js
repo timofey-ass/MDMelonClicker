@@ -2110,14 +2110,7 @@ const EN = {
 "За каждого нового игрока тебе +":"For each new player you get +","Заявок нет":"No requests","Заявок пока нет.":"No requests yet.","Кланов пока нет. Создай первый!":"No clans yet. Create the first one!","Ты в клане":"You are in a clan","Участники ·":"Members ·","Вы":"You","Тебя зовут в клан":"You are invited to the clan",
 "всем кланом внести":"clan-wide donations of","игрока вносят вклад":"players contribute","одно пожертвование от":"a single donation of","монет":"coins","кристаллов":"gems","Серия":"Streak","ещё":"left","мин назад":"min ago","ч назад":"h ago","дн назад":"d ago","давно":"long ago","в игре":"online","не в сети":"offline","ур.":"lv.","Ур.":"Lv.","бонус":"bonus","Очки:":"Score:","Казна":"Treasury","Лимит:":"Limit:","Тестер":"Tester","Создатель":"Creator","Гений":"Genius"
 };
-const EN_LIST = Object.keys(EN).filter(k => k.length >= 4).sort((a, b) => b.length - a.length);
-const CY = /[А-Яа-яЁё]/;
-function trEn(s) {
-  if (!CY.test(s)) return s;
-  const t = s.trim(); if (EN[t] !== undefined) return s.replace(t, EN[t]);
-  let r = s; for (const k of EN_LIST) if (r.includes(k)) r = r.split(k).join(EN[k]);
-  return r.replace(/(\d+) д (\d+) ч/g, "$1d $2h").replace(/(\d+) ч (\d+) мин/g, "$1h $2m").replace(/(\d+) мин/g, "$1 min").replace(/(\d+) дн\./g, "$1 d").replace(/день (\d)/g, "day $1").replace(/(\d) из (\d)/g, "$1 of $2");
-}
+let langObs = null;
 Object.assign(EN, {
 "Котёнок":"Kitten","Лапки-помощники":"Helper paws","Молочная ферма":"Milk farm","Рыбный порт":"Fish port","Мурлыка-фабрика":"Purr factory","Портал Мяу":"Meow portal","Космокот":"Cosmocat","Сила клика":"Click power","+1 к каждому тапу":"+1 to every tap","Критический тап":"Critical tap","Шанс x5: 5% + 3% за уровень":"x5 chance: 5% + 3% per level","+1 с к длительности (6 с)":"+1 s duration (6 s)",
 "Первые лапки":"First paws","100 тапов":"100 taps","Тыкатель":"Tapper","1 000 тапов":"1,000 taps","Мастер кликов":"Click master","10 000 тапов":"10,000 taps","Копилка":"Piggy bank","Накопить 1 000":"Save 1,000","Миллионер":"Millionaire","Накопить 1 000 000":"Save 1,000,000","Миллиардер":"Billionaire","Накопить 1 000 000 000":"Save 1,000,000,000",
@@ -2128,9 +2121,23 @@ Object.assign(EN, {
 "Едоки":"Eaters","Напитки":"Drinks","Радиация":"Radiation","Течкоты":"Techcats","Булка":"Bun","Бургер":"Burger","Самса":"Samsa","Яблоко":"Apple","Дыня":"Melon","Тыква":"Pumpkin","Апельсин":"Orange","Клубника":"Strawberry","Банан":"Banana","Груша":"Pear","Вишня":"Cherry","Персик":"Peach","Хлеб":"Bread","Леденец":"Lollipop","Пепси":"Pepsi","Кола":"Cola","Реактор":"Reactor","Юпитер":"Jupiter","Земля":"Earth","Метеорит":"Meteorite",
 "Мировой арбуз":"World watermelon","Раунд":"Round","Полить":"Water","Лучшие поливальщики":"Top waterers","Твой вклад:":"Your contribution:","Арбуз ещё впитывает воду, подожди":"The melon is still soaking, wait","Монеты тратятся на рост арбуза":"Coins are spent on growing the melon","Можно полить через":"You can water again in","Весь сервер поливает один арбуз. Созреет: каждому участнику кристаллы и ×1.5 к доходу всем на 30 минут.":"The whole server waters one melon. When it ripens, every participant gets gems and everyone gets x1.5 income for 30 minutes.","Мировой арбуз созрел":"World watermelon ripened","Минимум 1 000 монет":"Minimum 1,000 coins","мл":"ml","Тапов":"Taps","тапов":"taps","генераторов":"generators","ко всему":"to everything","ему +":"them +","Опыт":"XP","Открыто":"Opened","из":"of"
 });
-EN_LIST.length = 0; Object.keys(EN).filter(k => k.length >= 4).sort((a, b) => b.length - a.length).forEach(k => EN_LIST.push(k));
-let langObs = null;
-
+Object.assign(EN, I18N.EN);
+const UKD = I18N.UK;
+const CY = /[А-Яа-яЁё]/;
+const trEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const mkList = D => Object.keys(D).filter(k => k.length >= 3).sort((a, b) => b.length - a.length).map(k => [k, new RegExp("(^|[^А-Яа-яЁё])" + trEsc(k) + "(?![А-Яа-яЁё])", "g")]);
+const mkPats = i => I18N.PAT.map(t => { let n = 0; const rep = t[i].replace(/\{\}/g, () => "$" + (++n)); return [new RegExp("^" + trEsc(t[0]).replace(/\\\{\\\}/g, "(\\d[\\d\\s.,]*[A-Za-z]*)") + "$"), rep]; });
+const TRX = {};
+function trDict(s, key, D, post) {
+  if (!CY.test(s)) return s;
+  const X = TRX[key] || (TRX[key] = {list: mkList(D), pats: mkPats(key === "uk" ? 2 : 1)});
+  const t = s.trim(); if (D[t] !== undefined) return s.replace(t, D[t]);
+  for (const [re, rep] of X.pats) if (re.test(t)) return s.replace(t, t.replace(re, rep));
+  let r = s; for (const [k, re] of X.list) if (r.includes(k)) r = r.replace(re, (m, pre) => pre + D[k]);
+  return post(r);
+}
+const trEn = s => trDict(s, "en", EN, r => r.replace(/(\d+) д (\d+) ч/g, "$1d $2h").replace(/(\d+) ч (\d+) мин/g, "$1h $2m").replace(/(\d+) мин/g, "$1 min").replace(/(\d+) дн\./g, "$1 d").replace(/день (\d)/g, "day $1").replace(/(\d) из (\d)/g, "$1 of $2"));
+const trUk = s => trDict(s, "uk", UKD, r => r.replace(/(\d+) ч (\d+) мин/g, "$1 год $2 хв").replace(/(\d+) мин/g, "$1 хв").replace(/(\d+) д (\d+) ч/g, "$1 д $2 год").replace(/(\d) из (\d)/g, "$1 з $2"));
 const trDone = new WeakMap();
 const OLD_D = {"где": "гдѣ", "здесь": "здѣсь", "тебе": "тебѣ", "мне": "мнѣ", "себе": "себѣ", "мир": "міръ", "победа": "побѣда", "цена": "цѣна", "победы": "побѣды", "лес": "лѣсъ", "белый": "бѣлый", "нет": "нѣтъ", "свет": "свѣтъ", "друзья": "друзья", "всего": "всего", "вместе": "вмѣстѣ", "между": "между", "после": "послѣ", "хлеб": "хлѣбъ", "дело": "дѣло", "цель": "цѣль", "цели": "цѣли", "время": "время", "сейчас": "сейчасъ", "ещё": "еще", "тест": "тестъ", "верить": "вѣрить", "вера": "вѣра", "лето": "лѣто", "место": "мѣсто", "число": "число", "теперь": "теперь", "снег": "снѣгъ", "дети": "дѣти", "рекорд": "рекордъ"};
 function trOld(s) {
@@ -2153,28 +2160,44 @@ function trWm(s) {
     return w[0] === w[0].toUpperCase() ? r[0].toUpperCase() + r.slice(1) : r;
   });
 }
-const trCur = s => { const l = LS("lang", "ru"); return l === "old" ? trOld(s) : l === "wm" ? trWm(s) : trEn(s); };
+const trCur = s => { const l = LS("lang", "ru"); return l === "old" ? trOld(s) : l === "wm" ? trWm(s) : l === "uk" ? trUk(s) : trEn(s); };
+const trOrig = new WeakMap();
 function trNode(n) {
-  if (n.nodeType === 3) { const p = n.parentNode; if (!p || p.closest && p.closest("[data-nt], #chatlist, textarea, script, style")) return; if (trDone.get(n) === n.nodeValue) return; const v = trCur(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; trDone.set(n, v); return; }
+  if (n.nodeType === 3) {
+    const p = n.parentNode; if (!p || p.closest && p.closest("[data-nt], #chatlist, textarea, script, style")) return;
+    if (trDone.get(n) === n.nodeValue) return;
+    const o = n.nodeValue, v = trCur(o); if (v !== o) { n.nodeValue = v; trOrig.set(n, o); trDone.set(n, v); } return;
+  }
   if (n.nodeType !== 1 || (n.closest && n.closest("[data-nt], #chatlist"))) return;
-  if (n.placeholder && CY.test(n.placeholder)) n.placeholder = trCur(n.placeholder);
-  if (n.title && CY.test(n.title)) n.title = trCur(n.title);
+  for (const a of ["placeholder", "title"]) { const v = n.getAttribute && n.getAttribute(a); if (v && CY.test(v)) { n.setAttribute("data-o" + a, v); n.setAttribute(a, trCur(v)); } }
   for (const c of n.childNodes) trNode(c);
+}
+function langRestore() {
+  const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let n;
+  while (n = w.nextNode()) { if (trOrig.has(n) && trDone.get(n) === n.nodeValue) n.nodeValue = trOrig.get(n); trOrig.delete(n); trDone.delete(n); }
+  document.querySelectorAll("[data-oplaceholder],[data-otitle]").forEach(e => { for (const a of ["placeholder", "title"]) { const v = e.getAttribute("data-o" + a); if (v !== null) { e.setAttribute(a, v); e.removeAttribute("data-o" + a); } } });
+}
+function langChange(l) {
+  const was = LS("lang", "ru"); LSset("lang", l);
+  if (langObs) { langObs.disconnect(); langObs = null; }
+  langRestore(); langApply(); try { render(); } catch (e) {}
+  if (document.getElementById("wel")) welGo(welStep, 0);
+  return was;
 }
 function langApply() {
   const lg = LS("lang", "ru");
-  document.documentElement.lang = lg === "en" ? "en" : "ru";
+  document.documentElement.lang = lg === "en" ? "en" : lg === "uk" ? "uk" : "ru";
   if (langObs) { langObs.disconnect(); langObs = null; }
   if (lg === "ru") return;
   let q = new Set(), t = 0;
-  const flush = () => { t = 0; langObs.disconnect(); q.forEach(n => { if (document.body.contains(n)) trNode(n); }); q.clear(); langObs.observe(document.body, {childList: true, subtree: true, characterData: true}); };
+  const flush = () => { t = 0; if (!langObs) { q.clear(); return; } langObs.disconnect(); q.forEach(n => { if (document.body.contains(n)) trNode(n); }); q.clear(); langObs.observe(document.body, {childList: true, subtree: true, characterData: true}); };
   langObs = new MutationObserver(ms => { for (const m of ms) { if (m.type === "characterData") q.add(m.target); else m.addedNodes.forEach(n => q.add(n)); } if (!t) t = requestAnimationFrame(flush); });
   trNode(document.body); langObs.observe(document.body, {childList: true, subtree: true, characterData: true});
 }
 function langSet(l) { LSset("lang", l); if (l === "ru") { location.reload(); return; } langApply(); try { render(); } catch (e) {} }
-A.lang = function (e) { const l = e.dataset.i, was = LS("lang", "ru"); closeModal(); LSset("lang", l); if (l === was) return; if (l === "ru" || was !== "ru") { location.reload(); return; } langApply(); try { render(); } catch (x) {} };
+A.lang = function (e) { closeModal(); langChange(e.dataset.i); };
 function langCard() {
-  const cur = LS("lang", "ru"), L = [["ru", "Русский"], ["en", "English"], ["old", "Старорусскій"], ["wm", "Арбузный"]];
+  const cur = LS("lang", "ru"), L = [["ru", "Русский"], ["uk", "Українська"], ["en", "English"], ["old", "Старорусскій"], ["wm", "Арбузный"]];
   return `<div class="card col" data-nt="1"><div class="t1" style="color:var(--pri)">Язык / Language</div><div class="seg" style="margin:0;overflow-x:auto">${L.map(([k, n]) => `<button class="${cur === k ? "on" : ""}" data-a="lang" data-i="${k}">${n}</button>`).join("")}</div><button class="btn o" data-a="welview" style="margin-top:10px">Показать начальный экран</button></div>`;
 }
 // ---------- Начальный экран: приветствие + выбор языка
@@ -2185,35 +2208,34 @@ const FLAGS = {
   old: '<rect width="90" height="20" fill="#111"/><rect y="20" width="90" height="20" fill="#f2c200"/><rect y="40" width="90" height="20" fill="#fff"/>',
   wm: '<rect width="90" height="60" fill="#2f8f3a"/><path d="M0 0h10v60H0zM22 0h10v60H22zM44 0h10v60H44zM66 0h10v60H66z" fill="#1f6b2b" opacity=".7"/><path d="M0 34Q45 10 90 34V60H0z" fill="#ff4d6a"/><path d="M0 34Q45 10 90 34" stroke="#e8f7c8" stroke-width="4" fill="none"/><g fill="#222"><ellipse cx="24" cy="46" rx="2.2" ry="3.4"/><ellipse cx="45" cy="42" rx="2.2" ry="3.4"/><ellipse cx="66" cy="46" rx="2.2" ry="3.4"/></g>'
 };
-const WEL_LANGS = [["ru", "Русский", 1], ["en", "English", 1], ["old", "Старорусскій", 1], ["wm", "Арбузный", 1], ["uk", "Українська", 0]];
+const WEL_LANGS = [["ru", "Русский"], ["uk", "Українська"], ["en", "English"], ["old", "Старорусскій"], ["wm", "Арбузный"]];
 const WT = {
-  hi: ["Приветствую", "Welcome"], gr: ["Графика", "Graphics"], lg: ["Вход", "Sign in"], fe: ["Возможности", "Features"],
-  lang: ["Язык / Language", "Язык / Language"], soon: ["скоро", "soon"],
-  grs: ["Выбери, как будет выглядеть игра", "Choose how the game looks"],
-  g2: ["Максимум", "Maximum"], g2d: ["Все эффекты, размытие и анимации", "All effects, blur and animations"],
-  g0: ["Авто", "Auto"], g0d: ["Подстроится под твой телефон", "Adapts to your phone"],
-  g1: ["Экономия", "Saver"], g1d: ["Меньше эффектов, плавнее на слабых телефонах", "Fewer effects, smoother on weak phones"],
-  th: ["Цвет оформления", "Color theme"],
-  lgs: ["Прогресс привязан к твоему Telegram", "Your progress is tied to Telegram"],
-  l1: ["Прогресс сохраняется на сервере", "Progress is saved on the server"], l2: ["Друзья, кланы и рейтинг", "Friends, clans and ranking"], l3: ["Играй с любого устройства", "Play from any device"],
-  in: ["Войти как", "Continue as"], next: ["Далее", "Next"], back: ["Назад", "Back"], skip: ["Пропустить", "Skip"], tut: ["Обучение", "Tutorial"],
-  fes: ["Листай и узнавай, что тебя ждёт", "Swipe to see what awaits"], player: ["Игрок", "Player"], ok: ["Этот язык скоро появится, пока Русский", "This language is coming soon, English for now"]
+  hi: ["Приветствую", "Welcome", "Вітаю"], gr: ["Графика", "Graphics", "Графіка"], lg: ["Вход", "Sign in", "Вхід"], fe: ["Возможности", "Features", "Можливості"],
+  lang: ["Язык / Language", "Язык / Language", "Мова / Language"],
+  grs: ["Выбери, как будет выглядеть игра", "Choose how the game looks", "Обери, як виглядатиме гра"],
+  g2: ["Максимум", "Maximum", "Максимум"], g2d: ["Все эффекты, размытие и анимации", "All effects, blur and animations", "Усі ефекти, розмиття й анімації"],
+  g0: ["Авто", "Auto", "Авто"], g0d: ["Подстроится под твой телефон", "Adapts to your phone", "Підлаштується під твій телефон"],
+  g1: ["Экономия", "Saver", "Економія"], g1d: ["Меньше эффектов, плавнее на слабых телефонах", "Fewer effects, smoother on weak phones", "Менше ефектів, плавніше на слабких телефонах"],
+  th: ["Цвет оформления", "Color theme", "Колір оформлення"],
+  lgs: ["Прогресс привязан к твоему Telegram", "Your progress is tied to Telegram", "Прогрес прив'язаний до твого Telegram"],
+  l1: ["Прогресс сохраняется на сервере", "Progress is saved on the server", "Прогрес зберігається на сервері"], l2: ["Друзья, кланы и рейтинг", "Friends, clans and ranking", "Друзі, клани й рейтинг"], l3: ["Играй с любого устройства", "Play from any device", "Грай з будь-якого пристрою"],
+  in: ["Войти как", "Continue as", "Увійти як"], next: ["Далее", "Next", "Далі"], back: ["Назад", "Back", "Назад"], skip: ["Пропустить", "Skip", "Пропустити"], tut: ["Обучение", "Tutorial", "Навчання"],
+  fes: ["Листай и узнавай, что тебя ждёт", "Swipe to see what awaits", "Гортай і дізнавайся, що на тебе чекає"], player: ["Игрок", "Player", "Гравець"]
 };
 const WEL_FE = [
-  ["tap", 28, ["Тапай и расти", "Tap and grow"], ["Каждый тап даёт очки. Чем больше очков, тем быстрее растёт доход.", "Every tap gives points. The more points, the faster income grows."]],
-  ["bag", 175, ["Магазин и генераторы", "Shop and generators"], ["Котята, фабрики и порталы приносят монеты, даже пока тебя нет.", "Kittens, factories and portals earn coins even while you are away."]],
-  ["box", 270, ["Кейсы и редкие призы", "Cases and rare prizes"], ["Открывай кейсы, собирай коллекцию и находи легендарные предметы.", "Open cases, build a collection and find legendary items."]],
-  ["roulette", 355, ["Казино и мини-игры", "Casino and mini-games"], ["Рулетка, карты и кости. Рискни монетами ради большого выигрыша.", "Roulette, cards and dice. Risk coins for a big win."]],
-  ["users", 210, ["Друзья и кланы", "Friends and clans"], ["Собери клан, зови друзей и поднимайся в таблице лидеров.", "Build a clan, invite friends and climb the leaderboard."]],
-  ["palette", 330, ["Темы и награды", "Themes and rewards"], ["Меняй оформление, получай значки и ежедневные награды.", "Change the look, earn badges and daily rewards."]]
+  ["tap", 28, ["Тапай и расти", "Tap and grow", "Тапай і рости"], ["Каждый тап даёт очки. Чем больше очков, тем быстрее растёт доход.", "Every tap gives points. The more points, the faster income grows.", "Кожен тап дає очки. Чим більше очок, тим швидше росте дохід."]],
+  ["bag", 175, ["Магазин и генераторы", "Shop and generators", "Магазин і генератори"], ["Котята, фабрики и порталы приносят монеты, даже пока тебя нет.", "Kittens, factories and portals earn coins even while you are away.", "Кошенята, фабрики й портали приносять монети, навіть поки тебе немає."]],
+  ["box", 270, ["Кейсы и редкие призы", "Cases and rare prizes", "Кейси та рідкісні призи"], ["Открывай кейсы, собирай коллекцию и находи легендарные предметы.", "Open cases, build a collection and find legendary items.", "Відкривай кейси, збирай колекцію й знаходь легендарні предмети."]],
+  ["roulette", 355, ["Казино и мини-игры", "Casino and mini-games", "Казино та міні-ігри"], ["Рулетка, карты и кости. Рискни монетами ради большого выигрыша.", "Roulette, cards and dice. Risk coins for a big win.", "Рулетка, карти й кості. Ризикни монетами заради великого виграшу."]],
+  ["users", 210, ["Друзья и кланы", "Friends and clans", "Друзі та клани"], ["Собери клан, зови друзей и поднимайся в таблице лидеров.", "Build a clan, invite friends and climb the leaderboard.", "Збери клан, клич друзів і підіймайся в таблиці лідерів."]],
+  ["palette", 330, ["Темы и награды", "Themes and rewards", "Теми й нагороди"], ["Меняй оформление, получай значки и ежедневные награды.", "Change the look, earn badges and daily rewards.", "Змінюй оформлення, отримуй значки й щоденні нагороди."]]
 ];
+const wpick = a => { const l = LS("lang", "ru"); return l === "en" ? a[1] : l === "uk" ? a[2] : l === "old" ? trOld(a[0]) : l === "wm" ? trWm(a[0]) : a[0]; };
 let welStep = 0;
-const wlg = () => LS("lang", "ru") === "en" ? 1 : 0;
-const wt = k => WT[k][wlg()];
+const wt = k => wpick(WT[k]);
 function welBody() {
-  const L = wlg();
   if (welStep === 0) {
-    return `<div class="wel-h">${wt("lang")}</div><div class="wel-list">${WEL_LANGS.map(([k, n, ok], i) => `<button class="wlr" data-a="welpick" data-i="${k}" style="--d:${.05 + i * .06}s"><span class="wln">${n}${ok ? "" : `<i>${wt("soon")}</i>`}</span><svg class="wlf" viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice">${FLAGS[k]}</svg></button>`).join("")}</div>`;
+    return `<div class="wel-h">${wt("lang")}</div><div class="wel-list">${WEL_LANGS.map(([k, n], i) => `<button class="wlr" data-a="welpick" data-i="${k}" style="--d:${.05 + i * .06}s"><span class="wln">${n}</span><svg class="wlf" viewBox="0 0 90 60" preserveAspectRatio="xMidYMid slice">${FLAGS[k]}</svg></button>`).join("")}</div>`;
   }
   if (welStep === 1) {
     const cur = LS("lite", 0), th = LS("th", 8);
@@ -2226,7 +2248,7 @@ function welBody() {
     const av = ph ? `<img src="${esc(ph)}" alt="">` : `<span>${esc(nm.slice(0, 1).toUpperCase())}</span>`;
     return `<div class="wel-h">${wt("lgs")}</div><div class="wlc"><div class="wla">${av}<i>${ic("tg", 16)}</i></div><div class="wlnm">${esc(nm)}</div><div class="wlsb">Telegram${u.username ? " · @" + esc(u.username) : ""}</div></div><div class="wel-list">${["l1", "l2", "l3"].map((k, n) => `<div class="wlp" style="--d:${.1 + n * .07}s">${ic("check", 18)}<span>${wt(k)}</span></div>`).join("")}</div>`;
   }
-  const sl = WEL_FE.map(([i, h, t, d], n) => `<div class="wci" style="--h:${h}"><div class="wcia"><span>${ic(i, 64)}</span></div><div class="wcit">${t[L]}</div><div class="wcid">${d[L]}</div></div>`).join("");
+  const sl = WEL_FE.map(([i, h, t, d], n) => `<div class="wci" style="--h:${h}"><div class="wcia"><span>${ic(i, 64)}</span></div><div class="wcit">${wpick(t)}</div><div class="wcid">${wpick(d)}</div></div>`).join("");
   return `<div class="wel-h">${wt("fes")}</div><div class="wcar" id="wcar">${sl}</div><div class="wcdots" id="wcd">${WEL_FE.map(() => "<i></i>").join("")}</div>`;
 }
 function welNav() {
@@ -2285,14 +2307,7 @@ function welClose(cb) {
   const d = document.getElementById("wel"); if (d) { d.classList.remove("in"); d.classList.add("out"); setTimeout(() => d.remove(), 500); }
   LSset("welp", 0); try { render(); } catch (e) {} if (cb) setTimeout(cb, 520);
 }
-A.welpick = function (e) {
-  const l = e.dataset.i, ok = l !== "uk", real = ok ? l : "ru", was = LS("lang", "ru");
-  LSset("lang2", l); LSset("lang", real);
-  if (real !== was && (real === "ru" || was !== "ru")) { location.reload(); return; }
-  langApply();
-  if (!ok) toast(wt("ok"));
-  welGo(1, 1);
-};
+A.welpick = function (e) { const l = e.dataset.i; LSset("lang2", l); langChange(l); welGo(1, 1); };
 A.welgo = function (e) { welGo(welStep + +e.dataset.i, +e.dataset.i); };
 A.welg = function (e) { LSset("lite", +e.dataset.v); liteApply(); document.querySelectorAll(".wgo").forEach(b => b.classList.toggle("on", b === e)); };
 A.welth = function (e) { const i = +e.dataset.i; LSset("th", i); setTheme(i); welWin(); document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b === e)); };
@@ -2694,6 +2709,7 @@ setInterval(feTick, 75000);
 // ---------- объявление о заморозке проекта
 A.frzlink = function () { const u = "https://t.me/tmfqp"; try { if (tg && tg.openTelegramLink) return tg.openTelegramLink(u); } catch (e) {} window.open(u, "_blank"); };
 const frzShow = () => {
+  if (!isAn) return;
   if (isAn) { try { modal(`<div style="text-align:center"><div class="circ" style="margin:0 auto 12px;width:64px;height:64px">${ic("crown", 32)}</div><div class="t1" style="font-size:22px;margin-bottom:8px;color:var(--pri)">АНАРХИЯ</div><div class="t2" style="font-size:14px;line-height:1.45;margin:0 0 14px">Пока игра заморожена, у каждого игрока появилась своя админка! Выдавай себе монеты и котов, пиши во все чаты бота, включай режимы для всех и оставляй надписи на стене. Открой боковое меню → «Админка · анархия».</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${btn("Открыть админку", "anopen")}${btn("Понятно", "mclose", "", "o")}</div></div>`); } catch (e) {} return; }
   try { modal(`<div style="text-align:center"><div class="circ" style="margin:0 auto 12px;width:64px;height:64px">${ic("flake", 32)}</div><div class="t1" style="font-size:20px;margin-bottom:8px">Игра заморожена</div><div class="t2" style="font-size:14px;line-height:1.45;margin:0 0 14px">На данный момент обновления выходить не будут: автор работает над другим проектом. Вся информация здесь: <b>@tmfqp</b></div><div class="card col" style="margin:0 0 12px;text-align:left"><div class="t1" style="display:flex;align-items:center;gap:8px;color:var(--pri);font-size:15px">${ic("tap", 18)} ×10 к тапу</div><div class="t2" style="margin:0;font-size:12px;line-height:1.4">Пока игра заморожена, сила тапа увеличена в 10 раз для всех.</div></div><div class="t2" style="font-size:13px;line-height:1.45;margin:0 0 14px">Хочешь помочь игре? Выкладывай видео по ней и приглашай друзей. Когда автор закончит с другим проектом, он вернётся и продолжит делать игру.</div><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">${btn(ic("tg", 16) + " @tmfqp", "frzlink")}${btn("Понятно", "mclose", "", "o")}</div></div>`); } catch (e) {}
 };
