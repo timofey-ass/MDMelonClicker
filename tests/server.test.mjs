@@ -749,3 +749,15 @@ test("АНАРХИЯ: жёсткие функции (дождь, котопад,
   assert.ok((await call(B, "adm_hard", { kind: "steal", uid: 1001 })).ok);
   assert.ok((await call(A, "adm_hard", { kind: "steal", uid: 1 })).error);
 });
+
+test("google: без настройки отказ, код привязки выдаётся и только один Google на аккаунт", async () => {
+  const { call, sq } = await makeEnv();
+  assert.ok((await call(null, "google_login", { cred: "x".repeat(200) })).error);
+  assert.equal((await call(null, "web_cfg")).gid, "");
+  await call(A, "auth");
+  const r = await call(A, "google_link");
+  assert.match(r.code, /^[A-Z2-9]{6}$/);
+  assert.equal(sq.prepare("SELECT uid FROM glink WHERE code=?").get(r.code).uid, 1001);
+  sq.prepare("INSERT INTO gacct (sub,uid,name) VALUES ('s',1001,'n')").run();
+  assert.ok((await call(A, "google_link")).error);
+});

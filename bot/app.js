@@ -392,6 +392,21 @@ async function webLoginScreen(lt) {
   const tr = document.querySelector("#load .tr"); if (tr) tr.style.display = "none";
   lt.style.cssText = "text-align:center;padding:0 28px;display:block"; lt.innerHTML = `<div style="font-size:15px;margin-bottom:14px">Войди через Телеграм, чтобы сохранялся прогресс и был тот же аккаунт, что в боте.</div><button id="wlbtn" class="btn" style="margin:0 auto;display:inline-flex;font-size:16px;padding:12px 22px">Войти через Telegram</button><div id="wlst" class="t2" style="margin-top:12px;font-size:12px"></div>`;
   const st = $("#wlst");
+  api("web_cfg", {}).then(c => {
+    if (!c || !c.gid) return;
+    const box = document.createElement("div"); box.style.cssText = "margin-top:20px";
+    box.innerHTML = `<div class="t2" style="font-size:12px;margin-bottom:10px">или</div><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><details style="margin-top:12px"><summary class="t2" style="font-size:12px;cursor:pointer">Уже играл в Telegram? Привязать прогресс</summary><input id="glc" placeholder="Код привязки" maxlength="8" style="margin-top:8px;text-transform:uppercase;text-align:center;width:160px"></details>`;
+    lt.appendChild(box);
+    const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
+    s.onload = () => {
+      google.accounts.id.initialize({client_id: c.gid, callback: async r => {
+        const g = await api("google_login", {cred: r.credential, link: ($("#glc").value || "").trim()});
+        if (g && g.ok && g.sess) { try { localStorage.setItem("mdws", g.sess); } catch (e) {} location.reload(); } else st.textContent = (g && g.error) || "Не удалось войти";
+      }});
+      google.accounts.id.renderButton($("#gbtn"), {theme: "filled_blue", size: "large", shape: "pill", text: "signin_with"});
+    };
+    document.head.appendChild(s);
+  });
   $("#wlbtn").onclick = async () => {
     const r = await api("web_new", {}); if (!r || !r.tok) { st.textContent = "Нет связи с сервером"; return; }
     try { window.open(r.link, "_blank") || (location.href = r.link); } catch (e) { location.href = r.link; }

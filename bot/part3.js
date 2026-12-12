@@ -361,6 +361,10 @@ A.logout = function (e) {
   try { localStorage.removeItem("mdws"); } catch (x) {}
   location.reload();
 };
+A.glink = async function () {
+  const r = await api("google_link", {}); if (r.error) return toast(r.error);
+  modal(`<div style="text-align:center"><div class="t1" style="font-size:18px">Привязка Google</div><div style="font-size:38px;font-weight:900;letter-spacing:6px;margin:14px 0;color:var(--pri)">${esc(r.code)}</div><div class="t2" style="font-size:13px">Открой игру в браузере, нажми «Войти через Google», раскрой «Привязать прогресс» и введи этот код. Код действует 10 минут.</div><button class="btn" data-a="mclose" style="margin-top:14px">Готово</button></div>`);
+};
 A.admbc = async function () { const r = await api("adm_bcast", {text: KEEP.bc || ""}); if (r.error) return toast(r.error); KEEP.bc = ""; toast("Отправлено всем"); render(); pollNow(); };
 A.admkind = function (e) { admKind = e.dataset.v; render(); };
 A.admpromo = async function () {
@@ -3093,7 +3097,8 @@ A.rules = function () {
   if (moreSub !== 1 && moreSub !== 2) return _tm();
   const sv = moreSub; moreSub = 1; const a = _tm(); moreSub = 2; let b = _tm(); moreSub = sv;
   const hero = icoHero(); b = b.replace(mback, "").replace(hero, "");
-  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + `<div class="sec">Информация</div>` + b;
+  const gc = tg && tg.initData ? `<div class="card col"><div class="t1" style="color:var(--pri)">Вход через Google</div><div class="t2" style="font-size:12px;margin:0">Привяжи Google, чтобы играть с ним в браузере с тем же прогрессом.</div>${btn("Получить код привязки", "glink", "", "o")}</div>` : "";
+  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + gc + `<div class="sec">Информация</div>` + b;
 }; }
 const _mnu2 = A.mnu; A.mnu = function (e) { if (e.dataset.k === "info") { e.dataset.k = "set"; } const r = _mnu2.apply(this, arguments); if (moreSub === 1) loanCheck(); return r; };
 

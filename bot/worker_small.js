@@ -66,6 +66,7 @@ async function init(db) {
   for (const c of ["cur REAL DEFAULT 0", "badges TEXT DEFAULT ''", "banned INTEGER DEFAULT 0", "seen INTEGER DEFAULT 0", "un TEXT DEFAULT ''", "banat INTEGER DEFAULT 0"]) { try { await db.prepare("ALTER TABLE users ADD COLUMN " + c).run(); } catch (e) {} }
   try { const f = await db.prepare("SELECT v FROM kv WHERE k='curfill'").first(); if (!f) { await db.prepare("UPDATE users SET cur=MAX(0,COALESCE(json_extract(state,'$.pts'),0)) WHERE state IS NOT NULL").run(); await db.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES ('curfill','1')").run(); } } catch (e) {}
   try { await db.prepare("CREATE TABLE IF NOT EXISTS websess (tok TEXT PRIMARY KEY, uid INTEGER DEFAULT 0, name TEXT DEFAULT '', un TEXT DEFAULT '', sess TEXT DEFAULT '', claimed INTEGER DEFAULT 0, ts INTEGER)").run(); } catch (e) {}
+  try { await db.prepare("CREATE TABLE IF NOT EXISTS gacct (sub TEXT PRIMARY KEY, uid INTEGER, name TEXT DEFAULT '')").run(); await db.prepare("CREATE TABLE IF NOT EXISTS glink (code TEXT PRIMARY KEY, uid INTEGER, name TEXT DEFAULT '', un TEXT DEFAULT '', ts INTEGER)").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE ucats ADD COLUMN bc INTEGER DEFAULT 0").run(); } catch (e) {}
   for (const c of ["ask INTEGER DEFAULT 0", "reward INTEGER DEFAULT 0"]) { try { await db.prepare("ALTER TABLE ucats ADD COLUMN " + c).run(); } catch (e) {} }
   try { await db.prepare("CREATE TABLE IF NOT EXISTS wslikes (k TEXT, cid INTEGER, uid INTEGER, PRIMARY KEY (k, cid, uid))").run(); } catch (e) {}
@@ -370,6 +371,30 @@ async function api(path, req, env) {
     await db.prepare("INSERT INTO websess (tok,ts) VALUES (?,?)").bind(t, tn).run();
     return J({tok: t, link: "https://t.me/" + BOT_USER + "?start=login_" + t});
   }
+  if (path === "web_cfg") return J({gid: String(env.GOOGLE_CLIENT_ID || "")});
+  if (path === "google_login") {
+    const gid = String(env.GOOGLE_CLIENT_ID || ""); if (!gid) return J({error: "Вход через Google не настроен"});
+    let q = {}; try { q = await req.json(); } catch (e) {}
+    const cr = String(q.cred || ""); if (cr.length < 100 || cr.length > 6000) return J({error: "Некорректный вход"});
+    let info = null; try { const r = await fetch("https://oauth2.googleapis.com/tokeninfo?id_token=" + encodeURIComponent(cr)); info = r.ok ? await r.json() : null; } catch (e) {}
+    if (!info || info.aud !== gid || !info.sub || String(info.email_verified) !== "true") return J({error: "Google не подтвердил вход"});
+    const tn = Math.floor(Date.now() / 1000); let uid = 0, nm = String(info.given_name || info.name || "Игрок").slice(0, 40), un = "";
+    const a = await db.prepare("SELECT uid,name FROM gacct WHERE sub=?").bind(String(info.sub)).first();
+    if (a) { uid = a.uid; nm = a.name || nm; }
+    else {
+      const code = String(q.link || "").trim().toUpperCase();
+      if (code) {
+        const l = await db.prepare("SELECT uid,name,un FROM glink WHERE code=? AND ts>?").bind(code, tn - 600).first();
+        if (!l) return J({error: "Код привязки неверный или устарел"});
+        const used = await db.prepare("SELECT sub FROM gacct WHERE uid=?").bind(l.uid).first();
+        if (used) return J({error: "К этому аккаунту уже привязан Google"});
+        uid = l.uid; nm = l.name || nm; un = l.un || ""; await db.prepare("DELETE FROM glink WHERE code=?").bind(code).run();
+      } else { const m = await db.prepare("SELECT MAX(uid) AS m FROM gacct").first(); uid = Math.max(20000000000, (m && m.m) || 0) + 1; }
+      await db.prepare("INSERT INTO gacct (sub,uid,name) VALUES (?,?,?)").bind(String(info.sub), uid, nm).run();
+    }
+    const sess = rnd(); await db.prepare("INSERT INTO websess (tok,uid,name,un,sess,claimed,ts) VALUES (?,?,?,?,?,1,?)").bind(rnd(), uid, nm, un, sess, tn).run();
+    return J({ok: true, sess});
+  }
   if (path === "web_check") {
     let q = {}; try { q = await req.json(); } catch (e) {}
     const w = await db.prepare("SELECT sess,claimed FROM websess WHERE tok=?").bind(String(q.tok || "")).first();
@@ -383,6 +408,14 @@ async function api(path, req, env) {
   const id = user.id, name = uname(user); let b = {}; try { b = await req.json(); } catch (e) {}
   const now = Math.floor(Date.now() / 1000);
   if (rateHit(id, path, now)) return J({error: "Слишком часто, подожди секунду", rate: 1}, 429);
+  if (path === "google_link") {
+    if (id >= 20000000000) return J({error: "Это уже аккаунт Google"});
+    const had = await db.prepare("SELECT sub FROM gacct WHERE uid=?").bind(id).first(); if (had) return J({error: "Google уже привязан"});
+    const al = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", rb = crypto.getRandomValues(new Uint8Array(6)); let code = ""; for (const x of rb) code += al[x % al.length];
+    await db.prepare("DELETE FROM glink WHERE ts<? OR uid=?").bind(now - 600, id).run();
+    await db.prepare("INSERT INTO glink (code,uid,name,un,ts) VALUES (?,?,?,?,?)").bind(code, id, String(name).slice(0, 40), String(user.username || "").slice(0, 40), now).run();
+    return J({code});
+  }
   let maintT = null; try { const mt = await db.prepare("SELECT v FROM kv WHERE k='maint'").first(); if (mt && mt.v) { const m = JSON.parse(mt.v); if (m && m.on) maintT = m.text || "Технический перерыв"; } } catch (e) {}
   if (id !== ADMIN) { try { const bu = await db.prepare("SELECT banned,banat FROM users WHERE id=?").bind(id).first(); if (bu && bu.banned === 2) return J({fullban: 1, banat: bu.banat || 0, purge: (bu.banat || 0) + BAN_DAYS * 86400, error: "Ты заблокирован"}); } catch (e) {} }
   if (maintT && id !== ADMIN && path !== "poll" && path !== "auth") return J({maint: maintT, error: "Технический перерыв"});
@@ -1270,7 +1303,7 @@ async function api(path, req, env) {
     let clb = 0; try { const cb = await db.prepare("SELECT c.bank FROM clan_m m JOIN clans c ON c.id=m.cid WHERE m.uid=?").bind(id).first(); if (cb) clb = clLevel(cb.bank); } catch (e) {}
     let chaos = null, an = null; try { an = await anarchyOn(db); const ch = await db.prepare("SELECT v FROM kv WHERE k='chaos'").first(); if (ch) { const c = JSON.parse(ch.v); const l = (Array.isArray(c) ? c : [c]).filter(x => x.until > now); if (l.length) chaos = l; } } catch (e) {}
     let fl = []; if (an) { try { const f = await db.prepare("SELECT v FROM kv WHERE k='floats'").first(); if (f) fl = JSON.parse(f.v).slice(-10); } catch (e) {} }
-    return J({bv: "f7128762", clb, evt, uc, an: !!an, chaos, fl, grants: g, bc, maxbc, online, rev: u ? u.rev : 0, banned: !!(u && u.banned), badges: bd(id, u && u.badges), maintA: id === ADMIN ? maintT : undefined, maint: null});
+    return J({bv: "d560e388", clb, evt, uc, an: !!an, chaos, fl, grants: g, bc, maxbc, online, rev: u ? u.rev : 0, banned: !!(u && u.banned), badges: bd(id, u && u.badges), maintA: id === ADMIN ? maintT : undefined, maint: null});
   }
   if (path.startsWith("fr_")) {
     const t = Number(b.uid), isF = async (x, y) => !!(await db.prepare("SELECT 1 AS o FROM friends WHERE st=1 AND ((a=? AND b=?) OR (a=? AND b=?))").bind(x, y, y, x).first());
