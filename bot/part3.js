@@ -346,12 +346,13 @@ A.admevs = async function () { await api("adm_evt_stop", {}); toast("Событ�
 A.evtc = async function () { const r = await api("evt_claim", {}); if (r.error) return toast(r.error); toast("Подарок скоро придёт"); pollNow(); };
 function evtBar() {
   let el = document.getElementById("evtbar");
-  if (!EVT || now() >= EVT.until) { if (el) el.remove(); document.body.classList.remove("evton"); return; }
-  if (!el) { el = document.createElement("div"); el.id = "evtbar"; el.style.cssText = "position:fixed;left:12px;right:12px;z-index:60;background:linear-gradient(90deg,#ffb300,#ff7043);color:#2b1400;font-weight:800;font-size:14px;padding:9px 14px;border-radius:18px;display:flex;gap:10px;align-items:center;justify-content:center;box-shadow:0 2px 12px #0007"; document.body.appendChild(el); }
-  const nv = document.getElementById("nav"); el.style.bottom = (nv ? Math.round(innerHeight - nv.getBoundingClientRect().top) + 8 : 84) + "px"; document.body.classList.add("evton");
-  const m = Math.max(0, Math.ceil((EVT.until - now()) / 60)), gift = EVT.cat !== undefined && !EVT.auto ? `<span data-a="evtc" style="background:#2b1400;color:#ffd54f;padding:2px 8px;border-radius:10px">🎁 забрать</span>` : "";
-  el.innerHTML = `⚡ ${esc(EVT.name)} ×${EVT.mult} · ${m >= 60 ? Math.floor(m / 60) + " ч " + (m % 60) + " м" : m + " мин"}${gift}`;
+  if (!EVT || now() >= EVT.until || tab !== 0) { if (el) el.remove(); document.body.classList.remove("evton", "evtop"); return; }
+  if (!el) { el = document.createElement("div"); el.id = "evtbar"; document.getElementById("app").appendChild(el); }
+  const tp = document.getElementById("top"); el.style.top = (tp ? Math.round(tp.getBoundingClientRect().bottom) + 2 : 70) + "px"; document.body.classList.add("evtop");
+  const m = Math.max(0, Math.ceil((EVT.until - now()) / 60)), gift = EVT.cat !== undefined && !EVT.auto ? `<span class="evg" data-a="evtc">${ic("star", 14)} забрать</span>` : "";
+  el.innerHTML = `${ic("bolt", 16)}<b>${esc(EVT.name)} ×${EVT.mult}</b><i>${m >= 60 ? Math.floor(m / 60) + " ч " + (m % 60) + " м" : m + " мин"}</i>${gift}`;
 }
+const _renderEv = render; render = function () { const r = _renderEv.apply(this, arguments); try { evtBar(); } catch (e) {} return r; };
 setInterval(() => { try { evtBar(); } catch (e) {} }, 20000);
 A.admbc = async function () { const r = await api("adm_bcast", {text: KEEP.bc || ""}); if (r.error) return toast(r.error); KEEP.bc = ""; toast("Отправлено всем"); render(); pollNow(); };
 A.admkind = function (e) { admKind = e.dataset.v; render(); };
