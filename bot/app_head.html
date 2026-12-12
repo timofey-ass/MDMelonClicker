@@ -1303,3 +1303,18 @@ body.lite .wel-bg i{animation:none!important;filter:none!important;opacity:.2!im
 #evtbar i{font-style:normal;opacity:.75;font-weight:600}#evtbar .evg{display:inline-flex;align-items:center;gap:4px;background:var(--onpri);color:var(--pri);padding:2px 9px;border-radius:12px;font-weight:700}
 @keyframes evin{from{opacity:0;transform:translateY(-10px)}}
 body.evtop #view{padding-top:54px}</style>
+
+<style>
+#studio{position:fixed;inset:0;z-index:99999;background:#000;display:flex;align-items:center;justify-content:center;transition:opacity .7s ease;overflow:hidden;-webkit-tap-highlight-color:transparent}
+#studio.out{opacity:0;pointer-events:none}
+#studio::before{content:"";position:absolute;left:50%;top:50%;width:140vmax;height:140vmax;margin:-70vmax;background:radial-gradient(circle,rgba(255,255,255,.16),transparent 38%);opacity:0;animation:stg 4s ease-out .1s both}
+@keyframes stg{0%{opacity:0;transform:scale(.3)}25%{opacity:1}100%{opacity:.5;transform:scale(1)}}
+#studio .stw{display:flex;gap:.06em;font:900 clamp(64px,26vw,150px)/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;letter-spacing:.02em;position:relative}
+#studio .stl{display:inline-block;min-width:.55em;text-align:center;opacity:0;animation:stin .9s cubic-bezier(.2,.9,.2,1) both;animation-delay:calc(.35s + var(--i)*.5s);text-shadow:0 0 28px rgba(255,255,255,.55)}
+@keyframes stin{0%{opacity:0;transform:scale(4) rotateX(70deg) translateY(-30px);filter:blur(22px)}55%{opacity:1;transform:scale(.9);filter:blur(0)}70%{transform:scale(1.08) translateX(-3px)}85%{transform:scale(1) translateX(3px)}100%{opacity:1;transform:none;filter:blur(0)}}
+#studio .stl.ck{color:#ff3b3b;text-shadow:0 0 22px rgba(255,59,59,.9);transform:scale(1.05)}
+#studio .stf{position:absolute;inset:0;background:#fff;opacity:0;animation:stfl .5s ease-out both;animation-delay:var(--d)}
+@keyframes stfl{0%{opacity:.14}100%{opacity:0}}
+#studio .sts{position:absolute;bottom:14vh;font:600 12px system-ui,sans-serif;letter-spacing:.4em;color:rgba(255,255,255,.35);text-transform:uppercase;opacity:0;animation:stsi 1s ease 2.4s both}
+@keyframes stsi{to{opacity:1}}
+</style>

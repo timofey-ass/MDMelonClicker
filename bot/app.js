@@ -1,3 +1,17 @@
+(function () {
+  try {
+    const o = document.createElement("div"); o.id = "studio"; o.setAttribute("data-nt", "1");
+    const L = ["Я", "Х", "З"];
+    o.innerHTML = '<div class="stw">' + L.map((c, i) => '<span class="stl" style="--i:' + i + '">' + c + '</span>').join("") + '</div>' + L.map((c, i) => '<i class="stf" style="--d:' + (.35 + i * .5 + .3) + 's"></i>').join("") + '<div class="sts">studio</div>';
+    document.body.appendChild(o);
+    const ls = [...o.querySelectorAll(".stl")];
+    const t0 = 350 + 2 * 500 + 900; // all letters in
+    const sw = (on) => ls.forEach((e, i) => { e.textContent = on ? "*" : L[i]; e.classList.toggle("ck", on); });
+    setTimeout(() => sw(true), t0 + 900); setTimeout(() => sw(false), t0 + 1180);
+    const close = () => { o.classList.add("out"); setTimeout(() => o.remove(), 750); };
+    setTimeout(close, t0 + 2300); o.addEventListener("click", close);
+  } catch (e) {}
+})();
 const MY_BUILD = "__BUILD__";
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#17110d"); tg.setBackgroundColor("#17110d"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
