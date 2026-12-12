@@ -416,7 +416,7 @@ async function webGoogle(box, st) {
 async function webWelcome() {
   welWeb = true;
   const l = $("#load"); if (l) { l.classList.add("out"); setTimeout(() => l.remove(), 480); }
-  welShow(LS("lang", null) === null ? 0 : 2);
+  welShow(0);
 }
 async function api(path, body) {
   try { const r = await fetch("/api/" + path, {method: "POST", headers: {"content-type": "application/json", "x-init": tg ? tg.initData : "", "x-web": wsGet()}, body: JSON.stringify(body || {}), keepalive: path === "save"}); const j = await r.json(); if (j && j.fullban) setBan(j); else if (j && j.maint !== undefined) setMaint(j.maint); return j; }
