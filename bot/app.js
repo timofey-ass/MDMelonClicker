@@ -488,7 +488,7 @@ async function boot() {
   if (Object.keys(S.inv || {}).some(k => +k >= ITEMS.length)) { try { await loadUcats(); } catch (e) {} S = fixState(r.state || defState()); }
   rev = r.rev || 0; snap = cloneInv(); dirty = !r.state; checkAch();
   step(88, "Готовлю котов…");
-  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
+  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); if (LS("lite", 0) !== 1) { const ap = $("#app"); if (ap) { ap.classList.add("epic"); setTimeout(() => ap.classList.remove("epic"), 1900); try { if (navigator.vibrate) navigator.vibrate([30, 40, 70]); if (tg && tg.HapticFeedback && LS("hap", 1)) tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} } } setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
 }
 // ============ PART 2: порт геймплея и эффектов плагина ============
 const CHANGES = D.CHANGES, TIPS = D.TIPS;
