@@ -3145,3 +3145,18 @@ function liteProbe() {
   requestAnimationFrame(f);
 }
 liteApply(); setTimeout(liteProbe, 3500); setInterval(() => { if (!liteAuto) liteProbe(); }, 90000);
+
+// ===== вибро-отклик везде: нажатия, окна, уведомления, свайпы
+{
+  document.addEventListener("pointerdown", e => {
+    const el = e.target.closest && e.target.closest("[data-a],button,.btn,.chip,.tab,#nav a,#nav button,.card.click"); if (!el || el.closest("#studio,#wel")) return;
+    if (el.classList.contains("dis")) return hap("soft");
+    hap(el.closest("#nav") ? "sel" : el.classList.contains("btn") && !el.classList.contains("o") ? "medium" : "light");
+  }, {passive: true, capture: true});
+  const _mo = modal; modal = function (h) { const o = _mo(h); hap("medium"); return o; };
+  const _cm = closeModal; closeModal = function () { const had = document.querySelector(".mdl"); _cm(); if (had) hap("soft"); };
+  const _ts = toast; toast = function (t) { _ts(t); hap(/не |ошиб|нет |недоступ|мало|нельзя|не хват|Подожди|Точно/i.test(String(t)) ? "err" : "soft"); };
+  document.addEventListener("touchmove", e => { const s = e.target.closest && e.target.closest(".mdc.drag"); if (s && !s.__v && (parseFloat((s.style.transform.match(/-?[\d.]+/) || [0])[0]) || 0) > 100) { s.__v = 1; hap("rigid"); } }, {passive: true});
+  document.addEventListener("change", () => hap("sel"), true);
+  document.addEventListener("scroll", (() => { let lt = 0; return e => { const t = e.target; if (!t || t.id !== "view") return; if (t.scrollTop <= 0 && lt > 0) hap("light"); lt = t.scrollTop; }; })(), {passive: true, capture: true});
+}

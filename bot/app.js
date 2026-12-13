@@ -43,7 +43,15 @@ const now = () => Date.now() / 1000;
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 function fmt(n) { n = +n; if (n < 0) return "−" + fmt(-n); if (n < 1000) return (n >= 10 || n === Math.floor(n)) ? String(Math.floor(n)) : n.toFixed(1); if (n >= 1e24) return (n / 1e21).toExponential(2).replace("e+", "e") + "Sx"; const i = Math.min(Math.floor(Math.log10(n) / 3), 7); return (n / Math.pow(1000, i)).toFixed(2) + SUF[i]; }
 function clock(s) { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); }
-function hap(k) { try { if (!tg || !tg.HapticFeedback || !LS("hap", 1)) return; if (k === "ok") tg.HapticFeedback.notificationOccurred("success"); else tg.HapticFeedback.impactOccurred(k || "light"); } catch (e) {} }
+let _hapT = 0;
+function hap(k, kind) {
+  try {
+    if (!LS("hap", 1)) return; const t = performance.now(); if (t - _hapT < 45) return; _hapT = t;
+    const H = tg && tg.HapticFeedback;
+    if (H) { if (k === "ok") H.notificationOccurred("success"); else if (k === "err") H.notificationOccurred("error"); else if (k === "sel") H.selectionChanged(); else H.impactOccurred(k || "light"); }
+    else if (navigator.vibrate) navigator.vibrate(k === "ok" ? [12, 40, 18] : k === "err" ? [30, 50, 30] : k === "heavy" ? 30 : k === "rigid" ? 20 : k === "medium" ? 15 : k === "soft" ? 6 : k === "sel" ? 5 : 9);
+  } catch (e) {}
+}
 function LS(k, d) { try { const v = localStorage.getItem("md_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
 function LSset(k, v) { try { localStorage.setItem("md_" + k, JSON.stringify(v)); } catch (e) {} }
 let tt = 0;
