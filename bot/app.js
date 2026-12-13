@@ -1,3 +1,5 @@
+window.__stuPend = true; window.__stuAt = 0;
+const stuWait = async () => { while (window.__stuPend || Date.now() < window.__stuAt + 2000) await new Promise(r => setTimeout(r, 80)); };
 (function () {
   try {
     const o = document.createElement("div"); o.id = "studio"; o.setAttribute("data-nt", "1");
@@ -8,14 +10,18 @@
     const vib = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
     const hp = k => { try { const t = window.Telegram && Telegram.WebApp; if (t && t.HapticFeedback) t.HapticFeedback.impactOccurred(k); } catch (e) {} };
     const shake = () => { w.classList.remove("sk"); void w.offsetWidth; w.classList.add("sk"); };
-    ls.forEach((e, i) => setTimeout(() => { e.classList.add("go"); setTimeout(() => { shake(); vib(60); hp("heavy"); }, 330); }, T0 + i * G));
-    const tc = T0 + 2 * G + 900;
-    const sw = on => ls.forEach((e, i) => { e.classList.remove("go"); e.style.opacity = 1; e.textContent = on ? "*" : L[i]; e.classList.toggle("ck", on); });
-    setTimeout(() => { sw(true); shake(); vib([40, 30, 40, 30, 90]); hp("rigid"); setTimeout(() => hp("rigid"), 70); }, tc + 800);
-    setTimeout(() => sw(false), tc + 1100);
-    const close = () => { o.classList.add("out"); setTimeout(() => o.remove(), 750); };
-    setTimeout(close, tc + 2300); o.addEventListener("click", () => { vib(0); close(); });
-  } catch (e) {}
+    ls.forEach((e, i) => setTimeout(() => {
+      vib([15, 25, 25, 25, 40]); hp("light"); e.classList.add("go");
+      setTimeout(() => { shake(); vib([90, 30, 40]); hp("heavy"); setTimeout(() => hp("medium"), 80); }, 330);
+      setTimeout(() => { vib(25); hp("soft"); }, 520);
+    }, T0 + i * G));
+    const te = T0 + 2 * G + 800;
+    [0, 220, 440, 660, 880].forEach((d, k) => setTimeout(() => { vib(18 + k * 6); hp(k > 2 ? "medium" : "light"); }, te + 150 + d));
+    const tc = te + 1500;
+    setTimeout(() => { vib([120, 40, 160]); hp("rigid"); shake(); }, tc - 250);
+    const close = () => { if (!window.__stuPend) return; window.__stuPend = false; window.__stuAt = Date.now(); o.classList.add("out"); setTimeout(() => o.remove(), 750); };
+    setTimeout(close, tc); o.addEventListener("click", () => { vib(0); close(); });
+  } catch (e) { window.__stuPend = false; }
 })();
 const MY_BUILD = "__BUILD__";
 const tg = window.Telegram && Telegram.WebApp;
@@ -433,7 +439,7 @@ async function webGoogle(box, st) {
   document.head.appendChild(s);
 }
 async function webWelcome() {
-  welWeb = true;
+  welWeb = true; await stuWait();
   const l = $("#load"); if (l) { l.classList.add("out"); setTimeout(() => l.remove(), 480); }
   welShow(0);
 }
@@ -481,7 +487,7 @@ async function boot() {
   if (Object.keys(S.inv || {}).some(k => +k >= ITEMS.length)) { try { await loadUcats(); } catch (e) {} S = fixState(r.state || defState()); }
   rev = r.rev || 0; snap = cloneInv(); dirty = !r.state; checkAch();
   step(88, "Готовлю котов…");
-  setTimeout(() => { step(100, "Готово!"); setTimeout(() => { const l = $("#load"); if (!l) return; l.classList.add("out"); render(); setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
+  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
 }
 // ============ PART 2: порт геймплея и эффектов плагина ============
 const CHANGES = D.CHANGES, TIPS = D.TIPS;
