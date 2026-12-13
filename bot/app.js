@@ -3,7 +3,8 @@ const stuWait = async () => { while (window.__stuPend || Date.now() < window.__s
 (function () {
   try {
     const o = document.createElement("div"); o.id = "studio"; o.setAttribute("data-nt", "1");
-    const L = ["Я", "Х", "З"], G = 500, T0 = 500;
+    const L = LS("lang", null) === "en" ? ["I", "D", "K"] : ["Я", "Х", "З"], G = 500, T0 = 500;
+    document.body.classList.add("stu");
     o.innerHTML = '<div class="stw">' + L.map((c, i) => '<span class="stl">' + c + '</span>').join("") + '</div><i class="stf" style="--d:' + (T0 / 1000) + 's"></i><div class="sts">studio</div>';
     document.body.appendChild(o);
     const w = o.querySelector(".stw"), ls = [...o.querySelectorAll(".stl")];
@@ -19,9 +20,9 @@ const stuWait = async () => { while (window.__stuPend || Date.now() < window.__s
     [0, 220, 440, 660, 880].forEach((d, k) => setTimeout(() => { vib(18 + k * 6); hp(k > 2 ? "medium" : "light"); }, te + 150 + d));
     const tc = te + 1500;
     setTimeout(() => { vib([120, 40, 160]); hp("rigid"); shake(); }, tc - 250);
-    const close = () => { if (!window.__stuPend) return; window.__stuPend = false; window.__stuAt = Date.now(); o.classList.add("out"); setTimeout(() => o.remove(), 750); };
+    const close = () => { if (!window.__stuPend) return; window.__stuPend = false; window.__stuAt = Date.now(); document.body.classList.remove("stu"); o.classList.add("out"); setTimeout(() => o.remove(), 1050); };
     setTimeout(close, tc); o.addEventListener("click", () => { vib(0); close(); });
-  } catch (e) { window.__stuPend = false; }
+  } catch (e) { window.__stuPend = false; document.body.classList.remove("stu"); }
 })();
 const MY_BUILD = "__BUILD__";
 const tg = window.Telegram && Telegram.WebApp;
