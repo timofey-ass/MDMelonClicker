@@ -1311,7 +1311,7 @@ async function api(path, req, env) {
     let clb = 0; try { const cb = await db.prepare("SELECT c.bank FROM clan_m m JOIN clans c ON c.id=m.cid WHERE m.uid=?").bind(id).first(); if (cb) clb = clLevel(cb.bank); } catch (e) {}
     let chaos = null, an = null; try { an = await anarchyOn(db); const ch = await db.prepare("SELECT v FROM kv WHERE k='chaos'").first(); if (ch) { const c = JSON.parse(ch.v); const l = (Array.isArray(c) ? c : [c]).filter(x => x.until > now); if (l.length) chaos = l; } } catch (e) {}
     let fl = []; if (an) { try { const f = await db.prepare("SELECT v FROM kv WHERE k='floats'").first(); if (f) fl = JSON.parse(f.v).slice(-10); } catch (e) {} }
-    return J({bv: "ab8cdb7c", clb, evt, uc, an: !!an, chaos, fl, grants: g, bc, maxbc, online, rev: u ? u.rev : 0, banned: !!(u && u.banned), badges: bd(id, u && u.badges), maintA: id === ADMIN ? maintT : undefined, maint: null});
+    return J({bv: "94e54baa", clb, evt, uc, an: !!an, chaos, fl, grants: g, bc, maxbc, online, rev: u ? u.rev : 0, banned: !!(u && u.banned), badges: bd(id, u && u.badges), maintA: id === ADMIN ? maintT : undefined, maint: null});
   }
   if (path.startsWith("fr_")) {
     const t = Number(b.uid), isF = async (x, y) => !!(await db.prepare("SELECT 1 AS o FROM friends WHERE st=1 AND ((a=? AND b=?) OR (a=? AND b=?))").bind(x, y, y, x).first());
@@ -1918,6 +1918,11 @@ async function api(path, req, env) {
       for (const [k, v] of [["tgtext", text], ["tgpos", "0"], ["tgsent", "0"], ["tgact", "1"], ["tglock", "0"]]) await db.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES (?,?)").bind(k, v).run();
       const tot = await db.prepare("SELECT COUNT(*) c FROM users WHERE banned=0").first();
       return J({ok: true, total: tot.c});
+    }
+    if (path === "adm_stats") {
+      const n = Math.floor(Date.now() / 1000), q = async (w, ...a) => { try { const r = await db.prepare("SELECT COUNT(*) c FROM users WHERE " + w).bind(...a).first(); return r ? r.c : 0; } catch (e) { return 0; } };
+      let cl = 0; try { cl = (await db.prepare("SELECT COUNT(*) c FROM clans").first()).c; } catch (e) {}
+      return J({total: await q("1=1"), online: await q("seen>?", n - 300), d1: await q("seen>?", n - 86400), d7: await q("seen>?", n - 7 * 86400), banned: await q("banned=2"), muted: await q("banned=1"), clans: cl});
     }
     if (path === "adm_tgstat") {
       const get = async k => { const r = await db.prepare("SELECT v FROM kv WHERE k=?").bind(k).first(); return r ? r.v : ""; };

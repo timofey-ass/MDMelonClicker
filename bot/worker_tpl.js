@@ -1829,6 +1829,11 @@ async function api(path, req, env) {
       const tot = await db.prepare("SELECT COUNT(*) c FROM users WHERE banned=0").first();
       return J({ok: true, total: tot.c});
     }
+    if (path === "adm_stats") {
+      const n = Math.floor(Date.now() / 1000), q = async (w, ...a) => { try { const r = await db.prepare("SELECT COUNT(*) c FROM users WHERE " + w).bind(...a).first(); return r ? r.c : 0; } catch (e) { return 0; } };
+      let cl = 0; try { cl = (await db.prepare("SELECT COUNT(*) c FROM clans").first()).c; } catch (e) {}
+      return J({total: await q("1=1"), online: await q("seen>?", n - 300), d1: await q("seen>?", n - 86400), d7: await q("seen>?", n - 7 * 86400), banned: await q("banned=2"), muted: await q("banned=1"), clans: cl});
+    }
     if (path === "adm_tgstat") {
       const get = async k => { const r = await db.prepare("SELECT v FROM kv WHERE k=?").bind(k).first(); return r ? r.v : ""; };
       const tot = await db.prepare("SELECT COUNT(*) c FROM users WHERE banned=0").first();

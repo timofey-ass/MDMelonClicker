@@ -490,7 +490,7 @@ async function boot() {
   if (Object.keys(S.inv || {}).some(k => +k >= ITEMS.length)) { try { await loadUcats(); } catch (e) {} S = fixState(r.state || defState()); }
   rev = r.rev || 0; snap = cloneInv(); dirty = !r.state; checkAch();
   step(88, "Готовлю котов…");
-  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); { const ap = $("#app"); if (ap) { ap.classList.add("epic"); setTimeout(() => ap.classList.remove("epic"), 2100); try { if (navigator.vibrate) navigator.vibrate([30, 40, 70]); if (tg && tg.HapticFeedback && LS("hap", 1)) tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} } } setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
+  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); { const ap = $("#app"); if (ap) { ap.classList.add("epic"); window.__epN = 0; setTimeout(() => ap.classList.remove("epic"), 1700); try { if (navigator.vibrate) navigator.vibrate([30, 40, 70]); if (tg && tg.HapticFeedback && LS("hap", 1)) tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} } } setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
 }
 // ============ PART 2: порт геймплея и эффектов плагина ============
 const CHANGES = D.CHANGES, TIPS = D.TIPS;
@@ -820,7 +820,7 @@ refresh = function (full) {
   }
 };
 const _render0 = render;
-render = function () { _render0(); if (tab === 0) bindCoin(); bindCards(); if (OVL === null) { const v = $("#view"); } };
+render = function () { const _ep = document.getElementById("app"); if (_ep && _ep.classList.contains("epic") && ++window.__epN > 1) _ep.classList.remove("epic"); _render0(); document.querySelectorAll("#view img:not([decoding])").forEach(i => { i.decoding = "async"; if (!i.loading) i.loading = "lazy"; }); if (tab === 0) bindCoin(); bindCards(); if (OVL === null) { const v = $("#view"); } };
 
 // ---------- «Награды»: сеты с карточками, «Ещё»: настройки как в плагине
 const offRow = (title, why) => `<div class="t2" style="font-weight:700;margin-top:6px">${title}</div><div class="sgr off" style="opacity:.45;pointer-events:none"><button>Недоступно</button></div><div class="t2" style="font-size:12px;margin:2px 4px 0">${why}</div>`;

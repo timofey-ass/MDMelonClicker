@@ -1332,7 +1332,7 @@ body.evtop #view{padding-top:54px}</style>
 #app.epic #top{animation:epT .9s cubic-bezier(.2,1.25,.3,1) .35s both}
 #app.epic #view{animation:epV 1.1s cubic-bezier(.16,1,.3,1) .3s both}
 #app.epic #nav{animation:epN .9s cubic-bezier(.2,1.35,.3,1) .65s both}
-#app.epic #view>*{animation:epC .8s cubic-bezier(.2,1.2,.3,1) both;animation-delay:calc(.55s + var(--k,0)*.1s)}
+
 #app.epic #view>*:nth-child(1){--k:0}#app.epic #view>*:nth-child(2){--k:1}#app.epic #view>*:nth-child(3){--k:2}#app.epic #view>*:nth-child(4){--k:3}#app.epic #view>*:nth-child(5){--k:4}#app.epic #view>*:nth-child(6){--k:5}
 @keyframes epT{0%{opacity:0;transform:translateY(-120px) scale(.8)}100%{opacity:1;transform:none}}
 @keyframes epV{0%{opacity:0;transform:scale(.55) rotateX(35deg);filter:blur(18px) brightness(2.2)}55%{opacity:1;filter:blur(0) brightness(1.3)}100%{opacity:1;transform:none;filter:none}}
@@ -1346,4 +1346,24 @@ html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!impo
 #nav,#top{contain:layout style}
 img,svg{content-visibility:auto}
 @media (prefers-reduced-motion:reduce){#app.epic *,#studio *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
+
+<style>
+.mdc.dgd{animation:none!important}
+/* профиль игрока: компактно, M3 */
+.mdc>div[style*="height:120px"]{height:80px!important}
+.pfc .plw{zoom:.8;margin-top:-40px!important;margin-bottom:6px!important}
+.pfc .t1{font-size:20px!important}
+.pfc .sec{margin:12px 0 6px!important;text-align:left!important;font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--onv)}
+.pfc .cgrid{grid-template-columns:repeat(3,1fr)!important;gap:2px!important;margin-top:12px!important;border-radius:20px;overflow:hidden}
+.pfc .cgrid>div{border-radius:6px!important;padding:9px 4px!important;background:color-mix(in srgb,var(--pri) 10%,var(--sch))!important}
+.pfc .cgrid>div:first-child{border-top-left-radius:18px!important}.pfc .cgrid>div:nth-child(3){border-top-right-radius:18px!important}
+.pfc .cgrid>div:nth-last-child(3){border-bottom-left-radius:18px!important}.pfc .cgrid>div:last-child{border-bottom-right-radius:18px!important}
+.pfc .btns{gap:8px!important;margin-top:12px!important}
+.pfc .btns .btn{border-radius:999px!important;flex:1;justify-content:center;background:color-mix(in srgb,var(--pri) 14%,transparent)!important;border:0!important}
+.pfc details>summary.sec{padding:10px 14px;border-radius:16px;background:color-mix(in srgb,var(--pri) 8%,var(--sch));text-align:left!important}
+.pfc .chip{border-radius:10px!important}
+/* кнопки в строках (друзья, подарок/обмен): тональные */
+.card>button.btn.o[style*="padding:6px 10px"]{border:0!important;background:color-mix(in srgb,var(--pri) 16%,var(--sch))!important;color:var(--pri)!important;border-radius:16px!important;min-width:44px;height:44px;padding:0 12px!important;display:inline-flex;align-items:center;justify-content:center;box-shadow:none!important}
+.card>button.btn.o[style*="padding:6px 10px"]:active{transform:scale(.92)}
 </style>
