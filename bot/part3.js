@@ -3082,16 +3082,31 @@ setTheme = function (i) {
   for (const k in m) r.setProperty(k, m[k]); r.colorScheme = lt ? "light" : "dark";
   try { tg && (tg.setHeaderColor(m["--surf"]), tg.setBackgroundColor(m["--surf"])); } catch (e) {}
 };
+let winRaf = 0;
+function winSnow(cv) {
+  if (!cv || LS("lite", 0) === 1) return; const x = cv.getContext("2d"); let W = 0, H = 0; const N = LS("lite", 0) === 2 ? 26 : 16;
+  const fl = Array.from({length: N}, (_, i) => ({x: Math.random(), y: Math.random(), r: 1.2 + Math.random() * 2.2, v: 18 + Math.random() * 30, s: Math.random() * 6.28, a: .45 + Math.random() * .5}));
+  const rs = () => { W = cv.width = Math.round(innerWidth / 2); H = cv.height = Math.round(innerHeight / 2); }; rs(); addEventListener("resize", rs);
+  let last = 0; cancelAnimationFrame(winRaf);
+  const tk = t => {
+    winRaf = requestAnimationFrame(tk); if (document.hidden || !document.getElementById("wsc")) return;
+    if (t - last < 40) return; const dt = Math.min(.1, (t - last) / 1000 || .04); last = t;
+    x.clearRect(0, 0, W, H); x.fillStyle = "#fff";
+    for (const f of fl) { f.y += f.v * dt / (H * 2) * 2; f.s += dt; if (f.y > 1.02) { f.y = -.02; f.x = Math.random(); } x.globalAlpha = f.a; x.beginPath(); x.arc((f.x + Math.sin(f.s) * .015) * W, f.y * H, f.r / 2 * 1.6, 0, 6.283); x.fill(); }
+  };
+  winRaf = requestAnimationFrame(tk);
+}
 function winFx(on) {
   let L = document.getElementById("winfx");
-  if (!on) { if (L) L.remove(); const H0 = document.getElementById("winhill"); if (H0) H0.remove(); return; }
+  if (!on) { cancelAnimationFrame(winRaf); if (L) L.remove(); const H0 = document.getElementById("winhill"); if (H0) H0.remove(); return; }
   if (L) return; L = document.createElement("div"); L.id = "winfx";
-  const flakes = Array.from({length: 20}, (_, i) => { const sz = 3 + (i * 7 % 7), x = (i * 29 + 11) % 100, du = 7 + (i * 3 % 8), de = -(i * 1.3 % 9); return `<i class="wsf" style="left:${x}%;width:${sz}px;height:${sz}px;animation-duration:${du}s;animation-delay:${de}s;--sw:${(i % 2 ? 1 : -1) * (14 + i % 5 * 6)}px;opacity:${.5 + (i % 4) * .13}"></i>`; }).join("");
+  const flakes = "";
   const cols = ["#ff5d6c", "#ffd54f", "#5dd6ff", "#8cff9b", "#c79bff"];
-  const n = 12, bulbs = Array.from({length: n}, (_, i) => { const x = (i + .5) * 100 / n, y = 8 + Math.sin(i / n * Math.PI * 2 * 3) * 0 + (i % 2 ? 7 : 0); return `<i class="wbl" style="left:${x}%;top:${4 + (Math.abs(Math.sin((i + .5) / n * Math.PI * 3)) * 9)}px;--c:${cols[i % 5]};animation-delay:${(i % 5) * .35}s"></i>`; }).join("");
+  const n = 12, bulbs = Array.from({length: n}, (_, i) => { const x = (i + .5) * 100 / n, y = 8 + Math.sin(i / n * Math.PI * 2 * 3) * 0 + (i % 2 ? 7 : 0); return `<i class="wbl" style="left:${x}%;top:${4 + (Math.abs(Math.sin((i + .5) / n * Math.PI * 3)) * 9)}px;--c:${cols[i % 5]};animation-delay:${(i % 5) * .35}s"></i>`; });
   const wire = `<svg class="wwr" viewBox="0 0 100 30" preserveAspectRatio="none"><path d="M0 2 Q8.3 30 16.6 2 T33.3 2 T50 2 T66.6 2 T83.3 2 T100 2" fill="none" stroke="#2a4a6b" stroke-width=".7" vector-effect="non-scaling-stroke"/></svg>`;
   const hill = `<svg class="wdr" viewBox="0 0 400 80" preserveAspectRatio="none"><path d="M0 80V46Q40 20 90 40T190 34T290 42T400 28V80z" fill="#fff" opacity=".95"/><path d="M0 80V62Q60 42 130 58T260 54T400 50V80z" fill="#dcecfa"/></svg>`;
-  L.innerHTML = `<div class="wgar">${wire}${bulbs}</div>${flakes}`; document.body.appendChild(L); const H = document.createElement("div"); H.id = "winhill"; H.innerHTML = hill; (document.getElementById("app") || document.body).appendChild(H);
+  const bl = typeof bulbs === "string" ? [bulbs, ""] : [bulbs.filter((_, i) => i % 2 === 0).join(""), bulbs.filter((_, i) => i % 2 === 1).join("")];
+  L.innerHTML = `<div class="wgar">${wire}<div class="wbg">${bl[0]}</div><div class="wbg wbg2">${bl[1]}</div></div><canvas id="wsc"></canvas>`; winSnow(L.querySelector("#wsc")); document.body.appendChild(L); const H = document.createElement("div"); H.id = "winhill"; H.innerHTML = hill; (document.getElementById("app") || document.body).appendChild(H);
 }
 winFx(false); try { setTheme(LS("th", 8)); } catch (e) {}
 
