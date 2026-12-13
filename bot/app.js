@@ -167,20 +167,22 @@ function render() {
   v.scrollTop = st; refresh(true); if (st && v.scrollTop !== st) requestAnimationFrame(() => { v.scrollTop = st; });
   if (tab === 4) { if (sub === 0 && !lbData) loadTop(); if (sub === 1 && !offData) loadOffers(); }
 }
+function putH(k, e, h, asText) { if (!e) return; if (e.__h === h) return; e.__h = h; if (asText) e.textContent = h; else e.innerHTML = h; }
 function refresh(full) {
-  $("#gemc").innerHTML = ic("gem", 14) + S.gems;
+  if (document.hidden && !full) return;
+  putH("gem", $("#gemc"), ic("gem", 14) + S.gems);
   const t = now();
   if (tab === 0) {
-    const set = (id, h) => { const e = $("#" + id); if (e) e.textContent = h; };
-    set("c-cps", fmt(cps()) + "/с"); const ct = $("#c-tap"); if (ct) ct.innerHTML = ic("tap", 14) + fmt(tapValue()); set("c-pts", fmt(S.pts));
+    const set = (id, h) => { const e = $("#" + id); if (e && e.textContent !== h) e.textContent = h; };
+    set("c-cps", fmt(cps()) + "/с"); const ct = $("#c-tap"); if (ct) putH("tap", ct, ic("tap", 14) + fmt(tapValue())); set("c-pts", fmt(S.pts));
     const b = []; if (t < S.boost) b.push("x2 " + Math.ceil(S.boost - t) + "с"); if (reqOn()) b.push("∞ Реквием"); else if (t < fever) b.push("🔥 " + Math.ceil(fever - t) + "с"); if (t < frenzy) b.push("x3 " + Math.ceil(frenzy - t) + "с");
-    const e = $("#c-buff"); if (e) { e.innerHTML = b.join(" · ").replace("🔥", ic("fire", 14)); e.style.display = b.length ? "" : "none"; }
+    const e = $("#c-buff"); if (e) { putH("buff", e, b.join(" · ").replace("🔥", ic("fire", 14))); const dd = b.length ? "" : "none"; if (e.style.display !== dd) e.style.display = dd; }
     const f = $("#combo"); if (f) f.style.width = (t < fever ? 100 : combo) + "%";
     const d = $("#daily"); if (d) d.style.display = t - S.daily >= 20 * 3600 ? "" : "none";
-    const m = $("#c-mult"); if (m) m.textContent = "бонус x" + baseMult().toFixed(2);
+    const m = $("#c-mult"); if (m) putH("mult", m, "бонус x" + baseMult().toFixed(2), 1);
   }
-  document.querySelectorAll("[data-cost]").forEach(e => { const c = +e.dataset.cost, h = e.dataset.cur === "gems" ? S.gems : S.pts; e.classList.toggle("dis", h < c); });
-  if (tab === 4 || tab === 1) { const p = $("#pres"); if (p) p.innerHTML = ic("gem", 16) + "+" + pendingGems(); }
+  document.querySelectorAll("[data-cost]").forEach(e => { const c = +e.dataset.cost, h = e.dataset.cur === "gems" ? S.gems : S.pts, d = h < c; if (e.classList.contains("dis") !== d) e.classList.toggle("dis", d); });
+  if (tab === 4 || tab === 1) { const p = $("#pres"); if (p) putH("pres", p, ic("gem", 16) + "+" + pendingGems()); }
   const fr = $("#freeT"); if (fr) { const l = freeEvery() - (t - S.freecase); fr.textContent = l <= 0 ? "Готов!" : (l < 3600 ? "Через " + clock(l) : "Через " + Math.floor(l / 3600) + " ч " + Math.floor(l % 3600 / 60) + " мин"); const b = $("#freeB"); if (b) b.classList.toggle("dis", l > 0); }
 }
 function tGame() {
@@ -391,12 +393,12 @@ setInterval(() => {
   if (S.pts > 1e9) S.pts -= (S.pts - 1e9) * .005 * dt / 3600;
   if (t >= fever) combo = Math.max(0, combo - 22 * dt); else combo = 0;
   if (tickN % 10 === 0) checkAch();
-  if (Math.random() < .012 * (1 + .5 * perk("star")) && tab === 0 && !busy) spawnStar();
+  if (!document.hidden && Math.random() < .012 * (1 + .5 * perk("star")) && tab === 0 && !busy) spawnStar();
   if (inc > 0) dirty = true;
   refresh();
   if (tickN % 150 === 0) save();
 }, 100);
-document.addEventListener("visibilitychange", () => { if (document.hidden) save(true, true); });
+document.addEventListener("visibilitychange", () => { document.documentElement.classList.toggle("hid", document.hidden); if (document.hidden) save(true, true); else { try { refresh(true); } catch (e) {} } });
 window.addEventListener("pagehide", () => save(true, true));
 
 // ---------- server
@@ -488,7 +490,7 @@ async function boot() {
   if (Object.keys(S.inv || {}).some(k => +k >= ITEMS.length)) { try { await loadUcats(); } catch (e) {} S = fixState(r.state || defState()); }
   rev = r.rev || 0; snap = cloneInv(); dirty = !r.state; checkAch();
   step(88, "Готовлю котов…");
-  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); { const ap = $("#app"); if (ap) { ap.classList.add("epic"); setTimeout(() => ap.classList.remove("epic"), 2600); try { if (navigator.vibrate) navigator.vibrate([30, 40, 70]); if (tg && tg.HapticFeedback && LS("hap", 1)) tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} } } setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
+  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); { const ap = $("#app"); if (ap) { ap.classList.add("epic"); setTimeout(() => ap.classList.remove("epic"), 2100); try { if (navigator.vibrate) navigator.vibrate([30, 40, 70]); if (tg && tg.HapticFeedback && LS("hap", 1)) tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} } } setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
 }
 // ============ PART 2: порт геймплея и эффектов плагина ============
 const CHANGES = D.CHANGES, TIPS = D.TIPS;
@@ -803,16 +805,17 @@ tGame = function () {
 };
 const _refresh0 = refresh;
 refresh = function (full) {
+  if (document.hidden && !full) return;
   _refresh0(full); const t = now();
-  const sub = $("#sub"); if (sub) sub.innerHTML = ic("gem", 12) + S.gems + " · бонус x" + baseMult().toFixed(2);
+  const sub = $("#sub"); if (sub) putH("sub", sub, ic("gem", 12) + S.gems + " · бонус x" + baseMult().toFixed(2));
   if (tab === 0) {
-    const s = (id, h) => { const e = $("#" + id); if (e) e.innerHTML = h; };
+    const s = (id, h) => { const e = $("#" + id); if (e) putH("g" + id, e, h); };
     s("g-pts", fmt(S.pts)); s("g-cps", ic("bolt", 14) + fmt(cps()) + "/с"); s("g-tap", ic("tap", 14) + fmt(tapValue())); s("g-gem", ic("gem", 14) + S.gems);
     const b = []; for (const [nm, u] of [["Жар", fever], ["Буст", S.boost], ["Звёзды", frenzy]]) if (u > t) b.push(nm + " " + clock(u - t));
-    const e = $("#g-buff"); if (e) { e.textContent = b.join(" · "); e.style.display = b.length ? "" : "none"; }
+    const e = $("#g-buff"); if (e) { putH("gb", e, b.join(" · "), 1); const dd = b.length ? "" : "none"; if (e.style.display !== dd) e.style.display = dd; }
     const fv = t < fever, fr = fv ? Math.max(0, (fever - t) / (6 + S.fev)) : combo / 100, cb = $("#combo");
     if (cb) { cb.style.width = Math.max(0, Math.min(1, fr)) * 100 + "%"; cb.firstChild.style.background = fv ? "var(--gold)" : ""; }
-    const cl = $("#clt"); if (cl) cl.textContent = fv ? "ЛИХОРАДКА" : "Комбо " + Math.floor(combo) + "%";
+    const cl = $("#clt"); if (cl) putH("clt", cl, fv ? "ЛИХОРАДКА" : "Комбо " + Math.floor(combo) + "%", 1);
     const rg = $("#ring"); if (rg) rg.style.borderColor = fv ? "var(--gold)" : "";
   }
 };

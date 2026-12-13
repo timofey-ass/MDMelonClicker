@@ -550,7 +550,7 @@ function masShow() {
     }
   })();
 }
-setInterval(() => { if (masEl && masBlocked()) { masClose(); masNext(5000); } }, 600);
+setInterval(() => { if (!document.hidden && masEl && masBlocked()) { masClose(); masNext(5000); } }, 900);
 (function () { const t0 = toast; toast = function (t) { const r = t0.apply(this, arguments); if (typeof t === "string" && t.length <= 140 && !masBlocked()) { masPush(t); const e = $("#toast"); clearTimeout(tt); e.classList.remove("s"); } return r; }; })();
 masNext(20000);
 
@@ -2819,7 +2819,7 @@ A.anarch = async function (e) {
   anSt = null; render();
 };
 A.anopen = function () { closeModal(); tab = 5; moreSub = 3; render(); };
-setInterval(() => document.body.classList.toggle("an-casino", !!isAn && tab === 6), 400);
+setInterval(() => { if (document.hidden) return; const v = !!isAn && tab === 6; if (document.body.classList.contains("an-casino") !== v) document.body.classList.toggle("an-casino", v); }, 800);
 
 function hardCard() {
   return `<div class="card col" style="border:1px solid #e53935"><div class="t1" style="color:#ef5350">Жёсткая анархия</div><div class="t2" style="font-size:12px;margin:0">Действует на всех игроков. Дождь и котопад раз в 10 минут, грабёж раз в 2 минуты.</div>${btn("Золотой дождь: всем по 1 трлн", "admhard", 'data-k="rain" style="width:100%;justify-content:center"')}${btn("Котопад: всем по случайному коту", "admhard", 'data-k="catrain" style="width:100%;justify-content:center"', "o")}<input data-keep="stl" inputmode="numeric" placeholder="ID жертвы (смотри в топе или профиле)">${btn("Ограбить: забрать половину монет", "admhard", 'data-k="steal" style="width:100%;justify-content:center"', "o")}</div>`;

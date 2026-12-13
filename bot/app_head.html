@@ -1339,3 +1339,11 @@ body.evtop #view{padding-top:54px}</style>
 @keyframes epN{0%{opacity:0;transform:translateY(140px) scale(.85)}100%{opacity:1;transform:none}}
 @keyframes epC{0%{opacity:0;transform:translateY(70px) scale(.7) rotate(-2deg)}100%{opacity:1;transform:none}}
 </style>
+
+<style>
+html.hid *,html.hid *::before,html.hid *::after{animation-play-state:paused!important}
+#view>.card,#view>.sec{contain:layout style}
+#nav,#top{contain:layout style}
+img,svg{content-visibility:auto}
+@media (prefers-reduced-motion:reduce){#app.epic *,#studio *{animation-duration:.01s!important;animation-delay:0s!important}}
+</style>
