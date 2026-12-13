@@ -1,15 +1,20 @@
 (function () {
   try {
     const o = document.createElement("div"); o.id = "studio"; o.setAttribute("data-nt", "1");
-    const L = ["Я", "Х", "З"];
-    o.innerHTML = '<div class="stw">' + L.map((c, i) => '<span class="stl" style="--i:' + i + '">' + c + '</span>').join("") + '</div>' + L.map((c, i) => '<i class="stf" style="--d:' + (.35 + i * .5 + .3) + 's"></i>').join("") + '<div class="sts">studio</div>';
+    const L = ["Я", "Х", "З"], G = 500, T0 = 500;
+    o.innerHTML = '<div class="stw">' + L.map((c, i) => '<span class="stl">' + c + '</span>').join("") + '</div><i class="stf" style="--d:' + (T0 / 1000) + 's"></i><div class="sts">studio</div>';
     document.body.appendChild(o);
-    const ls = [...o.querySelectorAll(".stl")];
-    const t0 = 350 + 2 * 500 + 900; // all letters in
-    const sw = (on) => ls.forEach((e, i) => { e.textContent = on ? "*" : L[i]; e.classList.toggle("ck", on); });
-    setTimeout(() => sw(true), t0 + 900); setTimeout(() => sw(false), t0 + 1180);
+    const w = o.querySelector(".stw"), ls = [...o.querySelectorAll(".stl")];
+    const vib = p => { try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {} };
+    const hp = k => { try { const t = window.Telegram && Telegram.WebApp; if (t && t.HapticFeedback) t.HapticFeedback.impactOccurred(k); } catch (e) {} };
+    const shake = () => { w.classList.remove("sk"); void w.offsetWidth; w.classList.add("sk"); };
+    ls.forEach((e, i) => setTimeout(() => { e.classList.add("go"); setTimeout(() => { shake(); vib(60); hp("heavy"); }, 330); }, T0 + i * G));
+    const tc = T0 + 2 * G + 900;
+    const sw = on => ls.forEach((e, i) => { e.classList.remove("go"); e.style.opacity = 1; e.textContent = on ? "*" : L[i]; e.classList.toggle("ck", on); });
+    setTimeout(() => { sw(true); shake(); vib([40, 30, 40, 30, 90]); hp("rigid"); setTimeout(() => hp("rigid"), 70); }, tc + 800);
+    setTimeout(() => sw(false), tc + 1100);
     const close = () => { o.classList.add("out"); setTimeout(() => o.remove(), 750); };
-    setTimeout(close, t0 + 2300); o.addEventListener("click", close);
+    setTimeout(close, tc + 2300); o.addEventListener("click", () => { vib(0); close(); });
   } catch (e) {}
 })();
 const MY_BUILD = "__BUILD__";
