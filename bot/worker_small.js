@@ -422,6 +422,14 @@ async function api(path, req, env) {
 
   if (path === "auth") {
     if (user && typeof user.photo_url === "string" && /^https:\/\//.test(user.photo_url) && user.photo_url.length < 300) { try { await db.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES (?,?)").bind("ph" + id, user.photo_url).run(); } catch (e) {} }
+    if (!(user && user.photo_url) && env.BOT_TOKEN) { try {
+      const ex = await db.prepare("SELECT v FROM kv WHERE k=?").bind("ph" + id).first(), nt = await db.prepare("SELECT v FROM kv WHERE k=?").bind("phn" + id).first(), tn = Math.floor(Date.now() / 1000);
+      if (!ex && (!nt || tn - +nt.v > 86400)) {
+        const g = await tgcall(env, "getUserProfilePhotos", {user_id: id, limit: 1}), ps = g && g.result && g.result.photos && g.result.photos[0];
+        if (ps && ps.length) await db.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES (?,?)").bind("ph" + id, "/tgimg?f=" + (ps[Math.min(1, ps.length - 1)].file_id)).run();
+        else await db.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES (?,?)").bind("phn" + id, String(tn)).run();
+      }
+    } catch (e) {} }
     const u = await getUser(db, id);
     if (!u) return J({id, name, state: null, rev: 0, admin: id === ADMIN, mod: id !== ADMIN && (await modIdsOf(db)).includes(id), smod: id !== ADMIN && (await smodIdsOf(db)).includes(id), an: !!(await anarchyOn(db)), badges: bd(id, ""), maint: id === ADMIN ? null : maintT});
     if (u.name !== name) await db.prepare("UPDATE users SET name=? WHERE id=?").bind(name, id).run();
