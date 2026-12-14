@@ -1379,3 +1379,17 @@ body.lite .wbg{animation:none}
 .shat{will-change:auto}
 html.hid .wbg{animation-play-state:paused}
 </style>
+
+<style>
+.wmscr{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 14px 10px;margin:0 -14px;scrollbar-width:none}
+.wmscr::-webkit-scrollbar{display:none}
+.wmc{position:relative;flex:none;width:92px;height:116px;border-radius:24px;scroll-snap-align:center;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:0 6px 12px;color:#fff;cursor:pointer;transition:transform .25s cubic-bezier(.2,1.2,.3,1),box-shadow .25s;box-shadow:0 0 0 2px transparent}
+.wmc .wmbk{position:absolute;inset:0;background:radial-gradient(circle at 30% 20%,rgba(255,255,255,.35),transparent 45%),linear-gradient(160deg,var(--c1),var(--c2))}
+.wmc>*:not(.wmbk){position:relative}
+.wmc .wmi{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;backdrop-filter:none}
+.wmc .wmn{font-size:12px;font-weight:700;text-align:center;line-height:1.1;text-shadow:0 1px 3px rgba(0,0,0,.4)}
+.wmc:active{transform:scale(.94)}
+.wmc.cur{transform:scale(1.04);box-shadow:0 0 0 3px var(--pri),0 8px 22px color-mix(in srgb,var(--c1) 50%,transparent)}
+.wmc .wmk{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--pri);color:var(--onp,#000);display:flex;align-items:center;justify-content:center}
+.wmc.lock{filter:grayscale(.85) brightness(.6);cursor:default}
+</style>

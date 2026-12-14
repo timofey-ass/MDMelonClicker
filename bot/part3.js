@@ -2539,10 +2539,14 @@ function wProf(w) { return w ? `<div class="wpf w${w}">${wParts(w, 14)}</div>` :
 function rqApply() { const on = reqOn(); document.body.classList.toggle("rqon", on); if (on) document.body.style.setProperty("--rqc", REQ[+S.eq].c[0]); }
 { const _r = render; render = function () { const x = _r.apply(this, arguments); try { wApply(); rqApply(); } catch (e) {} return x; }; }
 A.wsel = function (e) { const k = +(e.dataset ? e.dataset.k : e) | 0; if (k > (S.pl | 0)) return; S.wd = k; mark(); save(true); wApply(); render(); try { A.prof({dataset: {i: me.id}}); } catch (er) {} };
+const W_COL = [["#5b6b86", "#2a3550"], ["#5de0ff", "#3a6bff"], ["#6a4bff", "#1a0f4a"], ["#ff7a3a", "#7a1208"], ["#2fb8ff", "#05366e"], ["#ff8fc2", "#8a2a68"], ["#ffd34d", "#8a5a00"], ["#c04dff", "#3a0a78"]];
 function wSel() {
   const l = Math.min(S.pl | 0, 7); if (l < 1) return "";
-  let h = ""; for (let k = 0; k <= 7; k++) { const on = k > l, cur = k === wdCur(); h += `<div ${on ? "" : `data-a="wsel" data-k="${k}"`} class="wchip w${k}${cur ? " cur" : ""}${on ? " lock" : ""}">${k ? ic(W_ICO[k], 14) : ""}<span>${on ? "???" : W_N[k]}</span></div>`; }
-  return `<div class="sec" style="margin:16px 0 6px;text-align:center">Мир профиля</div><div class="wsel">${h}</div>`;
+  let h = ""; for (let k = 0; k <= 7; k++) {
+    const lock = k > l, cur = k === wdCur(), c = W_COL[k];
+    h += `<div ${lock ? "" : `data-a="wsel" data-k="${k}"`} class="wmc${cur ? " cur" : ""}${lock ? " lock" : ""}" style="--c1:${c[0]};--c2:${c[1]}"><i class="wmbk"></i><span class="wmi">${lock ? ic("lock", 22) : ic(k ? W_ICO[k] : "home", 22)}</span><span class="wmn">${lock ? "Закрыто" : W_N[k]}</span>${cur ? `<span class="wmk">${ic("check", 12)}</span>` : ""}</div>`;
+  }
+  return `<div class="sec" style="margin:16px 0 8px;text-align:left">Мир профиля</div><div class="wmscr">${h}</div>`;
 }
 
 // ---------- Шахматы: рейтинг
@@ -2982,7 +2986,7 @@ function tHome() {
   else if (home.posts && Date.now() - home.at > 120000) homeLoad();
   const nmv = esc(me.name || "Игрок"), got = String(myBadges || "").split("~")[0].includes("s");
   const sp = [["8%", "22%", 0], ["30%", "70%", .8], ["62%", "18%", 1.4], ["84%", "58%", .4], ["92%", "20%", 2], ["48%", "82%", 1.1]].map(x => `<i class="wsp" style="left:${x[0]};top:${x[1]};animation-delay:${x[2]}s"></i>`).join("");
-  const card = `<div class="wcs"><div class="wc" id="wc" style="--p:0"><div class="wcbg"></div><div class="wgl"></div>${sp}<div class="wct"><div class="wca">${av(me.name, me.id, 30)}</div><div class="wcn">${nmv}${got ? bdg("s", 14) : ""}</div></div><div class="wcb"><span id="wcb">${fmt(Math.max(0, S.pts))}</span></div><div class="wcc"><span class="wch">${ic("bolt", 12)}${fmt(cps())}/сек</span><span class="wch">ID ${me.id}</span></div></div></div><div style="height:${HOME_H + 8}px"></div>`;
+  const card = `<div class="wcs"><div class="wc" id="wc" style="--p:0"><div class="wcbg"></div><div class="wgl"></div>${sp}<div class="wct"><div class="wca">${av(me.name, me.id, 30)}</div><div class="wcn">${nmv}${got ? bdg("s", 14) : ""}</div></div><div class="wcbk"><span id="wcb">${fmt(Math.max(0, S.pts))}</span></div><div class="wcc"><span class="wch">${ic("bolt", 12)}${fmt(cps())}/сек</span><span class="wch">ID ${me.id}</span></div></div></div><div style="height:${HOME_H + 8}px"></div>`;
   const act = (i, t, d) => `<button class="wac" ${d}><span class="wai">${ic(i, 22)}</span><span class="wal">${t}</span></button>`;
   const acts = `<div class="war">${act("star", "Поддержать", 'data-a="supwho"')}${act("tune", "Настройки", 'data-a="mnu" data-k="set"')}${act("user", "Профиль", `data-a="prof" data-i="${me.id}"`)}</div>`;
   const plans = [["done", "Кланы, казино, дуэли и сезоны", 100], ["done", "Анархия и ремастер интерфейса", 100], ["now", "Загрузка в Google Play", 55], ["now", "Главная: кошелёк и посты канала", 90], ["next", "Клановые войны и турниры", 10], ["next", "Новые режимы казино", 5], ["next", "Покупки за поддержку и награды", 0]];
