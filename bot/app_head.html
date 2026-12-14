@@ -1393,3 +1393,14 @@ html.hid .wbg{animation-play-state:paused}
 .wmc .wmk{position:absolute;top:8px;right:8px;width:20px;height:20px;border-radius:50%;background:var(--pri);color:var(--onp,#000);display:flex;align-items:center;justify-content:center}
 .wmc.lock{filter:grayscale(.85) brightness(.6);cursor:default}
 </style>
+<style>
+#wbg.w7{background:radial-gradient(90% 60% at 50% 38%,#8a22b8,#2e0b66 58%,#12062e 100%)}
+#wbg.w7::before{content:"";position:absolute;left:50%;top:38%;width:230vmax;height:230vmax;margin:-115vmax;background:repeating-conic-gradient(from 0deg,rgba(255,214,0,.13) 0 5deg,transparent 5deg 15deg);-webkit-mask-image:radial-gradient(circle,#000 4%,transparent 34%);mask-image:radial-gradient(circle,#000 4%,transparent 34%);animation:wjr 70s linear infinite}
+#wbg.w7::after{content:"";position:absolute;inset:0;background:radial-gradient(rgba(255,60,170,.32) 1.6px,transparent 2.2px) 0 0/15px 15px;-webkit-mask-image:linear-gradient(transparent 45%,#000);mask-image:linear-gradient(transparent 45%,#000)}
+@keyframes wjr{to{transform:rotate(360deg)}}
+.w7 .wp{opacity:.5;filter:drop-shadow(0 0 7px #ffd600) drop-shadow(0 0 2px #ff2d95)}
+body.w7 #g-pts{color:#ffd600;-webkit-text-stroke:2px #2a0a5e;paint-order:stroke fill;text-shadow:4px 4px 0 #e91e63;font-style:italic}
+body.w7 .coin-ring,body.w7 #coin{filter:drop-shadow(0 0 18px rgba(255,214,0,.55))}
+body.lite #wbg.w7::before{animation:none}
+html.hid #wbg.w7::before{animation-play-state:paused}
+</style>
