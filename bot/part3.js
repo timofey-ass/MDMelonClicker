@@ -2531,7 +2531,8 @@ function wParts(w, n) {
   let h = "";
   for (let i = 0; i < n; i++) {
     const r = Math.random(), x = Math.random() * 100, y = Math.random() * 100, s = w === 7 ? 22 + Math.random() * 30 : 4 + Math.random() * (w === 1 ? 14 : w === 2 ? 3 : 10), d = 6 + Math.random() * 10, dl = -Math.random() * d, rev = w === 1 && i % 2 ? " rv" : "";
-    h += `<i class="wp${rev}" style="left:${w === 1 ? 0 : x}%;top:${y}%;width:${s}px;height:${w === 7 ? s * 1.05 : s}px;--d:${d}s;--dl:${dl}s;--r:${Math.round(r * 360)}deg"></i>`;
+    const an = Math.random() * 6.283, ds = 90 + Math.random() * Math.max(innerWidth, innerHeight) * .55;
+    h += `<i class="wp${rev}" style="left:${w === 1 ? 0 : x}%;top:${y}%;width:${s}px;height:${w === 7 ? s * 1.05 : s}px;--d:${w === 7 ? 4 + Math.random() * 5 : d}s;--dl:${dl}s;--r:${Math.round(r * 360)}deg;--tx:${Math.round(Math.cos(an) * ds)}px;--ty:${Math.round(Math.sin(an) * ds)}px"></i>`;
   }
   return h;
 }
@@ -2986,7 +2987,7 @@ function tHome() {
   else if (home.posts && Date.now() - home.at > 120000) homeLoad();
   const nmv = esc(me.name || "Игрок"), got = String(myBadges || "").split("~")[0].includes("s");
   const sp = [["8%", "22%", 0], ["30%", "70%", .8], ["62%", "18%", 1.4], ["84%", "58%", .4], ["92%", "20%", 2], ["48%", "82%", 1.1]].map(x => `<i class="wsp" style="left:${x[0]};top:${x[1]};animation-delay:${x[2]}s"></i>`).join("");
-  const card = `<div class="wcs"><div class="wc" id="wc" style="--p:0"><div class="wcbg"></div><div class="wgl"></div>${sp}<div class="wct"><div class="wca">${av(me.name, me.id, 30)}</div><div class="wcn">${nmv}${got ? bdg("s", 14) : ""}</div></div><div class="wcbk"><span id="wcb">${fmt(Math.max(0, S.pts))}</span></div><div class="wcc"><span class="wch">${ic("bolt", 12)}${fmt(cps())}/сек</span><span class="wch">ID ${me.id}</span></div></div></div><div style="height:${HOME_H + 8}px"></div>`;
+  const card = `<div class="wcs"><div class="wc" id="wc" style="--p:0"><div class="wcbg"></div><div class="wgl"></div>${sp}<div class="wct"><div class="wca">${av(me.name, me.id, 30)}</div><div class="wcn">${nmv}${got ? bdg("s", 14) : ""}</div></div><div class="wcb"><span id="wcb">${fmt(Math.max(0, S.pts))}</span></div><div class="wcc"><span class="wch">${ic("bolt", 12)}${fmt(cps())}/сек</span><span class="wch">ID ${me.id}</span></div></div></div><div style="height:${HOME_H + 8}px"></div>`;
   const act = (i, t, d) => `<button class="wac" ${d}><span class="wai">${ic(i, 22)}</span><span class="wal">${t}</span></button>`;
   const acts = `<div class="war">${act("star", "Поддержать", 'data-a="supwho"')}${act("tune", "Настройки", 'data-a="mnu" data-k="set"')}${act("user", "Профиль", `data-a="prof" data-i="${me.id}"`)}</div>`;
   const plans = [["done", "Кланы, казино, дуэли и сезоны", 100], ["done", "Анархия и ремастер интерфейса", 100], ["now", "Загрузка в Google Play", 55], ["now", "Главная: кошелёк и посты канала", 90], ["next", "Клановые войны и турниры", 10], ["next", "Новые режимы казино", 5], ["next", "Покупки за поддержку и награды", 0]];
