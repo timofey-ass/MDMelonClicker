@@ -3137,7 +3137,7 @@ A.rules = function () {
   const sv = moreSub; moreSub = 1; const a = _tm(); moreSub = 2; let b = _tm(); moreSub = sv;
   const hero = icoHero(); b = b.replace(mback, "").replace(hero, "");
   const gc = tg && tg.initData ? `<div class="card col"><div class="t1" style="color:var(--pri)">Вход через Google</div><div class="t2" style="font-size:12px;margin:0">Привяжи Google, чтобы играть с ним в браузере с тем же прогрессом.</div>${btn("Получить код привязки", "glink", "", "o")}</div>` : "";
-  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + gc + secCard() + `<div class="sec">Информация</div>` + b;
+  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + gc + `<div class="sec">Информация</div>` + b;
 }; }
 const _mnu2 = A.mnu; A.mnu = function (e) { if (e.dataset.k === "info") { e.dataset.k = "set"; } const r = _mnu2.apply(this, arguments); if (moreSub === 1) loanCheck(); return r; };
 
@@ -3165,75 +3165,3 @@ liteApply(); setTimeout(liteProbe, 3500); setInterval(() => { if (!liteAuto) lit
   document.addEventListener("change", () => hap("sel"), true);
   document.addEventListener("scroll", (() => { let lt = 0; return e => { const t = e.target; if (!t || t.id !== "view") return; if (t.scrollTop <= 0 && lt > 0) hap("light"); lt = t.scrollTop; }; })(), {passive: true, capture: true});
 }
-
-// ===== секретная игра «Баня» (код 1337)
-function secCard() {
-  const un = LS("banya", 0) === 1;
-  return `<div class="card col" data-nt="1"><div style="display:flex;align-items:center;gap:8px">${ic("lock", 18)}<div class="t1 grow" style="color:var(--pri)">Код доступа</div></div>` +
-    (un ? `<div class="t2" style="font-size:12px;margin:0">Секретная игра открыта. Рекорд: ${LS("banya_best", 0)}</div>${btn("Войти в баню", "banya", 'style="width:100%;justify-content:center;margin-top:8px"')}`
-      : `<div class="t2" style="font-size:12px;margin:0">Знаешь код — вводи.</div><div style="display:flex;gap:8px;margin-top:8px"><input id="seccode" type="password" inputmode="numeric" maxlength="12" placeholder="••••" style="flex:1;padding:10px;border-radius:14px;border:1px solid var(--out,#888);background:transparent;color:inherit;font-size:16px;text-align:center">${btn("Ввести", "seccode", "")}</div>`) + `</div>`;
-}
-A.seccode = function () {
-  const v = ((document.getElementById("seccode") || {}).value || "").trim();
-  if (v === "1337") { LSset("banya", 1); hap("ok"); toast("Доступ открыт"); banyaOpen(); } else { toast("Неверный код"); }
-};
-A.banya = function () { banyaOpen(); };
-let BY = null;
-function banyaOpen() {
-  if (document.getElementById("banya")) return;
-  const o = document.createElement("div"); o.id = "banya"; o.setAttribute("data-nt", "1");
-  const st = Array.from({length: 9}, (_, i) => `<i class="bst" style="left:${5 + i * 11}%;animation-delay:${-i * .9}s;animation-duration:${5 + (i % 4)}s;--s:${60 + (i * 23 % 70)}px"></i>`).join("");
-  o.innerHTML = `<div class="bwood"></div>${st}
-  <div class="btop"><button class="bx" data-a="bclose">${ic("close", 22)}</button><div class="bti">Баня</div><div class="bbest">Рекорд ${LS("banya_best", 0)}</div></div>
-  <div class="bth"><div class="bzn"><i style="width:35%"></i><i style="width:25%;background:#ffd600"></i><i style="width:14%;background:#ff7043"></i><i style="width:26%;background:#e53935"></i></div><div class="bmk" id="bmk"></div></div>
-  <div class="btemp"><span id="btemp">60</span>°C<small id="bcmb"></small></div>
-  <div class="bbn"><div class="bbf" id="bbf"></div></div>
-  <div class="bsc" id="bsc"><img class="bcat" id="bcat" src="/cat.png" alt=""><div class="bbub" id="bbub"></div></div>
-  <div class="bscore"><b id="bscore">0</b><span id="bhint">Зажми и держи «БРААТ» около секунды — отпусти на «КООЧ»</span></div>
-  <div class="bbtn"><button class="bwtr" id="bwtr">Плеснуть воды</button><div class="bpwr"><div class="bpwz"></div><div class="bpw" id="bpw"></div></div><button class="bsh" id="bsh">ЗАЖМИ: КОЧ БРААААТ</button></div>
-  <div class="bover" id="bover"></div>`;
-  document.body.appendChild(o);
-  BY = {t: 62, burn: 0, sc: 0, cmb: 0, n: 0, last: 0, over: false, raf: 0, hold: -1, bon: 0, lvl: 1};
-  const $b = id => document.getElementById(id);
-  const say = () => { const b = $b("bbub"); b.textContent = ["КОЧ БРАТАН!", "КОООЧ БРАТАН!!", "КОЧ! БРАТАН!", "КОЧ БРАТАААН"][Math.random() * 4 | 0]; b.style.setProperty("--r", (Math.random() * 14 - 7) + "deg"); b.classList.remove("on"); void b.offsetWidth; b.classList.add("on"); };
-  const sh = () => { const s = $b("bsc"); s.classList.remove("shk"); void s.offsetWidth; s.classList.add("shk"); };
-  $b("bwtr").onpointerdown = () => { if (BY.over) return; BY.t = Math.min(125, BY.t + 8); const s = document.createElement("i"); s.className = "bpuf"; s.style.left = (30 + Math.random() * 40) + "%"; $b("bsc").appendChild(s); setTimeout(() => s.remove(), 900); hap("light"); };
-  const shoutTxt = (s, big) => { const e = $b("bbub"); e.textContent = s; e.style.setProperty("--r", (Math.random() * 10 - 5) + "deg"); e.classList.remove("on", "hold"); void e.offsetWidth; e.classList.add(big ? "on" : "hold"); };
-  const sayV = (txt, rate, pitch) => { try { if (window.speechSynthesis && LS("banya_v", 1)) { const u = new SpeechSynthesisUtterance(txt); u.lang = "ru-RU"; u.rate = rate; u.pitch = pitch; speechSynthesis.cancel(); speechSynthesis.speak(u); } } catch (e) {} };
-  const hs = () => { if (BY.over || BY.hold >= 0) return; BY.hold = 0; BY.vt = 0; $b("bsh").classList.add("dn"); shoutTxt("КОЧ БР", 0); hap("light"); };
-  const he = () => {
-    if (BY.over || BY.hold < 0) return; const h = BY.hold; BY.hold = -1; $b("bsh").classList.remove("dn"); $b("bpw").style.width = "0%";
-    const t = BY.t, gold = t >= 85 && t <= 100; let q, m, tx;
-    if (h > 1.9) { q = "ХРИП!"; m = 0; BY.burn = Math.min(100, BY.burn + 25); BY.cmb = 0; tx = "кхх..."; }
-    else if (h >= .7 && h <= 1.3) { q = "ИДЕАЛЬНО"; m = 2.5; BY.perf = (BY.perf || 0) + 1; tx = "КООООЧ!!!"; }
-    else if (h >= .35) { q = "норм"; m = 1; tx = "КООЧ!"; } else { q = "слабо"; m = .4; tx = "коч"; }
-    let pts = Math.round((Math.max(0, Math.floor((t - 55) / 8)) + 3) * m * (gold ? 2 : 1) * (BY.bon > 0 ? 2 : 1));
-    if (m >= 2.5 && gold) BY.cmb++; else if (m < 1) BY.cmb = 0;
-    if (BY.cmb > 1 && m > 0) pts *= Math.min(8, BY.cmb);
-    BY.sc += pts; BY.n++; BY.t += 1.5; shoutTxt(tx, 1); sh(); hap(m >= 2.5 ? "heavy" : m ? "medium" : "err"); if (navigator.vibrate && !tg) navigator.vibrate(m >= 2.5 ? [50, 20, 80] : m ? 30 : [20, 30, 20]);
-    sayV(m ? "коч брааат коооч" : "кхх", Math.max(.6, 1.1 - h * .3), .6);
-    $b("bhint").textContent = (pts ? "+" + pts + " · " : "") + q + (gold ? " · золотая зона" : "") + (BY.bon > 0 ? " · пар ×2" : "");
-  };
-  $b("bsh").addEventListener("pointerdown", e => { e.preventDefault(); hs(); });
-  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => $b("bsh").addEventListener(ev, he));
-  const spawnSteam = () => { if (BY.over || !document.getElementById("banya")) return; const s = document.createElement("button"); s.className = "bsb"; s.textContent = "ПАР!"; s.style.left = (12 + Math.random() * 66) + "%"; s.style.top = (10 + Math.random() * 50) + "%"; s.onpointerdown = () => { BY.t = Math.min(125, BY.t + 10); BY.bon = 7; s.remove(); hap("medium"); $b("bhint").textContent = "Пар! Очки ×2 на 7 секунд"; }; $b("bsc").appendChild(s); setTimeout(() => s.remove(), 2200); };
-  BY.stT = setInterval(spawnSteam, 11000);
-  const end = () => {
-    BY.over = true; const best = LS("banya_best", 0), nb = BY.sc > best; if (nb) LSset("banya_best", BY.sc); LSset("banya_n", LS("banya_n", 0) + BY.n);
-    const ov = $b("bover"); ov.innerHTML = `<div class="bocard"><div class="t1" style="font-size:22px">Вылетел из бани!</div><div class="bbig">${BY.sc}</div><div class="t2">${nb ? "Новый рекорд!" : "Рекорд " + best} · криков: ${BY.n} · идеальных: ${BY.perf || 0}</div><div style="display:flex;gap:8px;margin-top:14px"><button class="btn o grow" data-a="bclose">Выйти</button><button class="btn grow" data-a="bagain">Ещё раз</button></div></div>`; ov.classList.add("on"); hap("err");
-  };
-  A.bagain = () => { BY.t = 62; BY.burn = 0; BY.sc = 0; BY.cmb = 0; BY.n = 0; BY.hold = -1; BY.bon = 0; BY.lvl = 1; BY.over = false; $b("bover").classList.remove("on"); $b("bscore").textContent = 0; $b("bbest") && 0; };
-  let prev = performance.now();
-  const loop = now => {
-    BY.raf = requestAnimationFrame(loop); const dt = Math.min(.1, (now - prev) / 1000); prev = now; if (BY.over || document.hidden || !document.getElementById("banya")) return;
-    BY.lvl = 1 + Math.floor(BY.sc / 200); BY.t = Math.max(40, BY.t - (1.8 + .35 * Math.min(8, BY.lvl)) * dt * (BY.t > 100 ? 1.4 : 1)); if (BY.bon > 0) BY.bon -= dt;
-    if (BY.hold >= 0) { BY.hold += dt; BY.vt += dt; $b("bpw").style.width = Math.min(100, BY.hold / 2 * 100) + "%"; $b("bbub").textContent = "КОЧ БР" + "А".repeat(2 + Math.min(7, Math.floor(BY.hold * 6))) + "Т"; $b("bbub").style.fontSize = Math.min(38, 26 + BY.hold * 8) + "px"; if (BY.vt > .16) { BY.vt = 0; hap("light"); } if (BY.hold > 2.4) he(); }
-    if (BY.t > 104) BY.burn = Math.min(100, BY.burn + (BY.t - 100) * 9 * dt); else if (BY.t < 96) BY.burn = Math.max(0, BY.burn - 25 * dt);
-    if (BY.burn >= 100) return end();
-    $b("btemp").textContent = Math.round(BY.t); $b("bmk").style.left = Math.max(0, Math.min(100, (BY.t - 40) / 85 * 100)) + "%";
-    $b("bbf").style.width = BY.burn + "%"; $b("bscore").textContent = BY.sc; $b("bcmb").textContent = (BY.cmb > 1 ? " ×" + BY.cmb : "") + " · ур." + BY.lvl;
-    $b("bcat").style.filter = `saturate(${1 + (BY.t - 60) / 80}) brightness(${1 + BY.burn / 400})`;
-  };
-  BY.raf = requestAnimationFrame(loop);
-}
-A.bclose = function () { const o = document.getElementById("banya"); if (BY) { cancelAnimationFrame(BY.raf); clearInterval(BY.stT); } try { speechSynthesis.cancel(); } catch (e) {} if (o) o.remove(); BY = null; };
