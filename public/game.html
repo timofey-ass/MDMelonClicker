@@ -1498,7 +1498,7 @@ const stuWait = async () => { while (window.__stuPend || Date.now() < window.__s
     setTimeout(close, tc); o.addEventListener("click", () => { vib(0); close(); });
   } catch (e) { window.__stuPend = false; document.body.classList.remove("stu"); }
 })();
-const MY_BUILD = "32371c29";
+const MY_BUILD = "c998e075";
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#17110d"); tg.setBackgroundColor("#17110d"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
 const $ = s => document.querySelector(s);
@@ -5642,7 +5642,7 @@ const dmKey = e => { if (!DM) return; DM.keys[e.code] = e.type === "keydown"; if
 function dmLobby() {
   const L = document.getElementById("dml"); if (!L) return; const s = DM.ls;
   let b = "";
-  if (s === "menu") b = `<button class="dmb pri" data-a="dmmake">Создать комнату</button><div class="dmjr"><input id="dmcode" inputmode="numeric" maxlength="4" placeholder="Код комнаты"><button class="dmb" data-a="dmjoin">Войти</button></div><button class="dmb ghost" data-a="dmbot">Тренировка с котом-ботом</button><div class="dmerr" id="dmerr"></div>`;
+  if (s === "menu") b = `<button class="dmb pri" data-a="dmmake">Создать комнату</button><div class="dmjr"><input id="dmcode" inputmode="numeric" maxlength="4" placeholder="Код комнаты"><button class="dmb" data-a="dmjoin">Войти</button></div><button class="dmb ghost" data-a="dmbot">Волны котов · один</button><div class="dmerr" id="dmerr"></div>`;
   else {
     const me = (DM.role === "h" ? "Ты (хост)" : "Ты"), op = DM.opp ? DM.opp.n : null;
     b = `<div class="dmcd">${DM.code}</div><div class="dmsub">Код комнаты — скажи его другу</div><div class="dmpl"><div class="dmp"><img src="/soul.png" alt=""><span>${me}</span></div><div class="dmp ${op ? "" : "wait"}"><img src="/cat.png" alt=""><span>${op ? esc(op) : "Ждём игрока…"}</span></div></div>` +
@@ -5682,42 +5682,121 @@ async function dmPoll() {
 }
 
 // ---- игра
+const DMWN = ["ПЛАЗМА", "ПОРТАЛ", "ЗАЖИГАЛКА", "ГАЗ. БАЛОНЧИК"];
+const dmBest = () => { try { return +localStorage.getItem("md_dm_best") || 0; } catch (e) { return 0; } };
+function dmEn() { if (DM.bot) return DM.en; const p = DM.po || (DM.po = {pvp: 1, mh: 100, gas: 0, burn: 0, hit: 0}); p.x = DM.opx; p.y = DM.opy; p.hp = DM.ohp; return [p]; }
 function dmBegin() {
   const L = document.getElementById("dml"), G = document.getElementById("dmg"); L.style.display = "none"; G.style.display = "block"; DM.game = true;
-  const h = DM.role !== "g";
-  DM.g = {x: h ? 1.5 : 14.5, y: h ? 1.5 : 14.5, a: h ? Math.PI / 4 : Math.PI * 5 / 4, hp: 100, w: 0, ammo: 30, cd: 0, fired: 0, P: [null, null], pk: 0, tp: 0, over: false, rec: 0, flash: 0, hit: 0, joy: null, look: null, jx: 0, jy: 0, fire: false, t: 0, bob: 0};
-  DM.opx = h ? 14.5 : 1.5; DM.opy = h ? 14.5 : 1.5; DM.opa = 0; DM.ohp = DM.bot ? 60 : 100; DM.net = null; DM.netP = null; DM.ohit = 0; DM.bcd = 1.2; DM.over = false; DM.bx = undefined; DM.by = undefined; DM.seen0 = false;
+  const h = DM.role !== "g" || DM.bot;
+  DM.g = {x: h ? 1.5 : 14.5, y: h ? 1.5 : 14.5, a: h ? Math.PI / 4 : Math.PI * 5 / 4, hp: 100, w: 0, ammo: 30, fuel: 60, gas: 100, cd: 0, fired: 0, P: [null, null], pk: 0, tp: 0, over: false, rec: 0, flash: 0, hit: 0, joy: null, look: null, jx: 0, jy: 0, fire: false, t: 0, bob: 0, kills: 0, fx: 0, fxk: 0, hapt: 0};
+  DM.opx = h ? 14.5 : 1.5; DM.opy = h ? 14.5 : 1.5; DM.opa = 0; DM.ohp = 100; DM.net = null; DM.netP = null; DM.ohit = 0; DM.over = false; DM.seen0 = false; DM.en = []; DM.pacc = 0; DM.po = null; DM.boom = [];
+  DM.wv = {n: 0, st: "pre", t: 1.8, txt: ""};
   const cv = document.getElementById("dmc"), W = 280, H = Math.min(640, Math.round(W * innerHeight / innerWidth)); cv.width = W; cv.height = H; DM.W = W; DM.H = H; DM.ctx = cv.getContext("2d"); DM.z = new Float32Array(W);
-  document.getElementById("dmon").textContent = DM.bot ? "Кот-бот" : (DM.opp ? DM.opp.n : "Кот"); document.getElementById("dmres").classList.remove("on");
-  dmBind(); dmHud(); dmMsg(DM.bot ? "Кот-бот выходит на арену!" : "Бой! Убей кота-противника", 1800);
+  document.getElementById("dmon").textContent = DM.bot ? "Волна 1" : (DM.opp ? DM.opp.n : "Кот"); document.getElementById("dmres").classList.remove("on");
+  dmBind(); dmHud(); dmMsg(DM.bot ? "ВОЛНА 1" : "Бой! Убей кота-противника", 1800);
   if (!DM.bot) dmPollStart();
   DM.last = performance.now(); cancelAnimationFrame(DM.raf); DM.raf = requestAnimationFrame(dmLoop);
 }
 function dmEndGame() { if (!DM) return; DM.game = false; cancelAnimationFrame(DM.raf); document.getElementById("dml").style.display = ""; document.getElementById("dmg").style.display = "none"; DM.bot = false; }
 function dmMsg(t, ms) { const m = document.getElementById("dmmsg"); if (!m) return; m.textContent = t; m.classList.add("on"); clearTimeout(DM.mt); DM.mt = setTimeout(() => m.classList.remove("on"), ms || 1200); }
 function dmHud() {
-  const g = DM.g; document.getElementById("dmhp").textContent = Math.max(0, Math.ceil(g.hp));
+  const g = DM.g, w = g.w; document.getElementById("dmhp").textContent = Math.max(0, Math.ceil(g.hp));
   const si = document.getElementById("dmsi"); si.style.animationDuration = (0.35 + Math.max(0, g.hp) / 100 * 0.95).toFixed(2) + "s"; si.style.filter = g.hp < 35 ? "hue-rotate(150deg) saturate(2)" : "";
-  document.getElementById("dmam").textContent = g.w === 0 ? Math.floor(g.ammo) : "∞"; document.getElementById("dmwn").textContent = g.w === 0 ? "ПЛАЗМА" : (g.pk ? "ПОРТАЛ · ОРАНЖ" : "ПОРТАЛ · СИНИЙ");
-  document.getElementById("dmoh").style.width = Math.max(0, DM.ohp) / (DM.bot ? 60 : 100) * 100 + "%";
+  document.getElementById("dmam").textContent = w === 0 ? Math.floor(g.ammo) : w === 2 ? Math.floor(g.fuel) : w === 3 ? Math.floor(g.gas) : "∞";
+  document.getElementById("dmwn").textContent = w === 1 ? (g.pk ? "ПОРТАЛ · ОРАНЖ" : "ПОРТАЛ · СИНИЙ") : DMWN[w];
+  let fr, tx;
+  if (DM.bot) { let hp = 0, mh = 0, n = 0; for (const e of DM.en) { mh += e.mh; if (!e.dead) { hp += Math.max(0, e.hp); n++; } } fr = mh ? hp / mh : 0; tx = DM.wv.st === "pre" ? "Волна " + (DM.wv.n + 1) : "Волна " + DM.wv.n + " · врагов " + n; }
+  else fr = Math.max(0, DM.ohp) / 100;
+  document.getElementById("dmoh").style.width = fr * 100 + "%"; if (tx && DM.lastTx !== tx) { DM.lastTx = tx; document.getElementById("dmon").textContent = tx; }
 }
-function dmSwap() { if (!DM || !DM.game || DM.g.over) return; DM.g.w ^= 1; DM.g.rec = 0; dmHap("light"); dmHud(); }
+function dmSwap() { if (!DM || !DM.game || DM.g.over) return; DM.g.w = (DM.g.w + 1) % 4; DM.g.rec = 0; dmHap("light"); dmHud(); }
+function dmDmg(e, d) {
+  if (e.pvp) { DM.ohp = Math.max(0, DM.ohp - d); DM.pacc += d; DM.ohit = .15; if (DM.pacc >= 3) { (DM.out = DM.out || []).push({t: "d", d: Math.round(DM.pacc)}); DM.pacc = 0; } return; }
+  if (e.dead) return; e.hp -= d; e.hit = .12; if (e.hp <= 0) { e.dead = 1; DM.g.kills++; DM.boom.push({x: e.x, y: e.y, t: .5}); dmHap("medium"); }
+}
 function dmFire() {
   const g = DM.g; if (g.over || g.cd > 0) return; const dx = Math.cos(g.a), dy = Math.sin(g.a);
   if (g.w === 0) {
     if (g.ammo < 1) { g.cd = .2; dmMsg("Нет патронов", 500); dmHap("soft"); return; }
     g.ammo -= 1; g.cd = .22; g.rec = 1; g.fired++; g.flash = .08; dmHap("light");
-    const wall = dmCast(g.x, g.y, dx, dy).d, ex = (DM.bot ? DM.bx : DM.opx) - g.x, ey = (DM.bot ? DM.by : DM.opy) - g.y, t = ex * dx + ey * dy, pe = Math.abs(ex * dy - ey * dx);
-    if (t > 0 && t < wall && pe < .34) { DM.ohit = .15; if (DM.bot) { DM.ohp -= 14; dmHud(); if (DM.ohp <= 0) dmFinish(true); } else { (DM.out = DM.out || []).push({t: "d", d: 14}); DM.ohp = Math.max(0, DM.ohp - 14); dmHud(); } dmHap("medium"); }
-  } else {
+    const wall = dmCast(g.x, g.y, dx, dy).d; let best = null, bt = 1e9;
+    for (const e of dmEn()) { if (e.dead) continue; const ex = e.x - g.x, ey = e.y - g.y, t = ex * dx + ey * dy, pe = Math.abs(ex * dy - ey * dx); if (t > 0 && t < wall && pe < .34 && t < bt) { bt = t; best = e; } }
+    if (best) { dmDmg(best, 14); dmHap("medium"); }
+  } else if (g.w === 1) {
     const h = dmCast(g.x, g.y, dx, dy); g.cd = .35; g.rec = 1; g.fired++;
     if (h.d < 47) { const k = g.pk; if (g.P[1 - k] && g.P[1 - k].cx === h.mx && g.P[1 - k].cy === h.my && g.P[1 - k].nx === h.nx && g.P[1 - k].ny === h.ny) g.P[1 - k] = null; g.P[k] = {k, cx: h.mx, cy: h.my, nx: h.nx, ny: h.ny}; g.pk ^= 1; dmHap("medium"); dmHud(); }
   }
 }
+// огнемётное: зажигалка (w2) и газовый баллончик (w3)
+function dmCone(dt) {
+  const g = DM.g, w = g.w, key = w === 2 ? "fuel" : "gas";
+  if (g[key] <= 0) { if (!g.mt || g.t - g.mt > 1) { g.mt = g.t; dmMsg(w === 2 ? "Нет топлива" : "Баллончик пуст", 600); } g.fx = 0; return; }
+  g[key] = Math.max(0, g[key] - dt * (w === 2 ? 20 : 25)); g.fx = .12; g.fxk = w; g.rec = .3; g.hapt -= dt; if (g.hapt <= 0) { g.hapt = .16; dmHap("soft"); }
+  const R = w === 2 ? 2.7 : 3.7, half = w === 2 ? .32 : .4;
+  for (const e of dmEn()) {
+    if (e.dead) continue; const ex = e.x - g.x, ey = e.y - g.y, d = Math.hypot(ex, ey); if (d > R || d < .01) continue;
+    const da = Math.atan2(Math.sin(Math.atan2(ey, ex) - g.a), Math.cos(Math.atan2(ey, ex) - g.a)); if (Math.abs(da) > half + .25 / d) continue; if (dmCast(g.x, g.y, ex / d, ey / d).d < d - .2) continue;
+    if (w === 3) { e.gas = 4; dmDmg(e, 9 * dt); }
+    else {
+      if (e.gas > 0 && !e.pvp) { e.gas = 0; dmDmg(e, 38); DM.boom.push({x: e.x, y: e.y, t: .5, big: 1}); dmMsg("ВЗРЫВ!", 700); dmHap("heavy"); for (const o of DM.en) if (o !== e && !o.dead && Math.hypot(o.x - e.x, o.y - e.y) < 2) { dmDmg(o, 20); o.burn = 3; } }
+      else if (e.pvp && DM.pvpgas > 0) { dmDmg(e, 38); DM.pvpgas = 0; }
+      e.burn = 3; dmDmg(e, 26 * dt);
+    }
+  }
+}
+function dmWaveStart(n) {
+  const g = DM.g, cnt = Math.min(18, 2 + n), hp = Math.min(170, 24 + n * 7), sp = Math.min(2.6, 1.15 + n * .08); DM.en = []; let tries = 0;
+  while (DM.en.length < cnt && tries++ < 600) {
+    const x = 1 + Math.random() * 14, y = 1 + Math.random() * 14; if (dmSolid(x, y) || Math.hypot(x - g.x, y - g.y) < 6) continue; if (DM.en.some(o => Math.hypot(o.x - x, o.y - y) < 1.1)) continue;
+    DM.en.push({x, y, hp, mh: hp, sp: sp * (.85 + Math.random() * .3), cd: 1 + Math.random() * 2, gas: 0, burn: 0, hit: 0, dead: 0});
+  }
+  DM.wv.n = n; DM.wv.st = "fight"; dmMsg("ВОЛНА " + n + " · " + DM.en.length + " котов", 1800); dmHap("rigid"); dmHud();
+}
+function dmBot(dt) {
+  const g = DM.g, W = DM.wv;
+  if (W.st === "pre") { W.t -= dt; if (W.t <= 0) dmWaveStart(W.n + 1); return; }
+  let alive = 0; const dmgp = Math.min(10, 4 + (W.n >> 1));
+  for (const e of DM.en) {
+    if (e.dead) continue; alive++;
+    if (e.hit > 0) e.hit -= dt;
+    if (e.burn > 0) { e.burn -= dt; dmDmg(e, 6 * dt); } if (e.gas > 0) { e.gas -= dt; dmDmg(e, 1.5 * dt); } if (e.dead) { alive--; continue; }
+    const dx = g.x - e.x, dy = g.y - e.y, d = Math.hypot(dx, dy) || 1, sl = e.gas > 0 ? .5 : 1, st = Math.sin(performance.now() / 700 + e.sp * 9) * .5;
+    if (d > 2.6) dmMove(e, (dx / d - dy / d * st) * e.sp * sl * dt, (dy / d + dx / d * st) * e.sp * sl * dt); else if (d < 1.5) dmMove(e, -dx / d * 1.1 * dt, -dy / d * 1.1 * dt);
+    for (const o of DM.en) if (o !== e && !o.dead) { const ox = e.x - o.x, oy = e.y - o.y, od = Math.hypot(ox, oy); if (od < .55 && od > .001) dmMove(e, ox / od * .8 * dt, oy / od * .8 * dt); }
+    e.cd -= dt * sl; if (e.cd <= 0) { const w = dmCast(e.x, e.y, dx / d, dy / d).d; if (w > d - .3 && d < 8) { e.cd = 1.3 + Math.random() * .9; if (Math.random() < .5) dmHurt(dmgp); } else e.cd = .35; }
+  }
+  if (!alive && !g.over) { W.st = "pre"; W.t = 3.2; g.hp = Math.min(100, g.hp + 25); g.ammo = 30; g.fuel = 60; g.gas = 100; dmMsg("Волна " + W.n + " пройдена! +25 HP", 2200); dmHap("ok"); dmHud(); }
+}
 function dmHurt(d) { const g = DM.g; if (g.over) return; g.hp -= d; g.hit = .3; dmHap("heavy"); const e = document.getElementById("dmdmg"); e.classList.remove("on"); void e.offsetWidth; e.classList.add("on"); dmHud(); if (g.hp <= 0) { g.hp = 0; dmHud(); dmFinish(false); if (!DM.bot) dmPoll(); } }
 function dmFinish(win) {
-  const g = DM.g; if (g.over) return; g.over = true; dmHap(win ? "ok" : "err");
-  const r = document.getElementById("dmres"); r.innerHTML = `<div class="dmrc"><div class="dmrt ${win ? "w" : "l"}">${win ? "ПОБЕДА" : "ТЫ ПРОИГРАЛ"}</div><div class="dmsub">${win ? "Кот повержен" : "Кот оказался быстрее"}</div><button class="dmb pri" data-a="${DM.bot ? "dmbot" : "dmback"}">${DM.bot ? "Ещё раз" : "В лобби"}</button><button class="dmb ghost" data-a="${DM.bot ? "dmback" : "dmexit"}">${DM.bot ? "В меню" : "Выйти"}</button></div>`; r.classList.add("on");
+  const g = DM.g; if (g.over) return; g.over = true; dmHap(win ? "ok" : "err"); let sub, tt = win ? "ПОБЕДА" : "ТЫ ПРОИГРАЛ";
+  if (DM.bot) { const n = DM.wv.st === "pre" ? DM.wv.n : DM.wv.n, b = Math.max(dmBest(), n - (DM.wv.st === "fight" ? 1 : 0)); try { localStorage.setItem("md_dm_best", b); } catch (e) {} sub = `Волна ${DM.wv.n} · убито котов: ${g.kills}<br>Рекорд: волна ${b}`; tt = "КОНЕЦ"; }
+  else sub = win ? "Кот повержен" : "Кот оказался быстрее";
+  const r = document.getElementById("dmres"); r.innerHTML = `<div class="dmrc"><div class="dmrt ${win ? "w" : "l"}">${tt}</div><div class="dmsub">${sub}</div><button class="dmb pri" data-a="${DM.bot ? "dmbot" : "dmback"}">${DM.bot ? "Ещё раз" : "В лобби"}</button><button class="dmb ghost" data-a="${DM.bot ? "dmback" : "dmexit"}">${DM.bot ? "В меню" : "Выйти"}</button></div>`; r.classList.add("on");
+}
+function dmLoop(now) {
+  if (!DM || !DM.game) return; DM.raf = requestAnimationFrame(dmLoop); const dt = Math.min(.05, (now - DM.last) / 1000); DM.last = now; if (document.hidden) return;
+  const g = DM.g, k = DM.keys;
+  if (!g.over) {
+    g.t += dt; let fx = g.jy * -1, sx = g.jx; if (k.KeyW) fx += 1; if (k.KeyS) fx -= 1; if (k.KeyD) sx += 1; if (k.KeyA) sx -= 1; if (k.ArrowLeft) g.a -= 2.2 * dt; if (k.ArrowRight) g.a += 2.2 * dt;
+    const m = Math.hypot(fx, sx); if (m > 1) { fx /= m; sx /= m; }
+    const sp = 3.1 * dt, cx = Math.cos(g.a), cy = Math.sin(g.a), mvx = (cx * fx - cy * sx) * sp, mvy = (cy * fx + cx * sx) * sp;
+    dmMove(g, mvx, mvy); g.bob += Math.hypot(mvx, mvy) * 9;
+    g.tp -= dt; if (g.tp <= 0) for (let i = 0; i < 2; i++) {
+      const p = g.P[i], q = g.P[1 - i]; if (!p || !q) continue; const wx = p.cx + .5 + p.nx * .5, wy = p.cy + .5 + p.ny * .5, dx = g.x - wx, dy = g.y - wy, al = dx * p.nx + dy * p.ny, lat = Math.abs(dx * -p.ny + dy * p.nx);
+      if (al < .36 && al > -.2 && lat < .46 && (mvx * -p.nx + mvy * -p.ny) > 0) { g.a += Math.atan2(q.ny, q.nx) - Math.atan2(-p.ny, -p.nx); g.x = q.cx + .5 + q.nx * .62; g.y = q.cy + .5 + q.ny * .62; g.tp = .5; dmHap("rigid"); break; }
+    }
+    g.cd -= dt; if (g.rec > 0) g.rec -= dt * 6; if (g.flash > 0) g.flash -= dt; if (g.hit > 0) g.hit -= dt; if (DM.ohit > 0) DM.ohit -= dt; if (g.fx > 0) g.fx -= dt;
+    g.ammo = Math.min(30, g.ammo + dt * 1.2); if (g.w !== 2 || !g.fx) g.fuel = Math.min(60, g.fuel + dt * 6); if (g.w !== 3 || !g.fx) g.gas = Math.min(100, g.gas + dt * 5);
+    const fire = g.fire || k.Space;
+    if (fire && g.w >= 2) dmCone(dt); else { if (fire && g.cd <= 0) dmFire(); if (g.fx <= 0) g.hapt = 0; }
+    const sig = Math.floor(g.ammo) + "," + Math.floor(g.fuel) + "," + Math.floor(g.gas); if (sig !== g.sig) { g.sig = sig; dmHud(); }
+    if (DM.bot) { dmBot(dt); if (g.sig !== g.hs) { g.hs = g.sig; } }
+    else if (DM.net) { DM.opx += (DM.net.x - DM.opx) * Math.min(1, dt * 12); DM.opy += (DM.net.y - DM.opy) * Math.min(1, dt * 12); DM.opa = DM.net.a; DM.ohp = DM.net.hp; DM.netP = DM.net.pp; dmHud(); }
+    if (DM.bot) { const n = DM.en.filter(e => !e.dead).length; if (n !== DM.lastN) { DM.lastN = n; dmHud(); } }
+  }
+  for (const b of DM.boom) b.t -= dt; DM.boom = DM.boom.filter(b => b.t > 0);
+  dmDraw();
 }
 function dmBind() {
   const G = document.getElementById("dmg"); if (G.__b) return; G.__b = 1;
@@ -5734,34 +5813,6 @@ function dmBind() {
   G.addEventListener("pointerup", up); G.addEventListener("pointercancel", up);
   const f = document.getElementById("dmfire"); f.addEventListener("pointerdown", e => { e.stopPropagation(); if (DM && DM.game) DM.g.fire = true; }); ["pointerup", "pointercancel", "pointerleave"].forEach(n => f.addEventListener(n, () => { if (DM && DM.game) DM.g.fire = false; }));
   document.getElementById("dmswap").addEventListener("pointerdown", e => { e.stopPropagation(); dmSwap(); });
-}
-function dmLoop(now) {
-  if (!DM || !DM.game) return; DM.raf = requestAnimationFrame(dmLoop); const dt = Math.min(.05, (now - DM.last) / 1000); DM.last = now; if (document.hidden) return;
-  const g = DM.g, k = DM.keys;
-  if (!g.over) {
-    let fx = g.jy * -1, sx = g.jx; if (k.KeyW) fx += 1; if (k.KeyS) fx -= 1; if (k.KeyD) sx += 1; if (k.KeyA) sx -= 1; if (k.ArrowLeft) g.a -= 2.2 * dt; if (k.ArrowRight) g.a += 2.2 * dt;
-    const m = Math.hypot(fx, sx); if (m > 1) { fx /= m; sx /= m; }
-    const sp = 3.1 * dt, cx = Math.cos(g.a), cy = Math.sin(g.a), mvx = (cx * fx - cy * sx) * sp, mvy = (cy * fx + cx * sx) * sp;
-    dmMove(g, mvx, mvy); g.bob += Math.hypot(mvx, mvy) * 9;
-    g.tp -= dt; if (g.tp <= 0) for (let i = 0; i < 2; i++) {
-      const p = g.P[i], q = g.P[1 - i]; if (!p || !q) continue; const wx = p.cx + .5 + p.nx * .5, wy = p.cy + .5 + p.ny * .5, dx = g.x - wx, dy = g.y - wy, al = dx * p.nx + dy * p.ny, lat = Math.abs(dx * -p.ny + dy * p.nx);
-      if (al < .36 && al > -.2 && lat < .46 && (mvx * -p.nx + mvy * -p.ny) > 0) { g.a += Math.atan2(q.ny, q.nx) - Math.atan2(-p.ny, -p.nx); g.x = q.cx + .5 + q.nx * .62; g.y = q.cy + .5 + q.ny * .62; g.tp = .5; dmHap("rigid"); break; }
-    }
-    g.cd -= dt; if (g.rec > 0) g.rec -= dt * 6; if (g.flash > 0) g.flash -= dt; if (g.hit > 0) g.hit -= dt; if (DM.ohit > 0) DM.ohit -= dt;
-    g.ammo = Math.min(30, g.ammo + dt * 1.2); if (!g.w || true) { if ((g.fire || k.Space) && g.cd <= 0) { dmFire(); dmHud(); } }
-    if (Math.floor(g.ammo) !== g.lam) { g.lam = Math.floor(g.ammo); dmHud(); }
-    if (DM.bot) dmBot(dt);
-    else if (DM.net) { DM.opx += (DM.net.x - DM.opx) * Math.min(1, dt * 12); DM.opy += (DM.net.y - DM.opy) * Math.min(1, dt * 12); DM.opa = DM.net.a; DM.ohp = DM.net.hp; DM.netP = DM.net.pp; dmHud(); }
-  }
-  dmDraw();
-}
-function dmBot(dt) {
-  const g = DM.g; if (DM.bx === undefined) { DM.bx = DM.opx; DM.by = DM.opy; DM.bhp = 60; }
-  const dx = g.x - DM.bx, dy = g.y - DM.by, d = Math.hypot(dx, dy) || 1, t = (DM.t = (DM.t || 0) + dt), st = Math.sin(t * 1.6) * .6;
-  if (d > 3.2) dmMove({get x() { return DM.bx; }, set x(v) { DM.bx = v; }, get y() { return DM.by; }, set y(v) { DM.by = v; }}, dx / d * 1.7 * dt - dy / d * st * dt, dy / d * 1.7 * dt + dx / d * st * dt);
-  else if (d < 2) dmMove({get x() { return DM.bx; }, set x(v) { DM.bx = v; }, get y() { return DM.by; }, set y(v) { DM.by = v; }}, -dx / d * 1.2 * dt, -dy / d * 1.2 * dt);
-  DM.opx = DM.bx; DM.opy = DM.by; DM.bcd -= dt;
-  if (DM.bcd <= 0) { const w = dmCast(DM.bx, DM.by, dx / d, dy / d).d; if (w > d - .3) { DM.bcd = .8 + Math.random() * .7; if (Math.random() < .55) dmHurt(7); else dmMsg("Кот промазал", 500); } else DM.bcd = .3; }
 }
 // ---- рендер
 function dmDraw() {
@@ -5786,19 +5837,33 @@ function dmDraw() {
       }
     }
   }
-  // противник
-  const ox = DM.opx - g.x, oy = DM.opy - g.y, inv = 1 / (px * dy - dx * py), tx = inv * (dy * ox - dx * oy), ty = inv * (-py * ox + px * oy);
-  if (ty > .15 && !(DM.net === null && !DM.bot && 0)) {
-    const sxm = W / 2 * (1 + tx / ty), lh = proj / ty, sh = lh * .85, sw = sh * ((DM.img.naturalWidth || 1) / (DM.img.naturalHeight || 1)), yb = hh + lh / 2, y = yb - sh, x0 = Math.floor(sxm - sw / 2), iw = DM.img.naturalWidth || 1, ih = DM.img.naturalHeight || 1;
-    if (DM.img.complete && iw > 1) {
-      if (DM.ohit > 0) { c.fillStyle = "rgba(255,40,40,.35)"; }
-      for (let i = Math.max(0, x0); i < Math.min(W, x0 + sw); i++) if (DM.z[i] > ty) { c.drawImage(DM.img, (i - x0) / sw * iw, 0, Math.max(1, iw / sw), ih, i, y, 1, sh); if (DM.ohit > 0) c.fillRect(i, y, 1, sh); }
-    }
+  // враги и вспышки (от дальних к ближним)
+  const inv = 1 / (px * dy - dx * py), spr = [], tf = (x, y) => { const ox = x - g.x, oy = y - g.y; return {tx: inv * (dy * ox - dx * oy), ty: inv * (-py * ox + px * oy)}; };
+  for (const e of dmEn()) if (!e.dead) spr.push({e, ...tf(e.x, e.y)});
+  for (const b of DM.boom) spr.push({b, ...tf(b.x, b.y)});
+  spr.sort((a, b) => b.ty - a.ty);
+  const img = DM.img, iw = img.naturalWidth || 1, ih = img.naturalHeight || 1;
+  for (const s of spr) {
+    if (s.ty <= .15) continue; const sxm = W / 2 * (1 + s.tx / s.ty), lh = proj / s.ty;
+    if (s.b) { const r = lh * (s.b.big ? .8 : .45) * (1.2 - s.b.t), cy = hh + lh * .1; c.globalAlpha = Math.min(1, s.b.t * 2.2); const gg = c.createRadialGradient(sxm, cy, 0, sxm, cy, r); gg.addColorStop(0, "#fff7c0"); gg.addColorStop(.5, "#ff9a2a"); gg.addColorStop(1, "rgba(255,60,0,0)"); c.fillStyle = gg; c.beginPath(); c.arc(sxm, cy, r, 0, 6.3); c.fill(); c.globalAlpha = 1; continue; }
+    const e = s.e, sh = lh * .85, sw = sh * (iw / ih), yb = hh + lh / 2, y = yb - sh, x0 = Math.floor(sxm - sw / 2), hit = e.hit > 0 || (e.pvp && DM.ohit > 0);
+    if (img.complete && iw > 1) for (let i = Math.max(0, x0); i < Math.min(W, x0 + sw); i++) if (DM.z[i] > s.ty) { c.drawImage(img, (i - x0) / sw * iw, 0, Math.max(1, iw / sw), ih, i, y, 1, sh); if (hit) { c.fillStyle = "rgba(255,40,40,.35)"; c.fillRect(i, y, 1, sh); } }
+    if (e.gas > 0) { c.fillStyle = "rgba(120,255,140,.28)"; c.beginPath(); c.ellipse(sxm, y + sh * .55, sw * .42, sh * .5, 0, 0, 6.3); c.fill(); }
+    if (e.burn > 0) { const t = performance.now() / 90; for (let j = 0; j < 4; j++) { c.fillStyle = j & 1 ? "rgba(255,210,60,.8)" : "rgba(255,110,20,.8)"; c.beginPath(); c.arc(sxm + Math.sin(t + j * 2) * sw * .25, y + sh * (.25 + .2 * j / 4) - Math.abs(Math.sin(t * .7 + j)) * sh * .15, Math.max(1.5, sh * .09), 0, 6.3); c.fill(); } }
+    if (!e.pvp && s.ty < 12) { const bw = Math.max(10, sw * .6); c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(sxm - bw / 2, y - 5, bw, 3); c.fillStyle = e.hp / e.mh > .4 ? "#4cd964" : "#ff453a"; c.fillRect(sxm - bw / 2, y - 5, bw * Math.max(0, e.hp / e.mh), 3); }
   }
+  // мини-карта
+  { const cs = 3, mx0 = W - 52, my0 = 24; c.fillStyle = "rgba(0,0,0,.45)"; c.fillRect(mx0 - 2, my0 - 2, DMN * cs + 4, DMN * cs + 4); c.fillStyle = "rgba(190,140,120,.7)"; for (let y = 0; y < DMN; y++) for (let x = 0; x < DMN; x++) if (DMAP[y][x] === "#") c.fillRect(mx0 + x * cs, my0 + y * cs, cs, cs);
+    c.fillStyle = "#ff453a"; for (const e of dmEn()) if (!e.dead) c.fillRect(mx0 + e.x * cs - 1, my0 + e.y * cs - 1, 3, 3);
+    c.fillStyle = "#5ac8fa"; c.fillRect(mx0 + g.x * cs - 1.5, my0 + g.y * cs - 1.5, 3, 3); c.strokeStyle = "#5ac8fa"; c.beginPath(); c.moveTo(mx0 + g.x * cs, my0 + g.y * cs); c.lineTo(mx0 + (g.x + dx * 1.6) * cs, my0 + (g.y + dy * 1.6) * cs); c.stroke(); }
+  // эффекты струи
+  if (g.fx > 0 && g.w >= 2) { const gas = g.w === 3, bx = W / 2, by = H - 60; for (let j = 0; j < 22; j++) { const t = Math.random(), r = 4 + t * (gas ? 26 : 20), xx = bx + (Math.random() - .5) * t * (gas ? 150 : 110), yy = by - t * (H * .45); c.globalAlpha = (1 - t) * .75; c.fillStyle = gas ? (j & 1 ? "#cfe9d6" : "#7ee08f") : (j % 3 ? "#ff8a1f" : "#ffe27a"); c.beginPath(); c.arc(xx, yy, r, 0, 6.3); c.fill(); } c.globalAlpha = 1; }
   // оружие
   const bx = W / 2 + Math.cos(g.bob * .5) * 4, by = H - 6 + g.rec * 10 + Math.abs(Math.sin(g.bob)) * 3;
   if (g.w === 0) { c.fillStyle = "#2a2d34"; c.beginPath(); c.moveTo(bx - 26, by); c.lineTo(bx - 10, by - 60); c.lineTo(bx + 10, by - 60); c.lineTo(bx + 26, by); c.fill(); c.fillStyle = "#c63030"; c.fillRect(bx - 5, by - 66, 10, 12); c.fillStyle = "#555b66"; c.fillRect(bx - 14, by - 30, 28, 8); if (g.flash > 0) { c.fillStyle = "#ffd36a"; c.beginPath(); c.arc(bx, by - 74, 14, 0, 6.3); c.fill(); } }
-  else { const cc = COL[g.pk][0]; c.fillStyle = "#e7ecf2"; c.beginPath(); c.moveTo(bx - 30, by); c.lineTo(bx - 14, by - 54); c.lineTo(bx + 14, by - 54); c.lineTo(bx + 30, by); c.fill(); c.fillStyle = "#9aa3ad"; c.fillRect(bx - 18, by - 28, 36, 10); c.fillStyle = cc; c.shadowColor = cc; c.shadowBlur = 14; c.beginPath(); c.arc(bx, by - 58, 9, 0, 6.3); c.fill(); c.shadowBlur = 0; }
+  else if (g.w === 1) { const cc = COL[g.pk][0]; c.fillStyle = "#e7ecf2"; c.beginPath(); c.moveTo(bx - 30, by); c.lineTo(bx - 14, by - 54); c.lineTo(bx + 14, by - 54); c.lineTo(bx + 30, by); c.fill(); c.fillStyle = "#9aa3ad"; c.fillRect(bx - 18, by - 28, 36, 10); c.fillStyle = cc; c.shadowColor = cc; c.shadowBlur = 14; c.beginPath(); c.arc(bx, by - 58, 9, 0, 6.3); c.fill(); c.shadowBlur = 0; }
+  else if (g.w === 2) { c.fillStyle = "#b9c0c9"; c.fillRect(bx - 16, by - 52, 32, 52); c.fillStyle = "#8d96a1"; c.fillRect(bx - 16, by - 52, 32, 6); c.fillRect(bx - 16, by - 26, 32, 3); c.fillStyle = "#6f7782"; c.fillRect(bx - 7, by - 60, 14, 10); c.fillStyle = "#3c4048"; c.fillRect(bx - 3, by - 66, 6, 8); c.fillStyle = g.fx > 0 ? "#ffcf4a" : "rgba(255,160,40,.0)"; if (g.fx > 0) { c.beginPath(); c.ellipse(bx, by - 78, 6, 14, 0, 0, 6.3); c.fill(); } }
+  else { c.fillStyle = "#d83a3a"; c.fillRect(bx - 18, by - 60, 36, 60); c.fillStyle = "#f2f2f2"; c.fillRect(bx - 18, by - 38, 36, 12); c.fillStyle = "#9aa3ad"; c.fillRect(bx - 18, by - 66, 36, 8); c.fillStyle = "#2a2d34"; c.fillRect(bx - 5, by - 76, 10, 12); c.fillStyle = "#888"; c.fillRect(bx - 2, by - 82, 4, 8); }
   if (g.hit > 0) { c.fillStyle = `rgba(200,0,0,${g.hit})`; c.fillRect(0, 0, W, H); }
 }
 
