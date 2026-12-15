@@ -4,7 +4,7 @@ const DMAP = [
   "#......##......#", "#..#........#..#", "#..#...##...#..#", "#......##......#", "#..#........#..#", "#..##......##..#", "#..............#", "################"];
 const DMN = 16;
 let DM = null;
-const dmHap = k => { if (LS("dm_vib", 1)) hap(k); };
+const dmHap = k => hap(k);
 const dmSolid = (x, y) => { const mx = Math.floor(x), my = Math.floor(y); return mx < 0 || my < 0 || mx >= DMN || my >= DMN || DMAP[my][mx] === "#"; };
 function dmCast(px, py, dx, dy) {
   let mx = Math.floor(px), my = Math.floor(py);
@@ -24,7 +24,7 @@ function dmCast(px, py, dx, dy) {
 function dmMove(o, dx, dy) { const r = .24; if (!dmSolid(o.x + dx + Math.sign(dx) * r, o.y - r) && !dmSolid(o.x + dx + Math.sign(dx) * r, o.y + r)) o.x += dx; if (!dmSolid(o.x - r, o.y + dy + Math.sign(dy) * r) && !dmSolid(o.x + r, o.y + dy + Math.sign(dy) * r)) o.y += dy; }
 
 function dmCard() {
-  return `<div class="card col dmc" data-nt="1"><div style="display:flex;align-items:center;gap:12px"><img src="/soul.png" alt="" class="dmci"><div class="grow"><div class="t1" style="color:var(--pri)">ДУМ: Душа и Портал</div><div class="t2" style="font-size:12px;margin:0">Тайная игра на двоих</div></div></div>${tog("Вибро-отдача в игре", "dm_vib", LS("dm_vib", 1))}<button class="dmred" data-a="dmplay">Играть</button></div>`;
+  return `<div class="card col dmc" data-nt="1"><div style="display:flex;align-items:center;gap:12px"><img src="/soul.png" alt="" class="dmci"><div class="grow"><div class="t1" style="color:var(--pri);letter-spacing:.06em">DOOMSEEK</div><div class="t2" style="font-size:12px;margin:0">Тайная игра на двоих</div></div></div><button class="dmred" data-a="dmplay">Играть</button></div>`;
 }
 A.dmplay = function () { dmOpen(); };
 
@@ -52,7 +52,7 @@ function dmLobby() {
     b = `<div class="dmcd">${DM.code}</div><div class="dmsub">Код комнаты — скажи его другу</div><div class="dmpl"><div class="dmp"><img src="/soul.png" alt=""><span>${me}</span></div><div class="dmp ${op ? "" : "wait"}"><img src="/cat.png" alt=""><span>${op ? esc(op) : "Ждём игрока…"}</span></div></div>` +
       (DM.role === "h" ? `<button class="dmb pri" data-a="dmstart" ${op ? "" : "disabled"}>Начать бой</button>` : `<div class="dmsub">Ждём, пока хост начнёт…</div>`) + `<button class="dmb ghost" data-a="dmleave">Выйти из комнаты</button><div class="dmerr" id="dmerr"></div>`;
   }
-  L.innerHTML = `<div class="dmbg"><img src="/cat.png" alt=""></div><button class="dmx top" data-a="dmexit">${ic("close", 20)}</button><div class="dmlb"><img class="dmlogo" src="/soul.png" alt=""><div class="dmttl">ДУМ</div><div class="dmst">Душа и Портал</div>${b}</div>`;
+  L.innerHTML = `<div class="dmbg"><img src="/cat.png" alt=""></div><button class="dmx top" data-a="dmexit">${ic("close", 20)}</button><div class="dmlb"><img class="dmlogo" src="/soul.png" alt=""><div class="dmttl">DOOMSEEK</div><div class="dmst">Душа и Портал</div>${b}</div>`;
 }
 const dmErr = t => { const e = document.getElementById("dmerr"); if (e) e.textContent = t; };
 A.dmmake = async function () { const r = await api("dm_make", {}); if (r.error) return dmErr(r.error); DM.code = r.code; DM.role = "h"; DM.ls = "room"; dmLobby(); dmPollStart(); };
