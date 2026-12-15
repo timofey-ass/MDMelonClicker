@@ -761,3 +761,24 @@ test("google: без настройки отказ, код привязки вы
   sq.prepare("INSERT INTO gacct (sub,uid,name) VALUES ('s',1001,'n')").run();
   assert.ok((await call(A, "google_link")).error);
 });
+
+test("дум: комната на двоих — код, вход, старт, обмен состоянием и событиями", async () => {
+  const { call } = await makeEnv();
+  await call(A, "auth"); await call(B, "auth");
+  const m = await call(A, "dm_make"); assert.match(m.code, /^\d{4}$/);
+  assert.ok((await call(B, "dm_join", { code: "0000" })).error);
+  assert.ok((await call(B, "dm_join", { code: m.code })).ok);
+  assert.ok((await call(U(1003), "dm_join", { code: m.code })).error);
+  assert.ok((await call(B, "dm_start", { code: m.code })).error);
+  const p0 = await call(A, "dm_poll", { code: m.code }); assert.equal(p0.role, "h"); assert.equal(p0.opp.id, 1002);
+  assert.ok((await call(A, "dm_start", { code: m.code })).ok);
+  const g1 = await call(B, "dm_poll", { code: m.code, s: { x: 14.5, y: 14.5, a: 1, hp: 100 }, ev: [{ t: "d", d: 14 }] });
+  assert.equal(g1.st, 1);
+  const h1 = await call(A, "dm_poll", { code: m.code, s: { x: 1.5, y: 1.5, a: 0, hp: 100 } });
+  assert.equal(h1.os.x, 14.5); assert.equal(h1.ev.length, 1); assert.equal(h1.ev[0].d, 14);
+  const h2 = await call(A, "dm_poll", { code: m.code }); assert.equal(h2.ev.length, 0);
+  const g2 = await call(B, "dm_poll", { code: m.code }); assert.equal(g2.os.x, 1.5);
+  assert.ok((await call(U(1003), "dm_poll", { code: m.code })).gone);
+  await call(A, "dm_leave", { code: m.code });
+  assert.ok((await call(B, "dm_poll", { code: m.code })).gone);
+});

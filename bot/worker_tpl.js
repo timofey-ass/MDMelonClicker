@@ -59,6 +59,7 @@ async function init(db) {
   for (const c of ["cur REAL DEFAULT 0", "badges TEXT DEFAULT ''", "banned INTEGER DEFAULT 0", "seen INTEGER DEFAULT 0", "un TEXT DEFAULT ''", "banat INTEGER DEFAULT 0"]) { try { await db.prepare("ALTER TABLE users ADD COLUMN " + c).run(); } catch (e) {} }
   try { const f = await db.prepare("SELECT v FROM kv WHERE k='curfill'").first(); if (!f) { await db.prepare("UPDATE users SET cur=MAX(0,COALESCE(json_extract(state,'$.pts'),0)) WHERE state IS NOT NULL").run(); await db.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES ('curfill','1')").run(); } } catch (e) {}
   try { await db.prepare("CREATE TABLE IF NOT EXISTS websess (tok TEXT PRIMARY KEY, uid INTEGER DEFAULT 0, name TEXT DEFAULT '', un TEXT DEFAULT '', sess TEXT DEFAULT '', claimed INTEGER DEFAULT 0, ts INTEGER)").run(); } catch (e) {}
+  try { await db.prepare("CREATE TABLE IF NOT EXISTS dmroom (code TEXT PRIMARY KEY, hid INTEGER, hn TEXT, gid INTEGER DEFAULT 0, gn TEXT DEFAULT '', hs TEXT DEFAULT '', gs TEXT DEFAULT '', he TEXT DEFAULT '[]', ge TEXT DEFAULT '[]', st INTEGER DEFAULT 0, ts INTEGER)").run(); } catch (e) {}
   try { await db.prepare("CREATE TABLE IF NOT EXISTS gacct (sub TEXT PRIMARY KEY, uid INTEGER, name TEXT DEFAULT '')").run(); await db.prepare("CREATE TABLE IF NOT EXISTS glink (code TEXT PRIMARY KEY, uid INTEGER, name TEXT DEFAULT '', un TEXT DEFAULT '', ts INTEGER)").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE ucats ADD COLUMN bc INTEGER DEFAULT 0").run(); } catch (e) {}
   for (const c of ["ask INTEGER DEFAULT 0", "reward INTEGER DEFAULT 0"]) { try { await db.prepare("ALTER TABLE ucats ADD COLUMN " + c).run(); } catch (e) {} }
@@ -316,6 +317,38 @@ async function api(path, req, env) {
   if (!user && req.headers.get("x-web")) { const w = await db.prepare("SELECT uid,name,un FROM websess WHERE sess=? AND sess!='' AND uid>0").bind(req.headers.get("x-web")).first(); if (w) user = {id: w.uid, first_name: w.name, username: w.un}; }
   if (!user) return J({error: "Открой игру из бота", login: 1}, 401);
   const id = user.id, name = uname(user); let b = {}; try { b = await req.json(); } catch (e) {}
+  if (path.startsWith("dm_")) {
+    const tn = Math.floor(Date.now() / 1000), cd = String(b.code || "").replace(/\D/g, "").slice(0, 4), nm = String(name).slice(0, 24);
+    if (path === "dm_make") {
+      await db.prepare("DELETE FROM dmroom WHERE ts<? OR hid=?").bind(tn - 1800, id).run();
+      for (let k = 0; k < 8; k++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const ex = await db.prepare("SELECT code FROM dmroom WHERE code=?").bind(c).first(); if (ex) continue; await db.prepare("INSERT INTO dmroom (code,hid,hn,ts) VALUES (?,?,?,?)").bind(c, id, nm, tn).run(); return J({code: c}); }
+      return J({error: "Не вышло создать комнату"});
+    }
+    const r = cd ? await db.prepare("SELECT * FROM dmroom WHERE code=?").bind(cd).first() : null;
+    if (path === "dm_join") {
+      if (!r) return J({error: "Комнаты с таким кодом нет"});
+      if (r.hid === id) return J({error: "Это твоя комната"});
+      if (r.gid && r.gid !== id) return J({error: "В комнате уже двое"});
+      await db.prepare("UPDATE dmroom SET gid=?,gn=?,ts=? WHERE code=?").bind(id, nm, tn, cd).run();
+      return J({ok: true, host: r.hn});
+    }
+    if (!r) return J({error: "Комната закрыта", gone: 1});
+    const host = r.hid === id, guest = r.gid === id; if (!host && !guest) return J({error: "Ты не в этой комнате", gone: 1});
+    if (path === "dm_leave") { if (host) await db.prepare("DELETE FROM dmroom WHERE code=?").bind(cd).run(); else await db.prepare("UPDATE dmroom SET gid=0,gn='',gs='',ge='[]',st=0 WHERE code=?").bind(cd).run(); return J({ok: true}); }
+    if (path === "dm_start") { if (!host || !r.gid) return J({error: "Нужен второй игрок"}); await db.prepare("UPDATE dmroom SET st=1,hs='',gs='',he='[]',ge='[]',ts=? WHERE code=?").bind(tn, cd).run(); return J({ok: true}); }
+    if (path === "dm_end") { if (host) await db.prepare("UPDATE dmroom SET st=0 WHERE code=?").bind(cd).run(); return J({ok: true}); }
+    if (path === "dm_poll") {
+      const s = b.s ? JSON.stringify(b.s).slice(0, 1200) : "", evs = Array.isArray(b.ev) ? b.ev.slice(0, 12) : [];
+      const inbox = (() => { try { return JSON.parse(host ? r.he : r.ge) || []; } catch (e) { return []; } })();
+      let oin = []; try { oin = JSON.parse(host ? r.ge : r.he) || []; } catch (e) {}
+      if (evs.length) oin = oin.concat(evs).slice(-40);
+      if (host) await db.prepare("UPDATE dmroom SET " + (s ? "hs=?," : "") + "ge=?,he='[]',ts=? WHERE code=?").bind(...(s ? [s] : []), JSON.stringify(oin), tn, cd).run();
+      else await db.prepare("UPDATE dmroom SET " + (s ? "gs=?," : "") + "he=?,ge='[]',ts=? WHERE code=?").bind(...(s ? [s] : []), JSON.stringify(oin), tn, cd).run();
+      let os = null; try { os = JSON.parse(host ? r.gs : r.hs); } catch (e) {}
+      return J({st: r.st, role: host ? "h" : "g", opp: (host ? r.gid : r.hid) ? {id: host ? r.gid : r.hid, n: host ? r.gn : r.hn} : null, os, ev: inbox});
+    }
+    return J({error: "?"});
+  }
   const now = Math.floor(Date.now() / 1000);
   if (rateHit(id, path, now)) return J({error: "Слишком часто, подожди секунду", rate: 1}, 429);
   if (path === "google_link") {
