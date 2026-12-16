@@ -745,7 +745,7 @@ body.w6 #c-pts{color:#ffe082;text-shadow:0 0 16px #ffb300;font-variant-numeric:t
 .sgnv button{flex:1;border:0;background:transparent;border-radius:14px;padding:6px 0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:700;opacity:.6}
 .sgnv button.on{background:rgba(255,166,58,.18);color:#ffa63a;opacity:1}
 .sgch{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}.sgch button{flex:none;border:0;border-radius:12px;padding:7px 12px;font-size:12px;font-weight:700;background:rgba(255,255,255,.1)}.sgch button.on{background:#ffa63a;color:#1a1000}
-.sgcw{border-radius:16px;overflow:hidden;background:#000;max-width:min(100%,calc((100vh - 290px)*1.4));margin:0 auto}.sgcw canvas{display:block;width:100%;aspect-ratio:420/300}
+.sgcw{border-radius:16px;overflow:hidden;background:#000;max-width:min(100%,calc((100vh - 400px)*.857));margin:0 auto;position:relative}.sgcw canvas{display:block;width:100%;aspect-ratio:360/420}
 .sgtc{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;margin-top:12px}
 .sgtl,.sgtr{display:flex;gap:8px}
 .sgtc button{border:0;border-radius:18px;background:rgba(255,255,255,.14);height:72px;min-width:68px;font-size:22px;font-weight:900;touch-action:none}
@@ -1518,4 +1518,17 @@ html.hid #wbg.w7 *,html.hid #wbg.w7::before{animation-play-state:paused}
 .dmred{display:block;box-sizing:border-box;width:100%;height:56px;margin:12px 0 0;border:0;border-radius:18px;background:linear-gradient(180deg,#ff5252,#d1161e);box-shadow:0 6px 18px rgba(220,30,40,.4),inset 0 1px 0 rgba(255,255,255,.35);font-size:19px}
 .dmred:active{transform:scale(.97);box-shadow:0 2px 8px rgba(220,30,40,.4)}
 #dml .dmttl{font-size:40px;letter-spacing:.08em}
+</style>
+<style>
+.sgsp{display:flex;gap:8px;margin-bottom:8px}.sgsc{flex:1;background:#1b2030;border-radius:14px;padding:8px 10px;min-width:0}.sgsc small{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;opacity:.55}
+.sgrw{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:3px}.sgrw b{font-size:15px;color:#ffd84a}.sgrw span{font-size:15px;font-weight:800;color:#7dffb0}.sgrw em{font-style:normal;font-size:10px;font-weight:800;color:#ffa63a}
+.sgbal{flex:1;height:6px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,.1) 22%,rgba(61,220,132,.6) 22% 50%,rgba(255,255,255,.1) 50%);position:relative;align-self:center}.sgbal i{position:absolute;top:-3px;width:4px;height:12px;border-radius:2px;background:#fff;transform:translateX(-2px)}
+.sgpop{position:absolute;top:44px;right:8px;background:rgba(14,18,30,.92);border:1px solid #b44cff;border-radius:14px;padding:8px 10px;text-align:center;opacity:0;transform:translateY(-8px) scale(.95);transition:.25s;pointer-events:none;box-shadow:0 0 18px rgba(180,76,255,.35)}.sgpop.on{opacity:1;transform:none}
+.sgph span{display:inline-flex;gap:4px;align-items:center;font-size:10px;font-weight:900;letter-spacing:.06em;color:#ffa63a}.sgpop .sgplate{font-size:14px;margin:6px 0 4px;padding:3px 10px;border-width:2px}.sgpsb{font-size:11px;font-weight:700}.sgpm{font-size:20px;font-weight:900;color:#7dffb0;margin-top:4px}
+.sgdlg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(5,8,16,.7);padding:16px}.sgdlg.on{display:flex}
+.sgdl2{background:#171c2b;border-radius:20px;padding:18px;width:100%;text-align:center}.sgdl2 .ic{color:#ffa63a}.sgdl2 h3{margin:4px 0;font-size:20px;font-weight:900}.sgdl2 p{font-size:13px;opacity:.75;margin:0 0 12px}
+.sgdr{display:flex;gap:8px;margin-bottom:14px}.sgdr div{flex:1;background:#0f131f;border-radius:12px;padding:8px}.sgdr small{display:block;font-size:9px;opacity:.55;font-weight:800}.sgdr b{font-size:16px;color:#7dffb0}
+.sgdl2 button{width:100%;border:0;border-radius:14px;padding:13px;font-size:15px;font-weight:900;background:linear-gradient(180deg,#ffa63a,#e0561b);color:#1a0d00}
+.sgnv{background:transparent;padding:0 10px 8px}.sgnv button{flex-direction:row;justify-content:center;gap:3px;font-size:11px;padding:8px 0;min-width:0;background:rgba(255,255,255,.06)}.sgnv button span{white-space:nowrap}
+#sg{flex-direction:column}
 </style>

@@ -60,26 +60,34 @@ function sgH(L, x) {
 const sgSlope = (L, x) => (sgH(L, x + 3) - sgH(L, x - 3)) / 6;
 
 // ---- заезд
-function sgNewRun(keep) {
-  const B = sgBike(), s = sgBS(); const t = s.t;
-  SG.P = {B, L: SGLOC[SG.loc], x: keep ? keep.x : 120, y: 200, vx: keep ? 0 : 0, vy: 0, a: 0, av: 0, air: 0, rot: 0, cg: [0, 0], was: false, wt: 0, acc: B.acc * (1 + .12 * t[0]), vm: B.vm * (1 + .04 * t[0]), k: 100 * (1 + .14 * t[1]), c: 12 + t[1] * 1.2, brk: 1.4 * B.br * (1 + .18 * t[2]), cr: 1.55 + .09 * t[3], lean: 0, dead: 0, spark: [], combo: 0, ct: 0, dist: 0, earn: 0, scr: 0, wp: 0};
-  if (!keep) { SG.crates = {}; SG.toasts = []; }
-  SG.P.y = sgH(SG.P.L, SG.P.x) - 40;
+function sgNewRun() {
+  const B = sgBike(), s = sgBS(), t = s.t;
+  SG.P = {B, L: SGLOC[SG.loc], x: 120, y: 200, vx: 0, vy: 0, a: 0, av: 0, air: 0, rot: 0, cg: [0, 0], was: false, wt: 0, acc: B.acc * (1 + .12 * t[0]), vm: B.vm * (1 + .04 * t[0]), k: 100 * (1 + .14 * t[1]), c: 12 + t[1] * 1.2, brk: 1.4 * B.br * (1 + .18 * t[2]), cr: 1.55 + .09 * t[3], lean: 0, dead: 0, dtm: 0, spark: [], combo: 0, ct: 0, dist: 0, earn: 0, scr: 0, wp: 0, pit: 0, rd: null, fl: []};
+  SG.crates = {}; SG.toasts = []; SG.P.y = sgH(SG.P.L, SG.P.x) - 40; SG.cy = SG.P.y - 150; SG.cache = {}; sgDlg(null);
 }
-function sgToast(t, c) { SG.toasts.push({t, c: c || "#fff", ttl: 2.6}); if (SG.toasts.length > 4) SG.toasts.shift(); }
+function sgToast(t, c) { SG.toasts.push({t, c: c || "#fff", ttl: 2.2}); if (SG.toasts.length > 3) SG.toasts.shift(); }
+function sgFloat(txt, c) { const P = SG.P; P.fl.push({x: P.x, y: P.y - 50, t: 1.4, txt, c: c || "#7dffb0"}); }
 function sgPay(base, name) {
-  const P = SG.P; P.combo++; P.ct = 5; const m = 1 + (P.combo - 1) * .25, v = Math.round(base * m * (1 + sgPBonus())); SG.d.money += v; P.earn += v; SG.d.rep += 1 * (P.combo > 3 ? 2 : 1);
-  sgToast(`${name} +${v} ₽${P.combo > 1 ? " ×" + m.toFixed(2).replace(/\.?0+$/, "") : ""}`, "#ffd84a"); sgSnd.coin(); sgTop(); sgSave();
+  const P = SG.P; P.combo++; P.ct = 5; const m = 1 + (P.combo - 1) * .25, v = Math.round(base * m * (1 + sgPBonus())); SG.d.money += v; P.earn += v; SG.d.rep += (P.combo > 3 ? 2 : 1);
+  sgToast(`${name}${P.combo > 1 ? " ×" + m.toFixed(2).replace(/\.?0+$/, "") : ""}`, "#ffd84a"); sgFloat("+" + v + " ₽"); sgSnd.coin(); sgTop(); sgSave();
 }
+function sgDlg(h) { const e = document.getElementById("sgdlg"); if (!e) return; e.className = "sgdlg" + (h ? " on" : ""); e.innerHTML = h || ""; }
 function sgCrash(why) {
-  const P = SG.P; if (P.dead) return; P.dead = 1.1; P.combo = 0; P.ct = 0; sgSnd.fall(); sgHap("err"); sgToast(why || "Авария!", "#ff5a4a");
+  const P = SG.P; if (P.dead) return; P.dead = 1; P.dtm = 0; P.why = why || "Авария!"; P.combo = 0; P.ct = 0; sgSnd.fall(); sgHap("err"); sgToast("Падение!", "#ff5a4a");
+  P.rd = {x: P.x, y: P.y - 30, vx: P.vx * .8 + 60, vy: -260 - Math.random() * 120, r: 0, vr: sgRnd(-9, 9)};
   for (let i = 0; i < 14; i++) P.spark.push({x: P.x, y: P.y, vx: sgRnd(-160, 160), vy: sgRnd(-220, -20), t: sgRnd(.3, .8), c: "#ffb347"});
 }
+function sgCrateDrop() {
+  const D = SG.d; let h;
+  if (Math.random() < .65) { const pl = sgGenPlate(sgRoll(0)); D.plates.push(pl); h = `<div class="sgph"><span>${ic("gem", 14)} НОМЕР С ЯЩИКА</span></div>${sgPlateEl(pl)}<div class="sgpsb" style="color:${SGRAR[pl.r].c}">${SGRAR[pl.r].n} · ${sgFmt(sgPlVal(pl))}</div>`; sgToast("Номер: " + pl.t, SGRAR[pl.r].c); }
+  else { const v = Math.round(sgRnd(500, 2600) / 10) * 10; D.money += v; SG.P.earn += v; h = `<div class="sgph"><span>${ic("gem", 14)} ДЕНЬГИ С ЯЩИКА</span></div><div class="sgpm">+${sgFmt(v)}</div>`; sgToast("Ящик: +" + v + " ₽", "#7dffb0"); }
+  sgSave(); sgTop(); sgSnd.coin(); sgHap("ok"); const e = document.getElementById("sgpop"); e.innerHTML = h; e.className = "sgpop on"; clearTimeout(SG.popT); SG.popT = setTimeout(() => { const q = document.getElementById("sgpop"); if (q) q.className = "sgpop"; }, 3600);
+}
 function sgStep(dt) {
-  const P = SG.P, B = P.B, L = P.L, k = SG.keys, R = 14, Lr = 22, WB = 62, g = 900, I = 1500;
-  if (P.dead) { P.dead -= dt; if (P.dead <= 0) { const x = Math.max(120, P.x - 40); const t = sgNewRun({x}); SG.P.dist = 0; } return; }
-  const th = (k.KeyW || k.ArrowUp || SG.t.gas || SG.d.auto) ? 1 : 0, br = (k.KeyS || k.ArrowDown || SG.t.brk) ? 1 : 0, ln = ((k.KeyD || k.ArrowRight || SG.t.fwd) ? 1 : 0) - ((k.KeyA || k.ArrowLeft || SG.t.back) ? 1 : 0);
-  if ((k.Space || SG.t.jmp) && P.cg[0] + P.cg[1] > 0 && !P.jl) { P.vy -= 360; P.jl = .3; sgSnd.jump(); }
+  const P = SG.P, B = P.B, L = P.L, k = SG.keys, WB = 62, Lr = 22, g = 900, I = 1500, dead = P.dead;
+  if (dead) { P.dtm += dt; if (P.dtm > .8 && !SG.dlgOn) { SG.dlgOn = 1; sgDlg(`<div class="sgdl2"><div class="ic">${ic("fire", 30)}</div><h3>ПАДЕНИЕ!</h3><p>${P.why}</p><div class="sgdr"><div><small>ЗАРАБОТАНО</small><b>+${sgFmt(P.earn)}</b></div><div><small>ДИСТАНЦИЯ</small><b>${Math.round(P.dist)} м</b></div></div><button data-s="again:0">Поехать снова</button></div>`); } if (P.dtm > .9 && (k.Space || SG.t.jmp)) { SG.dlgOn = 0; sgNewRun(); return; } }
+  const th = dead ? 0 : (k.KeyW || k.ArrowUp || SG.t.gas || SG.d.auto) ? 1 : 0, br = dead ? 0 : (k.KeyS || k.ArrowDown || SG.t.brk) ? 1 : 0, ln = dead ? 0 : ((k.KeyD || k.ArrowRight || SG.t.fwd) ? 1 : 0) - ((k.KeyA || k.ArrowLeft || SG.t.back) ? 1 : 0);
+  if (!dead && (k.Space || SG.t.jmp) && (P.cg[0] || P.cg[1]) && !P.jl) { P.vy -= 430; P.jl = .35; sgSnd.jump(); sgHap("light"); }
   if (P.jl > 0) P.jl -= dt;
   P.lean += (ln - P.lean) * Math.min(1, dt * 10);
   const sub = 3, h = dt / sub; let contacts = [0, 0];
@@ -92,36 +100,36 @@ function sgStep(dt) {
       let F = P.k * comp - P.c * vn + (comp > 15 ? 1800 * (comp - 15) : 0); if (F < 0) F = 0;
       fx += F * nx; fy += F * ny; tq += rx * F * ny - ry * F * nx;
       const tx = 1 / nl, ty = sl / nl;
-      if (w === 0 && th) { const Ft = P.acc * Math.max(0, 1 - Math.max(0, P.vx) / P.vm) * (comp > 0 ? 1 : 0); fx += Ft * tx; fy += Ft * ty; tq += (rx * Ft * ty - (ry + 8) * Ft * tx); }
+      if (w === 0 && th) { const Ft = P.acc * Math.max(0, 1 - Math.max(0, P.vx) / P.vm); fx += Ft * tx; fy += Ft * ty; tq += (rx * Ft * ty - (ry + 8) * Ft * tx); }
       if (br) { const vt = P.vx * tx + P.vy * ty; const Fb = Math.max(-vt * 4 * P.brk, -520 * P.brk * Math.sign(vt)); const f = Math.abs(vt) < 8 ? -vt * 8 : Fb; fx += f * tx; fy += f * ty; }
-      fx -= P.vx * .05 * (th ? 0 : 1) * 1;
+      if (dead) { fx -= P.vx * .6; }
+      fx -= P.vx * .05 * (th ? 0 : 1);
     }
-    if (ln) tq += ln * (contacts[0] || contacts[1] ? 7000 : 5200) * (1 + .03 * 0);
+    if (ln) tq += ln * (contacts[0] || contacts[1] ? 7000 : 5200);
     const pit = -P.a; if (br && pit > .15 && (contacts[0] || contacts[1])) tq += 5200 * pit;
     P.vx += fx * h; P.vy += fy * h; P.av += tq / I * h; P.av *= 1 - (contacts[0] || contacts[1] ? 1.6 : .35) * h; P.x += P.vx * h; P.y += P.vy * h; P.a += P.av * h;
   }
-  P.cg = contacts;
-  const gnd = contacts[0] || contacts[1]; if (P.vx < -150) P.vx = -150;
-  // воздух / приземление
-  if (!gnd) { P.air += dt; P.rot += P.av * dt; P.was = true; if (P.air > .3 && Math.abs(P.rot) > 3.2) { /* флип в процессе */ } }
+  P.cg = contacts; if (P.vx < -150) P.vx = -150;
+  for (const s of P.spark) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 500 * dt; } P.spark = P.spark.filter(s => s.t > 0);
+  for (const f of P.fl) { f.t -= dt; f.y -= 40 * dt; } P.fl = P.fl.filter(f => f.t > 0);
+  if (dead) { const r = P.rd; if (r) { r.vy += 900 * dt; r.x += r.vx * dt; r.y += r.vy * dt; r.r += r.vr * dt; const gy = sgH(L, r.x) - 7; if (r.y > gy) { r.y = gy; r.vy *= -.3; r.vx *= .65; r.vr *= .6; } } sgSnd.eng(0, 0, B.moto); return; }
+  const gnd = contacts[0] || contacts[1];
+  if (!gnd) { P.air += dt; P.rot += P.av * dt; P.was = true; }
   else if (P.was) {
     const rot = P.rot, flips = Math.round(Math.abs(rot) / (Math.PI * 2)); let a = P.a; a = ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     P.a = a; const air = P.air; P.was = false; P.rot = 0; P.air = 0;
     if (air > .18) { if (Math.abs(a) > 1.0) sgCrash("Неудачное приземление"); else { sgHap("medium"); const nm = flips ? (rot < 0 ? "Бэкфлип" : "Фронтфлип") + (flips > 1 ? " ×" + flips : "") : "Прыжок"; sgPay(60 + air * 110 + flips * 320 * (1 + .3 * (flips - 1)), nm); } }
   }
   if (P.dead) return;
-  // колесо и краш
   const pit = -P.a, cs = P.cr; P.pit = pit;
-  if (gnd && (pit > cs || pit < -1.15)) sgCrash(pit > cs ? "Опрокинулся назад" : "Через руль!");
-  const hx = P.x + Math.sin(P.a) * 36, hy = P.y - Math.cos(P.a) * 36; if (hy > sgH(L, hx) - 3) sgCrash("Голова!");
+  if (gnd && (pit > cs || pit < -1.15)) sgCrash(pit > cs ? "Перевернул байк на спину! Жми тормоз (S), чтобы удержать." : "Перелетел через руль!");
+  const hx = P.x + Math.sin(P.a) * 36, hy = P.y - Math.cos(P.a) * 36; if (hy > sgH(L, hx) - 3) sgCrash("Переворот! Голова в асфальте.");
   const wh = contacts[0] && !contacts[1] && pit > .3 && pit < .85; P.wh = wh;
-  if (contacts[0] && !contacts[1] && pit > 1.1 && P.spark.length < 40 && Math.random() < .5 && SG.P.B) { P.scr += dt; for (let i = 0; i < 2; i++) P.spark.push({x: P.x - Math.cos(P.a) * 34 + Math.sin(P.a) * 10, y: P.y - Math.sin(P.a) * 34 + 14, vx: sgRnd(-90, 20), vy: sgRnd(-130, -20), t: sgRnd(.2, .5), c: "#ffd34a"}); if (P.scr > .35) { P.scr = 0; sgHap("soft"); } }
-  if (wh) { P.wt += dt; P.wp += dt; if (P.wp > 1.2) { P.wp = 0; sgPay(35 + P.wt * 10, "Вилли " + P.wt.toFixed(0) + " с"); } } else if (P.wt > 0 && !wh) { P.wt = 0; P.wp = 0; }
+  if (contacts[0] && !contacts[1] && pit > 1.1 && P.spark.length < 40 && Math.random() < .5) { P.scr += dt; for (let i = 0; i < 2; i++) P.spark.push({x: P.x - Math.cos(P.a) * 34 + Math.sin(P.a) * 10, y: P.y - Math.sin(P.a) * 34 + 14, vx: sgRnd(-90, 20), vy: sgRnd(-130, -20), t: sgRnd(.2, .5), c: "#ffd34a"}); if (P.scr > .35) { P.scr = 0; sgHap("soft"); } }
+  if (wh) { P.wt += dt; P.wp += dt; if (P.wp > 1.2) { P.wp = 0; sgPay(35 + P.wt * 10, "Вилли " + P.wt.toFixed(0) + " с"); } } else if (P.wt > 0) { P.wt = 0; P.wp = 0; }
   P.ct -= dt; if (P.ct <= 0 && P.combo) P.combo = 0;
   P.dist = Math.max(P.dist, (P.x - 120) / 40);
-  // ящики 777
-  const ci = Math.round((P.x - 1300) / 1900); if (ci >= 0) { const cx = 1300 + ci * 1900; if (!SG.crates[ci + "_" + SG.loc] && Math.hypot(P.x - cx, P.y - (sgH(L, cx) - 78)) < 40) { SG.crates[ci + "_" + SG.loc] = 1; const pl = sgGenPlate(sgRoll(0)); SG.d.plates.push(pl); sgSave(); sgToast(`777! Номер ${pl.t} (${SGRAR[pl.r].n})`, SGRAR[pl.r].c); sgSnd.coin(); sgHap("ok"); sgTop(); } }
-  for (const s of P.spark) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 500 * dt; } P.spark = P.spark.filter(s => s.t > 0);
+  const ci = Math.round((P.x - 900) / 1100); if (ci >= 0) { const cx = 900 + ci * 1100, key = ci + "_" + SG.loc; if (!SG.crates[key] && Math.hypot(P.x - cx, P.y - (sgH(L, cx) - 40)) < 42) { SG.crates[key] = 1; sgCrateDrop(); } }
   if (P.dist > SG.d.best) SG.d.best = P.dist;
   sgSnd.eng(Math.min(1, Math.abs(P.vx) / P.vm), th, B.moto);
 }
@@ -138,44 +146,47 @@ function sgDrawBike(c, P) {
   const fe = P.dead ? null : 1; if (B.moto) { c.fillStyle = "#222"; const e = pt(-4, 4); c.beginPath(); c.arc(e[0], e[1], 7, 0, 6.3); c.fill(); c.strokeStyle = "#888"; c.lineWidth = 3; const x1 = pt(-8, 8), x2 = pt(-34, 4); c.beginPath(); c.moveTo(x1[0], x1[1]); c.lineTo(x2[0], x2[1]); c.stroke(); }
   // номер на заднем крыле
   const pl = sgPlate(SG.d.bikes[B.id].pl); if (pl) { const q = pt(-34, -8); c.save(); c.translate(q[0], q[1]); c.rotate(P.a - .3); c.fillStyle = "#f5f5f0"; c.fillRect(-12, -5, 24, 9); c.strokeStyle = SGRAR[pl.r].c; c.lineWidth = 1; c.strokeRect(-12, -5, 24, 9); c.fillStyle = "#111"; c.font = "bold 5px sans-serif"; c.textAlign = "center"; c.fillText(pl.t, 0, 1.5); c.restore(); }
+  if (P.dead) return;
   // гонщик
   const lean = P.lean, hip = pt(-4 - lean * 3, -14), sh = pt(2 + lean * 6, -34), hd = pt(5 + lean * 8, -44), hand = pt(17, -16), ft = pt(-2, -2);
   c.strokeStyle = "#2a3140"; c.lineWidth = 4; c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(ft[0], ft[1]); c.stroke(); c.strokeStyle = "#e8e8e8"; c.lineWidth = 5; c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(sh[0], sh[1]); c.stroke(); c.strokeStyle = "#e8e8e8"; c.lineWidth = 3; c.beginPath(); c.moveTo(sh[0], sh[1]); c.lineTo(hand[0], hand[1]); c.stroke();
   c.fillStyle = B.col; c.beginPath(); c.arc(hd[0], hd[1], 6.5, 0, 6.3); c.fill(); c.fillStyle = "#111"; c.beginPath(); c.arc(hd[0] + ca * 3, hd[1] + sa * 3, 3, 0, 6.3); c.fill();
 }
 function sgDraw() {
-  const c = SG.ctx, P = SG.P, L = P.L, W = SG.W, H = SG.H, cx = P.x - 130, cy = Math.min(P.y - 190, 300 - 190 + 40);
+  const c = SG.ctx, P = SG.P, L = P.L, W = SG.W, H = SG.H, S = 1.3, VW = W / S, VH = H / S, k = L.k;
+  const ty = P.y - VH * .56; SG.cy += (ty - SG.cy) * .12; const cx = P.x - VW * .3, cy = SG.cy, g0 = (300 - cy) * S;
   const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, L.sky[0]); gr.addColorStop(1, L.sky[1]); c.fillStyle = gr; c.fillRect(0, 0, W, H);
-  const k = L.k;
-  // параллакс
+  if (k === 0) { c.fillStyle = "rgba(200,205,225,.35)"; c.beginPath(); c.arc(W - 60, 60, 24, 0, 6.3); c.fill(); }
   for (let layer = 0; layer < 2; layer++) {
-    const f = layer ? .5 : .25, off = cx * f, step = layer ? 90 : 140; c.fillStyle = k === 0 ? (layer ? "#161a3a" : "#0f1230") : k === 1 ? (layer ? "#4a3260" : "#6a4a78") : (layer ? "#3a4650" : "#4a5862");
+    const f = layer ? .5 : .25, off = cx * f * S, step = (layer ? 90 : 140) * S * .9, base = g0 - 6 + layer * 10; c.fillStyle = k === 0 ? (layer ? "#161a3a" : "#0f1230") : k === 1 ? (layer ? "#4a3260" : "#6a4a78") : (layer ? "#3a4650" : "#4a5862");
     for (let i = Math.floor(off / step) - 1; i < (off + W) / step + 2; i++) {
-      const x = i * step - off, r = sgHash(i + layer * 17), hh = 30 + r * (k === 1 ? 80 : 70), base = H - 90 + layer * 28;
-      if (k === 1) { c.beginPath(); c.moveTo(x - step, base); c.lineTo(x, base - hh); c.lineTo(x + step, base); c.fill(); if (layer) { c.fillStyle = "#1f3a2a"; for (let j = 0; j < 3; j++) { const tx = x + j * 22 - 20, ty = base; c.beginPath(); c.moveTo(tx, ty); c.lineTo(tx + 7, ty - 26); c.lineTo(tx + 14, ty); c.fill(); } c.fillStyle = "#4a3260"; } }
-      else { c.fillRect(x, base - hh, step * .7, hh + 40); if (k === 2) { c.fillRect(x + 10, base - hh - 26, 9, 28); c.fillStyle = "#ff3b30"; if (Math.sin(performance.now() / 400 + i) > 0) { c.beginPath(); c.arc(x + 14, base - hh - 28, 2.5, 0, 6.3); c.fill(); } c.fillStyle = layer ? "#3a4650" : "#4a5862"; } else { c.fillStyle = "#ffd36a"; for (let j = 0; j < 3; j++) if (sgHash(i * 7 + j) > .45) c.fillRect(x + 8 + j * 14, base - hh + 10 + (j % 2) * 16, 6, 8); c.fillStyle = layer ? "#161a3a" : "#0f1230"; } }
+      const x = i * step - off, r = sgHash(i + layer * 17), hh = (30 + r * (k === 1 ? 90 : 90)) * S * (layer ? .9 : 1.15);
+      if (k === 1) { c.beginPath(); c.moveTo(x - step, base); c.lineTo(x, base - hh); c.lineTo(x + step, base); c.fill(); if (layer) { c.fillStyle = "#1f3a2a"; for (let j = 0; j < 3; j++) { const tx = x + j * 24 - 22, ty2 = base; c.beginPath(); c.moveTo(tx, ty2); c.lineTo(tx + 8, ty2 - 30); c.lineTo(tx + 16, ty2); c.fill(); } c.fillStyle = "#4a3260"; } }
+      else { c.fillRect(x, base - hh, step * .7, hh + 60); if (k === 2) { c.fillRect(x + 10, base - hh - 30, 10, 32); c.fillStyle = "#ff3b30"; if (Math.sin(performance.now() / 400 + i) > 0) { c.beginPath(); c.arc(x + 15, base - hh - 32, 3, 0, 6.3); c.fill(); } c.fillStyle = layer ? "#3a4650" : "#4a5862"; } else { c.fillStyle = "#ffd36a"; for (let j = 0; j < 3; j++) for (let q = 0; q < 3; q++) if (sgHash(i * 7 + j * 3 + q) > .5) c.fillRect(x + 8 + j * 16, base - hh + 10 + q * 22, 7, 9); c.fillStyle = layer ? "#161a3a" : "#0f1230"; } }
     }
   }
-  c.save(); c.translate(-cx, -cy);
-  // земля
-  c.beginPath(); c.moveTo(cx - 5, cy + H + 40); for (let x = cx - 5; x <= cx + W + 8; x += 5) c.lineTo(x, sgH(L, x)); c.lineTo(cx + W + 8, cy + H + 40); c.closePath(); c.fillStyle = L.gr; c.fill(); c.strokeStyle = L.gt; c.lineWidth = 4; c.beginPath(); for (let x = cx - 5; x <= cx + W + 8; x += 5) { const y = sgH(L, x); x === cx - 5 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke();
-  if (k === 0) { c.fillStyle = "#e8e8e8"; for (let x = Math.floor(cx / 60) * 60; x < cx + W + 60; x += 60) { const y = sgH(L, x) + 9; c.fillRect(x, y, 26, 2); } for (let x = Math.floor(cx / 400) * 400; x < cx + W + 400; x += 400) { const y = sgH(L, x); c.strokeStyle = "#555"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 70); c.stroke(); c.fillStyle = "#ffe08a"; c.beginPath(); c.arc(x, y - 72, 4, 0, 6.3); c.fill(); c.fillStyle = "rgba(255,224,138,.12)"; c.beginPath(); c.arc(x, y - 72, 26, 0, 6.3); c.fill(); } }
-  // ящики 777
-  for (let i = Math.max(0, Math.floor((cx - 1300) / 1900)); i < Math.ceil((cx + W - 1300) / 1900) + 1; i++) { const x = 1300 + i * 1900; if (SG.crates[i + "_" + SG.loc]) continue; const y = sgH(L, x) - 78; c.fillStyle = "#ffd21f"; c.fillRect(x - 17, y - 17, 34, 34); c.strokeStyle = "#7a5a00"; c.lineWidth = 2; c.strokeRect(x - 17, y - 17, 34, 34); c.fillStyle = "#3a2a00"; c.font = "bold 14px sans-serif"; c.textAlign = "center"; c.fillText("777", x, y + 5); }
-  if (!P.dead || P.dead > .5) sgDrawBike(c, P);
+  c.save(); c.scale(S, S); c.translate(-cx, -cy);
+  c.beginPath(); c.moveTo(cx - 5, cy + VH + 40); for (let x = cx - 5; x <= cx + VW + 8; x += 5) c.lineTo(x, sgH(L, x)); c.lineTo(cx + VW + 8, cy + VH + 40); c.closePath(); c.fillStyle = L.gr; c.fill(); c.strokeStyle = L.gt; c.lineWidth = 4; c.beginPath(); for (let x = cx - 5; x <= cx + VW + 8; x += 5) { const y = sgH(L, x); x === cx - 5 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke();
+  if (k === 0) { c.fillStyle = "#e8e8e8"; for (let x = Math.floor(cx / 60) * 60; x < cx + VW + 60; x += 60) c.fillRect(x, sgH(L, x) + 9, 26, 2); for (let x = Math.floor(cx / 400) * 400; x < cx + VW + 400; x += 400) { const y = sgH(L, x); c.strokeStyle = "#555"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 70); c.stroke(); c.fillStyle = "#ffe08a"; c.beginPath(); c.arc(x, y - 72, 4, 0, 6.3); c.fill(); c.fillStyle = "rgba(255,224,138,.12)"; c.beginPath(); c.arc(x, y - 72, 26, 0, 6.3); c.fill(); } }
+  const tt = performance.now() / 300;
+  for (let i = Math.max(0, Math.floor((cx - 900) / 1100)); i < Math.ceil((cx + VW - 900) / 1100) + 1; i++) { const x = 900 + i * 1100; if (SG.crates[i + "_" + SG.loc]) continue; const y = sgH(L, x) - 44 + Math.sin(tt + i) * 3; c.fillStyle = "rgba(255,210,31,.18)"; c.beginPath(); c.arc(x, y, 30, 0, 6.3); c.fill(); c.fillStyle = "#e0a516"; c.fillRect(x - 17, y - 17, 34, 34); c.strokeStyle = "#6a4a00"; c.lineWidth = 2; c.strokeRect(x - 17, y - 17, 34, 34); c.beginPath(); c.moveTo(x - 17, y - 17); c.lineTo(x + 17, y + 17); c.moveTo(x + 17, y - 17); c.lineTo(x - 17, y + 17); c.globalAlpha = .35; c.stroke(); c.globalAlpha = 1; c.fillStyle = "#fff6c8"; c.fillRect(x - 13, y - 6, 26, 12); c.fillStyle = "#3a2a00"; c.font = "bold 11px sans-serif"; c.textAlign = "center"; c.fillText("777", x, y + 4); }
+  sgDrawBike(c, P);
+  if (P.rd) { const r = P.rd; c.save(); c.translate(r.x, r.y); c.rotate(r.r); c.strokeStyle = "#e8e8e8"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 16); c.stroke(); c.strokeStyle = "#2a3140"; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 16); c.lineTo(-8, 28); c.moveTo(0, 16); c.lineTo(8, 27); c.stroke(); c.strokeStyle = "#e8e8e8"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 2); c.lineTo(-10, 10); c.moveTo(0, 2); c.lineTo(10, 8); c.stroke(); c.fillStyle = P.B.col; c.beginPath(); c.arc(0, -8, 7, 0, 6.3); c.fill(); c.restore(); }
   for (const s of P.spark) { c.fillStyle = s.c; c.globalAlpha = Math.min(1, s.t * 3); c.fillRect(s.x, s.y, 2.5, 2.5); } c.globalAlpha = 1;
+  c.font = "900 15px sans-serif"; c.textAlign = "center"; for (const f of P.fl) { c.globalAlpha = Math.min(1, f.t * 2); c.fillStyle = "rgba(0,0,0,.5)"; c.fillText(f.txt, f.x + 1, f.y + 1); c.fillStyle = f.c; c.fillText(f.txt, f.x, f.y); } c.globalAlpha = 1;
   c.restore();
-  // HUD в канвасе: ползунок вилли
-  const bx = 12, by = H - 20, bw = 120; c.fillStyle = "rgba(0,0,0,.5)"; c.fillRect(bx, by, bw, 8); const pit = P.pit || 0, mx = Math.max(0, Math.min(1, (pit + .2) / 2)); c.fillStyle = "rgba(60,220,120,.8)"; c.fillRect(bx + bw * (.5 / 2), by, bw * (.55 / 2), 8); c.fillStyle = pit > P.cr - .25 ? "#ff453a" : "#fff"; c.fillRect(bx + bw * mx - 2, by - 3, 4, 14);
-  c.fillStyle = "#fff"; c.font = "bold 10px sans-serif"; c.textAlign = "left"; c.fillText("БАЛАНС", bx, by - 5);
-  c.textAlign = "right"; c.font = "bold 11px sans-serif"; c.fillText(Math.round(Math.abs(P.vx) * .13) + " км/ч · " + Math.round(P.dist) + " м", W - 8, H - 10);
-  if (P.combo > 1) { c.font = "900 22px sans-serif"; c.fillStyle = "#ffd84a"; c.textAlign = "left"; c.fillText("×" + (1 + (P.combo - 1) * .25).toFixed(2).replace(/\.?0+$/, ""), 12, 30); c.fillStyle = "rgba(255,216,74,.9)"; c.fillRect(12, 36, 60 * Math.max(0, P.ct / 5), 3); }
-  c.textAlign = "right"; c.font = "bold 11px sans-serif"; let ty = 16; for (const t of SG.toasts) { c.globalAlpha = Math.min(1, t.ttl); c.fillStyle = "rgba(0,0,0,.55)"; const w = c.measureText(t.t).width + 12; c.fillRect(W - 8 - w, ty - 12, w, 17); c.fillStyle = t.c; c.fillText(t.t, W - 14, ty); ty += 20; } c.globalAlpha = 1;
-  if (P.dead) { c.fillStyle = "rgba(180,0,0,.3)"; c.fillRect(0, 0, W, H); }
+  if (P.combo > 1) { const m = "Комбо ×" + (1 + (P.combo - 1) * .25).toFixed(2).replace(/\.?0+$/, ""); c.font = "800 12px sans-serif"; c.textAlign = "center"; const w = c.measureText(m).width + 18; c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(W / 2 - w / 2, 10, w, 22); c.fillStyle = "#ffd84a"; c.fillText(m, W / 2, 25); c.fillRect(W / 2 - w / 2, 33, w * Math.max(0, P.ct / 5), 2); }
+  c.textAlign = "left"; c.font = "bold 11px sans-serif"; let y = 18; for (const t of SG.toasts) { c.globalAlpha = Math.min(1, t.ttl); c.fillStyle = "rgba(0,0,0,.55)"; const w = c.measureText(t.t).width + 12; c.fillRect(8, y - 12, w, 17); c.fillStyle = t.c; c.fillText(t.t, 14, y); y += 20; } c.globalAlpha = 1;
+  if (P.dead) { c.fillStyle = "rgba(180,0,0,.18)"; c.fillRect(0, 0, W, H); }
+}
+function sgSet(id, v) { const c = SG.cache; if (c[id] !== v) { c[id] = v; const e = document.getElementById(id); if (e) e.textContent = v; } }
+function sgHud() {
+  const P = SG.P; sgSet("sgcb", "x" + (1 + Math.max(0, P.combo - 1) * .25).toFixed(1)); sgSet("sgem", Math.round(P.earn) + " ₽"); sgSet("sgstt", P.dead ? "АВАРИЯ" : P.was ? "ВОЗДУХ" : P.wh ? "ВИЛЛИ" : P.pit > P.cr - .25 ? "СТОПИ!" : P.scr > 0 ? "СКРЕЙП!" : "ЕДЕМ");
+  sgSet("sgsp2", Math.round(Math.abs(P.vx) * .13)); sgSet("sgdist", Math.round(P.dist) + " м"); const bm = document.getElementById("sgbm"); if (bm) bm.style.left = Math.max(0, Math.min(100, ((P.pit || 0) + .2) / 2 * 100)) + "%";
 }
 function sgLoop(now) {
   if (!SG || SG.tab !== 0) { if (SG) SG.raf = 0; return; } SG.raf = requestAnimationFrame(sgLoop); const dt = Math.min(.04, (now - SG.last) / 1000); SG.last = now; if (document.hidden) return;
-  SG.P.t = (SG.P.t || 0) + dt; sgStep(dt); for (const t of SG.toasts) t.ttl -= dt; SG.toasts = SG.toasts.filter(t => t.ttl > 0); sgDraw();
+  SG.P.t = (SG.P.t || 0) + dt; sgStep(dt); for (const t of SG.toasts) t.ttl -= dt; SG.toasts = SG.toasts.filter(t => t.ttl > 0); sgDraw(); sgHud();
 }
 // ---- интерфейс
 function sgCard() {
@@ -183,14 +194,13 @@ function sgCard() {
 }
 A.sgplay = function () { sgOpen(); };
 function sgOpen() {
-  if (document.getElementById("sg")) return; SG = {d: null, tab: 0, loc: 0, keys: {}, t: {}, toasts: [], crates: {}, raf: 0, run: 1, W: 420, H: 300, rl: null, deal: null};
+  if (document.getElementById("sg")) return; SG = {cache: {}, cy: 0, d: null, tab: 0, loc: 0, keys: {}, t: {}, toasts: [], crates: {}, raf: 0, run: 1, W: 360, H: 420, rl: null, deal: null};
   SG.d = sgLoad(); const o = document.createElement("div"); o.id = "sg"; o.setAttribute("data-nt", "1");
-  o.innerHTML = `<div class="sgh"><div class="sgttl">STUNT GARAGE</div><div class="sgmo"><b id="sgmo"></b><span id="sgrp"></span></div><button class="sgib" data-s="mute" id="sgmu">${ic("bolt", 18)}</button><button class="sgib" data-s="close">${ic("close", 18)}</button></div>
-  <div class="sgbd"><div id="sgt0" class="sgp"><div class="sgch" id="sgch"></div><div class="sgch"><button data-s="auto:0" id="sgau"></button></div><div class="sgcw"><canvas id="sgcv" width="420" height="300"></canvas></div>
+  o.innerHTML = `<div class="sgh"><div class="sgttl">STUNT GARAGE</div><div class="sgmo"><b id="sgmo"></b><span id="sgrp"></span></div><button class="sgib" data-s="mute" id="sgmu">${ic("bolt", 18)}</button><button class="sgib" data-s="close">${ic("close", 18)}</button></div><div class="sgnv">${["Заезд:bolt", "Номера:star", "Гараж:tune", "Барахолка:gem"].map((t, i) => `<button data-s="tab:${i}" class="${i ? "" : "on"}">${ic(t.split(":")[1], 20)}<span>${t.split(":")[0]}</span></button>`).join("")}</div>
+  <div class="sgbd"><div id="sgt0" class="sgp"><div class="sgsp"><div class="sgsc"><small>КОМБО ТРЮКА</small><div class="sgrw"><b id="sgcb">x1.0</b><span id="sgem">0 ₽</span><em id="sgstt">ЕДЕМ</em></div></div><div class="sgsc"><small>БАЛАНС УГЛА / СКОРОСТЬ</small><div class="sgrw"><div class="sgbal"><i id="sgbm"></i></div><span><b id="sgsp2">0</b> км/ч</span><em id="sgdist">0 м</em></div></div></div><div class="sgch" id="sgch"></div><div class="sgcw"><canvas id="sgcv" width="360" height="420"></canvas><div class="sgpop" id="sgpop"></div><div class="sgdlg" id="sgdlg"></div></div>
     <div class="sgtc"><div class="sgtl"><button data-t="back">↺<small>назад</small></button><button data-t="fwd">↻<small>вперёд</small></button></div><div class="sgtr"><button data-t="brk" class="b">ТОРМОЗ</button><button data-t="jmp" class="j">ПРЫЖОК</button><button data-t="gas" class="g" id="sggas">ГАЗ</button></div></div>
     <div class="sgtip">W/↑ газ · S/↓ тормоз и спасение вилли · A/D наклон · Space прыжок · R рестарт</div></div>
-  <div id="sgt1" class="sgp" hidden></div><div id="sgt2" class="sgp" hidden></div><div id="sgt3" class="sgp" hidden></div></div>
-  <div class="sgnv">${["Заезд:bolt", "Номера:star", "Гараж:tune", "Барахолка:gem"].map((t, i) => `<button data-s="tab:${i}" class="${i ? "" : "on"}">${ic(t.split(":")[1], 20)}<span>${t.split(":")[0]}</span></button>`).join("")}</div>`;
+  <div id="sgt1" class="sgp" hidden></div><div id="sgt2" class="sgp" hidden></div><div id="sgt3" class="sgp" hidden></div></div>`;
   document.body.appendChild(o); SG.ctx = document.getElementById("sgcv").getContext("2d");
   o.addEventListener("click", sgClick);
   const tt = (e, v) => { const b = e.target.closest("[data-t]"); if (!b) return; e.preventDefault(); SG.t[b.dataset.t] = v; if (v) sgHap("light"); sgSnd.init(); };
@@ -202,7 +212,7 @@ function sgKey(e) { if (!SG) return; if (["Space", "ArrowUp", "ArrowDown", "Arro
 function sgClose() { if (!SG) return; cancelAnimationFrame(SG.raf); sgSave(); if (sgSnd.eg) sgSnd.eg.gain.value = 0; document.removeEventListener("keydown", sgKey); document.removeEventListener("keyup", sgKey); clearInterval(SG.spinT); const o = document.getElementById("sg"); if (o) o.remove(); SG = null; }
 function sgTop() { const m = document.getElementById("sgmo"); if (!m) return; m.textContent = sgFmt(SG.d.money); document.getElementById("sgrp").textContent = "★ " + SG.d.rep; document.getElementById("sgmu").style.opacity = sgSnd.mute ? .4 : 1; }
 function sgAuto() { const b = document.getElementById("sgau"); if (!b) return; b.textContent = "Авто-газ: " + (SG.d.auto ? "вкл" : "выкл"); b.className = SG.d.auto ? "on" : ""; document.getElementById("sggas").style.display = SG.d.auto ? "none" : ""; }
-function sgChips() { sgAuto(); document.getElementById("sgch").innerHTML = SGLOC.map((l, i) => `<button data-s="loc:${i}" class="${i === SG.loc ? "on" : ""}">${l.n}</button>`).join(""); }
+function sgChips() { document.getElementById("sgch").innerHTML = SGLOC.map((l, i) => `<button data-s="loc:${i}" class="${i === SG.loc ? "on" : ""}">${l.n}</button>`).join("") + `<button data-s="auto:0" id="sgau"></button><button data-s="again:0">Заново (R)</button>`; sgAuto(); }
 function sgTab(i) {
   SG.tab = i; for (let j = 0; j < 4; j++) document.getElementById("sgt" + j).hidden = j !== i; document.querySelectorAll("#sg .sgnv button").forEach((b, j) => b.classList.toggle("on", j === i));
   if (i === 0) { SG.last = performance.now(); sgNewRun(); cancelAnimationFrame(SG.raf); SG.raf = requestAnimationFrame(sgLoop); } else { cancelAnimationFrame(SG.raf); SG.raf = 0; if (sgSnd.eg) sgSnd.eg.gain.value = 0; }
@@ -213,6 +223,7 @@ function sgClick(e) {
   if (a === "close") return sgClose();
   if (a === "mute") { sgSnd.mute = !sgSnd.mute; if (sgSnd.eg && sgSnd.mute) sgSnd.eg.gain.value = 0; return sgTop(); }
   if (a === "tab") return sgTab(+v);
+  if (a === "again") { SG.dlgOn = 0; sgNewRun(); return; }
   if (a === "auto") { D.auto = !D.auto; sgSave(); sgAuto(); return; }
   if (a === "loc") { SG.loc = +v; sgChips(); sgNewRun(); return; }
   if (a === "press") return sgPress(+v);
