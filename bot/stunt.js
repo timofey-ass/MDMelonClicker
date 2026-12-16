@@ -62,7 +62,7 @@ const sgSlope = (L, x) => (sgH(L, x + 3) - sgH(L, x - 3)) / 6;
 // ---- заезд
 function sgNewRun() {
   const B = sgBike(), s = sgBS(), t = s.t;
-  SG.P = {B, L: SGLOC[SG.loc], x: 120, y: 200, vx: 0, vy: 0, a: 0, av: 0, air: 0, rot: 0, cg: [0, 0], was: false, wt: 0, acc: B.acc * (1 + .12 * t[0]), vm: B.vm * (1 + .04 * t[0]), k: 100 * (1 + .14 * t[1]), c: 12 + t[1] * 1.2, brk: 1.4 * B.br * (1 + .18 * t[2]), cr: 1.55 + .09 * t[3], lean: 0, dead: 0, dtm: 0, spark: [], combo: 0, ct: 0, dist: 0, earn: 0, scr: 0, wp: 0, pit: 0, rd: null, fl: []};
+  SG.P = {B, L: SGLOC[SG.loc], x: 120, y: 200, vx: 0, vy: 0, a: 0, av: 0, air: 0, rot: 0, cg: [0, 0], was: false, wt: 0, acc: B.acc * (1 + .12 * t[0]), vm: B.vm * (1 + .04 * t[0]), k: 100 * (1 + .14 * t[1]), c: 12 + t[1] * 1.2, brk: 1.4 * B.br * (1 + .18 * t[2]), cr: 1.85 + .09 * t[3], lean: 0, dead: 0, dtm: 0, spark: [], combo: 0, ct: 0, dist: 0, earn: 0, scr: 0, wp: 0, pit: 0, rd: null, fl: []};
   SG.crates = {}; SG.toasts = []; SG.P.y = sgH(SG.P.L, SG.P.x) - 40; SG.cy = SG.P.y - 150; SG.cache = {}; sgDlg(null);
 }
 function sgToast(t, c) { SG.toasts.push({t, c: c || "#fff", ttl: 2.2}); if (SG.toasts.length > 3) SG.toasts.shift(); }
@@ -100,12 +100,13 @@ function sgStep(dt) {
       let F = P.k * comp - P.c * vn + (comp > 15 ? 1800 * (comp - 15) : 0); if (F < 0) F = 0;
       fx += F * nx; fy += F * ny; tq += rx * F * ny - ry * F * nx;
       const tx = 1 / nl, ty = sl / nl;
-      if (w === 0 && th) { const Ft = P.acc * Math.max(0, 1 - Math.max(0, P.vx) / P.vm); fx += Ft * tx; fy += Ft * ty; tq += (rx * Ft * ty - (ry + 8) * Ft * tx); }
+      if (w === 0 && th) { const Ft = P.acc * Math.max(0, 1 - Math.max(0, P.vx) / P.vm); fx += Ft * tx; fy += Ft * ty; tq += (rx * Ft * ty - (ry + 8) * Ft * tx) * .3; }
       if (br) { const vt = P.vx * tx + P.vy * ty; const Fb = Math.max(-vt * 4 * P.brk, -520 * P.brk * Math.sign(vt)); const f = Math.abs(vt) < 8 ? -vt * 8 : Fb; fx += f * tx; fy += f * ty; }
       if (dead) { fx -= P.vx * .6; }
       fx -= P.vx * .05 * (th ? 0 : 1);
     }
     if (ln) tq += ln * (contacts[0] || contacts[1] ? 7000 : 5200);
+    if (!ln && !dead && SG.d.asst !== false) { const sl0 = sgSlope(L, P.x), tgt = Math.atan(sl0), dd = ((tgt - P.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI, onG = contacts[0] || contacts[1]; tq += onG ? dd * 7000 - P.av * 700 : dd * 1800 - P.av * 140; }
     const pit = -P.a; if (br && pit > .15 && (contacts[0] || contacts[1])) tq += 5200 * pit;
     P.vx += fx * h; P.vy += fy * h; P.av += tq / I * h; P.av *= 1 - (contacts[0] || contacts[1] ? 1.6 : .35) * h; P.x += P.vx * h; P.y += P.vy * h; P.a += P.av * h;
   }
@@ -118,12 +119,12 @@ function sgStep(dt) {
   else if (P.was) {
     const rot = P.rot, flips = Math.round(Math.abs(rot) / (Math.PI * 2)); let a = P.a; a = ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     P.a = a; const air = P.air; P.was = false; P.rot = 0; P.air = 0;
-    if (air > .18) { if (Math.abs(a) > 1.0) sgCrash("Неудачное приземление"); else { sgHap("medium"); const nm = flips ? (rot < 0 ? "Бэкфлип" : "Фронтфлип") + (flips > 1 ? " ×" + flips : "") : "Прыжок"; sgPay(60 + air * 110 + flips * 320 * (1 + .3 * (flips - 1)), nm); } }
+    if (air > .18) { if (Math.abs(a) > 1.25) sgCrash("Неудачное приземление"); else { sgHap("medium"); const nm = flips ? (rot < 0 ? "Бэкфлип" : "Фронтфлип") + (flips > 1 ? " ×" + flips : "") : "Прыжок"; sgPay(60 + air * 110 + flips * 320 * (1 + .3 * (flips - 1)), nm); } }
   }
   if (P.dead) return;
   const pit = -P.a, cs = P.cr; P.pit = pit;
-  if (gnd && (pit > cs || pit < -1.15)) sgCrash(pit > cs ? "Перевернул байк на спину! Жми тормоз (S), чтобы удержать." : "Перелетел через руль!");
-  const hx = P.x + Math.sin(P.a) * 36, hy = P.y - Math.cos(P.a) * 36; if (hy > sgH(L, hx) - 3) sgCrash("Переворот! Голова в асфальте.");
+  if (gnd && (pit > cs || pit < -1.4)) sgCrash(pit > cs ? "Перевернул байк на спину! Жми тормоз (S), чтобы удержать." : "Перелетел через руль!");
+  const hx = P.x + Math.sin(P.a) * 36, hy = P.y - Math.cos(P.a) * 36; if (hy > sgH(L, hx) + 4) sgCrash("Переворот! Голова в асфальте.");
   const wh = contacts[0] && !contacts[1] && pit > .3 && pit < .85; P.wh = wh;
   if (contacts[0] && !contacts[1] && pit > 1.1 && P.spark.length < 40 && Math.random() < .5) { P.scr += dt; for (let i = 0; i < 2; i++) P.spark.push({x: P.x - Math.cos(P.a) * 34 + Math.sin(P.a) * 10, y: P.y - Math.sin(P.a) * 34 + 14, vx: sgRnd(-90, 20), vy: sgRnd(-130, -20), t: sgRnd(.2, .5), c: "#ffd34a"}); if (P.scr > .35) { P.scr = 0; sgHap("soft"); } }
   if (wh) { P.wt += dt; P.wp += dt; if (P.wp > 1.2) { P.wp = 0; sgPay(35 + P.wt * 10, "Вилли " + P.wt.toFixed(0) + " с"); } } else if (P.wt > 0) { P.wt = 0; P.wp = 0; }
@@ -211,8 +212,8 @@ function sgOpen() {
 function sgKey(e) { if (!SG) return; if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault(); const dn = e.type === "keydown"; SG.keys[e.code] = dn; if (dn) sgSnd.init(); if (dn && e.code === "KeyR" && SG.tab === 0) sgNewRun(); }
 function sgClose() { if (!SG) return; cancelAnimationFrame(SG.raf); sgSave(); if (sgSnd.eg) sgSnd.eg.gain.value = 0; document.removeEventListener("keydown", sgKey); document.removeEventListener("keyup", sgKey); clearInterval(SG.spinT); const o = document.getElementById("sg"); if (o) o.remove(); SG = null; }
 function sgTop() { const m = document.getElementById("sgmo"); if (!m) return; m.textContent = sgFmt(SG.d.money); document.getElementById("sgrp").textContent = "★ " + SG.d.rep; document.getElementById("sgmu").style.opacity = sgSnd.mute ? .4 : 1; }
-function sgAuto() { const b = document.getElementById("sgau"); if (!b) return; b.textContent = "Авто-газ: " + (SG.d.auto ? "вкл" : "выкл"); b.className = SG.d.auto ? "on" : ""; document.getElementById("sggas").style.display = SG.d.auto ? "none" : ""; }
-function sgChips() { document.getElementById("sgch").innerHTML = SGLOC.map((l, i) => `<button data-s="loc:${i}" class="${i === SG.loc ? "on" : ""}">${l.n}</button>`).join("") + `<button data-s="auto:0" id="sgau"></button><button data-s="again:0">Заново (R)</button>`; sgAuto(); }
+function sgAuto() { const q = document.getElementById("sgas"); if (q) { q.textContent = "Баланс-помощь: " + (SG.d.asst !== false ? "вкл" : "выкл"); q.className = SG.d.asst !== false ? "on" : ""; } const b = document.getElementById("sgau"); if (!b) return; b.textContent = "Авто-газ: " + (SG.d.auto ? "вкл" : "выкл"); b.className = SG.d.auto ? "on" : ""; document.getElementById("sggas").style.display = SG.d.auto ? "none" : ""; }
+function sgChips() { document.getElementById("sgch").innerHTML = SGLOC.map((l, i) => `<button data-s="loc:${i}" class="${i === SG.loc ? "on" : ""}">${l.n}</button>`).join("") + `<button data-s="auto:0" id="sgau"></button><button data-s="asst:0" id="sgas"></button><button data-s="again:0">Заново (R)</button>`; sgAuto(); }
 function sgTab(i) {
   SG.tab = i; for (let j = 0; j < 4; j++) document.getElementById("sgt" + j).hidden = j !== i; document.querySelectorAll("#sg .sgnv button").forEach((b, j) => b.classList.toggle("on", j === i));
   if (i === 0) { SG.last = performance.now(); sgNewRun(); cancelAnimationFrame(SG.raf); SG.raf = requestAnimationFrame(sgLoop); } else { cancelAnimationFrame(SG.raf); SG.raf = 0; if (sgSnd.eg) sgSnd.eg.gain.value = 0; }
@@ -224,6 +225,7 @@ function sgClick(e) {
   if (a === "mute") { sgSnd.mute = !sgSnd.mute; if (sgSnd.eg && sgSnd.mute) sgSnd.eg.gain.value = 0; return sgTop(); }
   if (a === "tab") return sgTab(+v);
   if (a === "again") { SG.dlgOn = 0; sgNewRun(); return; }
+  if (a === "asst") { D.asst = D.asst === false; sgSave(); sgAuto(); return; }
   if (a === "auto") { D.auto = !D.auto; sgSave(); sgAuto(); return; }
   if (a === "loc") { SG.loc = +v; sgChips(); sgNewRun(); return; }
   if (a === "press") return sgPress(+v);

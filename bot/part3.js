@@ -1236,7 +1236,7 @@ tCasino = function () {
   if (!B) return h + `<div class="t2" style="text-align:center;margin:30px">Спускаюсь…</div></div>`;
   h += `<div class="card" style="padding:10px 16px;background:#1a0d12"><span class="t2 grow" style="margin:0">Баланс</span><b style="font-size:18px;display:flex;align-items:center;gap:6px">${ic("gem", 20)}${fmt(S.gems)}</b></div>`;
   h += B.offers.map(o => { const got = B.bought.includes(o.slot), can = S.gems >= o.price; return `<div class="card bmoffer"><div class="bmcat">${catEl(o.idx, 64, {})}</div><div class="grow"><div class="t1" style="font-size:16px">${ITEMS[o.idx][1]}</div><div class="rar${o.rar}" style="font-size:12px;font-weight:700">${RARS[o.rar][0]}</div><div class="t2" style="margin:2px 0 0;font-size:12px">${got ? "Продано" : "Цена " + ic("gem", 13) + " " + o.price}</div></div>${got ? `<div class="bmsold">✓</div>` : btn("Купить", "bmbuy", `data-s="${o.slot}"`, can ? "" : "dis")}</div>`; }).join("");
-  h += `<div class="t2" style="text-align:center;margin:12px;font-size:12px">Обновление через <b id="bmleft">${fmtT2(B.left - Math.floor((Date.now() - B.at) / 1000))}</b>. Платить надо кристаллами.</div>${bcCase()}</div>`;
+  h += `<div class="t2" style="text-align:center;margin:12px;font-size:12px">Обновление через <b id="bmleft">${fmtT2(B.left - Math.floor((Date.now() - B.at) / 1000))}</b>. Платить надо кристаллами.</div>${bcCase()}<div class="sec" style="margin-top:16px">Тайные игры</div>${dmCard()}${sgCard()}</div>`;
   return h;
 };
 const fmtT2 = s => { s = Math.max(0, s); return Math.floor(s / 3600) + ":" + String(Math.floor(s % 3600 / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); };
@@ -3137,7 +3137,7 @@ A.rules = function () {
   const sv = moreSub; moreSub = 1; const a = _tm(); moreSub = 2; let b = _tm(); moreSub = sv;
   const hero = icoHero(); b = b.replace(mback, "").replace(hero, "");
   const gc = tg && tg.initData ? `<div class="card col"><div class="t1" style="color:var(--pri)">Вход через Google</div><div class="t2" style="font-size:12px;margin:0">Привяжи Google, чтобы играть с ним в браузере с тем же прогрессом.</div>${btn("Получить код привязки", "glink", "", "o")}</div>` : "";
-  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + gc + dmCard() + sgCard() + `<div class="sec">Информация</div>` + b;
+  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + gc + `<div class="sec">Информация</div>` + b;
 }; }
 const _mnu2 = A.mnu; A.mnu = function (e) { if (e.dataset.k === "info") { e.dataset.k = "set"; } const r = _mnu2.apply(this, arguments); if (moreSub === 1) loanCheck(); return r; };
 
