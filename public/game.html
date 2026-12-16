@@ -1559,7 +1559,7 @@ const stuWait = async () => { while (window.__stuPend || Date.now() < window.__s
     setTimeout(close, tc); o.addEventListener("click", () => { vib(0); close(); });
   } catch (e) { window.__stuPend = false; document.body.classList.remove("stu"); }
 })();
-const MY_BUILD = "6cf74fea";
+const MY_BUILD = "e737f7e3";
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#17110d"); tg.setBackgroundColor("#17110d"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
 const $ = s => document.querySelector(s);
@@ -5696,7 +5696,7 @@ function dmOpen() {
     <button class="dmfire" id="dmfire"></button><button class="dmswap" id="dmswap">СМЕНА</button><div class="dmmsg" id="dmmsg"></div><div class="dmres" id="dmres"></div></div>`;
   document.body.appendChild(o);
   DM = {ls: "menu", code: "", role: "", opp: null, net: null, poll: 0, busy: false, game: false, bot: false, img: new Image(), over: false, keys: {}, raf: 0};
-  DM.img.src = "/cat.png"; dmLobby();
+  DM.img.src = "/cat.png"; DM.mel = new Image(); DM.mel.src = "/melon.png"; dmLobby();
   document.addEventListener("keydown", dmKey); document.addEventListener("keyup", dmKey);
 }
 const dmKey = e => { if (!DM) return; DM.keys[e.code] = e.type === "keydown"; if (e.type === "keydown" && e.code === "KeyQ") dmSwap(); };
@@ -5729,7 +5729,7 @@ function dmPollStart() { dmPollStop(); const ms = DM.game ? 150 : 900; DM.poll =
 function dmPollStop() { if (DM) { clearInterval(DM.poll); DM.poll = 0; } }
 async function dmPoll() {
   if (!DM || DM.busy || DM.bot || !DM.code) return; DM.busy = true; const code = DM.code;
-  const g = DM.game ? DM.g : null, s = g ? {x: +g.x.toFixed(2), y: +g.y.toFixed(2), a: +g.a.toFixed(2), hp: g.hp, w: g.w, f: g.fired, pp: g.P.map(p => p ? [p.cx, p.cy, p.nx, p.ny] : 0)} : null;
+  const g = DM.game ? DM.g : null, s = g ? {x: +g.x.toFixed(2), y: +g.y.toFixed(2), a: +g.a.toFixed(2), hp: g.hp, w: g.w, f: g.fired, fx: g.fx > 0 ? 1 : 0, pp: g.P.map(p => p ? [p.cx, p.cy, p.nx, p.ny] : 0)} : null;
   const ev = DM.out || []; DM.out = [];
   const r = await api("dm_poll", {code, s, ev}); if (!DM) return; DM.busy = false;
   if (r.gone) { dmPollStop(); DM.code = ""; DM.opp = null; if (DM.game) dmEndGame(); DM.ls = "menu"; dmLobby(); dmErr("Комната закрыта"); return; }
@@ -5745,7 +5745,7 @@ async function dmPoll() {
 // ---- игра
 const DMWN = ["ПЛАЗМА", "ПОРТАЛ", "ЗАЖИГАЛКА", "ГАЗ. БАЛОНЧИК"];
 const dmBest = () => { try { return +localStorage.getItem("md_dm_best") || 0; } catch (e) { return 0; } };
-function dmEn() { if (DM.bot) return DM.en; const p = DM.po || (DM.po = {pvp: 1, mh: 100, gas: 0, burn: 0, hit: 0}); p.x = DM.opx; p.y = DM.opy; p.hp = DM.ohp; return [p]; }
+function dmEn() { if (DM.bot) return DM.en; const p = DM.po || (DM.po = {pvp: 1, mh: 100, gas: 0, burn: 0, hit: 0}); p.x = DM.opx; p.y = DM.opy; p.hp = DM.ohp; const n = DM.net; if (n) { p.w = n.w | 0; if (n.f !== DM.lastF) { DM.lastF = n.f; p.fl = .3; } if (n.fx) p.fl = .15; } return [p]; }
 function dmBegin() {
   const L = document.getElementById("dml"), G = document.getElementById("dmg"); L.style.display = "none"; G.style.display = "block"; DM.game = true;
   const h = DM.role !== "g" || DM.bot;
@@ -5907,10 +5907,13 @@ function dmDraw() {
   for (const s of spr) {
     if (s.ty <= .15) continue; const sxm = W / 2 * (1 + s.tx / s.ty), lh = proj / s.ty;
     if (s.b) { const r = lh * (s.b.big ? .8 : .45) * (1.2 - s.b.t), cy = hh + lh * .1; c.globalAlpha = Math.min(1, s.b.t * 2.2); const gg = c.createRadialGradient(sxm, cy, 0, sxm, cy, r); gg.addColorStop(0, "#fff7c0"); gg.addColorStop(.5, "#ff9a2a"); gg.addColorStop(1, "rgba(255,60,0,0)"); c.fillStyle = gg; c.beginPath(); c.arc(sxm, cy, r, 0, 6.3); c.fill(); c.globalAlpha = 1; continue; }
-    const e = s.e, sh = lh * .85, sw = sh * (iw / ih), yb = hh + lh / 2, y = yb - sh, x0 = Math.floor(sxm - sw / 2), hit = e.hit > 0 || (e.pvp && DM.ohit > 0);
-    if (img.complete && iw > 1) for (let i = Math.max(0, x0); i < Math.min(W, x0 + sw); i++) if (DM.z[i] > s.ty) { c.drawImage(img, (i - x0) / sw * iw, 0, Math.max(1, iw / sw), ih, i, y, 1, sh); if (hit) { c.fillStyle = "rgba(255,40,40,.35)"; c.fillRect(i, y, 1, sh); } }
+    const e = s.e, mel = e.pvp && DM.mel && DM.mel.complete && DM.mel.naturalWidth > 1, im = mel ? DM.mel : img, fw = mel ? im.naturalWidth / 4 : iw, fh = mel ? im.naturalHeight : ih, fr = mel ? (DM.ohit > 0 ? 0 : (e.fl > 0 ? 1 : (e.hp < 35 ? 3 : 2))) : 0;
+    if (e.fl > 0) e.fl -= 1 / 60;
+    const sh = lh * (mel ? .8 : .85), sw = sh * (fw / fh), yb = hh + lh / 2, y = yb - sh, x0 = Math.floor(sxm - sw / 2), hit = e.hit > 0 || (e.pvp && DM.ohit > 0);
+    if (im.complete && im.naturalWidth > 1) for (let i = Math.max(0, x0); i < Math.min(W, x0 + sw); i++) if (DM.z[i] > s.ty) { c.drawImage(im, fr * fw + (i - x0) / sw * fw, 0, Math.max(1, fw / sw), fh, i, y, 1, sh); if (hit) { c.fillStyle = "rgba(255,40,40,.35)"; c.fillRect(i, y, 1, sh); } }
     if (e.gas > 0) { c.fillStyle = "rgba(120,255,140,.28)"; c.beginPath(); c.ellipse(sxm, y + sh * .55, sw * .42, sh * .5, 0, 0, 6.3); c.fill(); }
     if (e.burn > 0) { const t = performance.now() / 90; for (let j = 0; j < 4; j++) { c.fillStyle = j & 1 ? "rgba(255,210,60,.8)" : "rgba(255,110,20,.8)"; c.beginPath(); c.arc(sxm + Math.sin(t + j * 2) * sw * .25, y + sh * (.25 + .2 * j / 4) - Math.abs(Math.sin(t * .7 + j)) * sh * .15, Math.max(1.5, sh * .09), 0, 6.3); c.fill(); } }
+    if (e.pvp && s.ty < 14 && DM.z[Math.max(0, Math.min(W - 1, Math.round(sxm)))] > s.ty) { const u = sh / 90, wx = sxm + sw * .2, wy = y + sh * .66, w = e.w | 0; c.save(); c.translate(wx, wy); c.scale(u, u); dmWeaponIcon(c, w, e.fl > 0); c.restore(); }
     if (!e.pvp && s.ty < 12) { const bw = Math.max(10, sw * .6); c.fillStyle = "rgba(0,0,0,.55)"; c.fillRect(sxm - bw / 2, y - 5, bw, 3); c.fillStyle = e.hp / e.mh > .4 ? "#4cd964" : "#ff453a"; c.fillRect(sxm - bw / 2, y - 5, bw * Math.max(0, e.hp / e.mh), 3); }
   }
   // мини-карта
@@ -5926,6 +5929,13 @@ function dmDraw() {
   else if (g.w === 2) { c.fillStyle = "#b9c0c9"; c.fillRect(bx - 16, by - 52, 32, 52); c.fillStyle = "#8d96a1"; c.fillRect(bx - 16, by - 52, 32, 6); c.fillRect(bx - 16, by - 26, 32, 3); c.fillStyle = "#6f7782"; c.fillRect(bx - 7, by - 60, 14, 10); c.fillStyle = "#3c4048"; c.fillRect(bx - 3, by - 66, 6, 8); c.fillStyle = g.fx > 0 ? "#ffcf4a" : "rgba(255,160,40,.0)"; if (g.fx > 0) { c.beginPath(); c.ellipse(bx, by - 78, 6, 14, 0, 0, 6.3); c.fill(); } }
   else { c.fillStyle = "#d83a3a"; c.fillRect(bx - 18, by - 60, 36, 60); c.fillStyle = "#f2f2f2"; c.fillRect(bx - 18, by - 38, 36, 12); c.fillStyle = "#9aa3ad"; c.fillRect(bx - 18, by - 66, 36, 8); c.fillStyle = "#2a2d34"; c.fillRect(bx - 5, by - 76, 10, 12); c.fillStyle = "#888"; c.fillRect(bx - 2, by - 82, 4, 8); }
   if (g.hit > 0) { c.fillStyle = `rgba(200,0,0,${g.hit})`; c.fillRect(0, 0, W, H); }
+}
+
+function dmWeaponIcon(c, w, fire) {
+  if (w === 0) { c.fillStyle = "#2a2d34"; c.fillRect(-4, -8, 38, 14); c.fillStyle = "#555b66"; c.fillRect(-4, 4, 12, 14); c.fillStyle = "#c63030"; c.fillRect(30, -6, 8, 10); if (fire) { c.fillStyle = "#ffd36a"; c.beginPath(); c.arc(42, -1, 8, 0, 6.3); c.fill(); } }
+  else if (w === 1) { c.fillStyle = "#e7ecf2"; c.fillRect(-4, -8, 36, 14); c.fillStyle = "#9aa3ad"; c.fillRect(-4, 4, 12, 12); c.fillStyle = "#22a6ff"; c.beginPath(); c.arc(34, -1, 7, 0, 6.3); c.fill(); }
+  else if (w === 2) { c.fillStyle = "#b9c0c9"; c.fillRect(0, -8, 16, 24); c.fillStyle = "#8d96a1"; c.fillRect(0, -8, 16, 4); c.fillStyle = "#3c4048"; c.fillRect(5, -14, 6, 7); if (fire) { c.fillStyle = "#ff8a1f"; c.beginPath(); c.ellipse(8, -26, 8, 16, 0, 0, 6.3); c.fill(); c.fillStyle = "#ffe27a"; c.beginPath(); c.ellipse(8, -22, 4, 9, 0, 0, 6.3); c.fill(); } }
+  else { c.fillStyle = "#d83a3a"; c.fillRect(0, -10, 16, 28); c.fillStyle = "#f2f2f2"; c.fillRect(0, 0, 16, 6); c.fillStyle = "#9aa3ad"; c.fillRect(0, -12, 16, 4); c.fillStyle = "#2a2d34"; c.fillRect(5, -18, 6, 7); if (fire) { c.fillStyle = "rgba(160,255,170,.7)"; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(8 + i * 8, -22 - i * 6, 6 + i * 3, 0, 6.3); c.fill(); } } }
 }
 
 // ===== STUNT GARAGE =====
