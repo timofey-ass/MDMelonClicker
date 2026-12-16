@@ -59,7 +59,7 @@ async function init(db) {
   for (const c of ["cur REAL DEFAULT 0", "badges TEXT DEFAULT ''", "banned INTEGER DEFAULT 0", "seen INTEGER DEFAULT 0", "un TEXT DEFAULT ''", "banat INTEGER DEFAULT 0"]) { try { await db.prepare("ALTER TABLE users ADD COLUMN " + c).run(); } catch (e) {} }
   try { const f = await db.prepare("SELECT v FROM kv WHERE k='curfill'").first(); if (!f) { await db.prepare("UPDATE users SET cur=MAX(0,COALESCE(json_extract(state,'$.pts'),0)) WHERE state IS NOT NULL").run(); await db.prepare("INSERT OR REPLACE INTO kv (k,v) VALUES ('curfill','1')").run(); } } catch (e) {}
   try { await db.prepare("CREATE TABLE IF NOT EXISTS websess (tok TEXT PRIMARY KEY, uid INTEGER DEFAULT 0, name TEXT DEFAULT '', un TEXT DEFAULT '', sess TEXT DEFAULT '', claimed INTEGER DEFAULT 0, ts INTEGER)").run(); } catch (e) {}
-  try { await db.prepare("CREATE TABLE IF NOT EXISTS dmroom (code TEXT PRIMARY KEY, hid INTEGER, hn TEXT, gid INTEGER DEFAULT 0, gn TEXT DEFAULT '', hs TEXT DEFAULT '', gs TEXT DEFAULT '', he TEXT DEFAULT '[]', ge TEXT DEFAULT '[]', st INTEGER DEFAULT 0, ts INTEGER)").run(); } catch (e) {}
+  try { await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS dmr (code TEXT PRIMARY KEY, hid INTEGER, mode INTEGER DEFAULT 0, st INTEGER DEFAULT 0, t0 INTEGER DEFAULT 0, ts INTEGER)"), db.prepare("CREATE TABLE IF NOT EXISTS dmp (code TEXT, uid INTEGER, n TEXT, ord INTEGER DEFAULT 0, s TEXT DEFAULT '', ts INTEGER, PRIMARY KEY(code,uid))"), db.prepare("CREATE TABLE IF NOT EXISTS dmev (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, to_uid INTEGER, frm INTEGER, d TEXT, ts INTEGER)"), db.prepare("CREATE TABLE IF NOT EXISTS dmelo (uid INTEGER PRIMARY KEY, n TEXT, elo INTEGER DEFAULT 1000, w INTEGER DEFAULT 0, l INTEGER DEFAULT 0, cw INTEGER DEFAULT 0)")]); } catch (e) {}
   try { await db.prepare("CREATE TABLE IF NOT EXISTS gacct (sub TEXT PRIMARY KEY, uid INTEGER, name TEXT DEFAULT '')").run(); await db.prepare("CREATE TABLE IF NOT EXISTS glink (code TEXT PRIMARY KEY, uid INTEGER, name TEXT DEFAULT '', un TEXT DEFAULT '', ts INTEGER)").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE ucats ADD COLUMN bc INTEGER DEFAULT 0").run(); } catch (e) {}
   for (const c of ["ask INTEGER DEFAULT 0", "reward INTEGER DEFAULT 0"]) { try { await db.prepare("ALTER TABLE ucats ADD COLUMN " + c).run(); } catch (e) {} }
@@ -319,33 +319,67 @@ async function api(path, req, env) {
   const id = user.id, name = uname(user); let b = {}; try { b = await req.json(); } catch (e) {}
   if (path.startsWith("dm_")) {
     const tn = Math.floor(Date.now() / 1000), cd = String(b.code || "").replace(/\D/g, "").slice(0, 4), nm = String(name).slice(0, 24);
+    const eloOf = async uid => (await db.prepare("SELECT * FROM dmelo WHERE uid=?").bind(uid).first()) || {uid, elo: 1000, w: 0, l: 0, cw: 0};
+    if (path === "dm_top") {
+      const top = (await db.prepare("SELECT uid,n,elo,w,l,cw FROM dmelo ORDER BY elo DESC LIMIT 15").all()).results || [], me = await eloOf(id);
+      const rk = ((await db.prepare("SELECT COUNT(*) c FROM dmelo WHERE elo>?").bind(me.elo).first()) || {c: 0}).c + 1;
+      return J({top: top.map(r => ({id: r.uid, n: r.n, elo: r.elo, w: r.w, l: r.l})), me: {elo: me.elo, w: me.w, l: me.l, cw: me.cw, rank: rk}});
+    }
     if (path === "dm_make") {
-      await db.prepare("DELETE FROM dmroom WHERE ts<? OR hid=?").bind(tn - 1800, id).run();
-      for (let k = 0; k < 8; k++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const ex = await db.prepare("SELECT code FROM dmroom WHERE code=?").bind(c).first(); if (ex) continue; await db.prepare("INSERT INTO dmroom (code,hid,hn,ts) VALUES (?,?,?,?)").bind(c, id, nm, tn).run(); return J({code: c}); }
+      const mode = Math.max(0, Math.min(2, Number(b.mode) | 0));
+      const old = (await db.prepare("SELECT code FROM dmr WHERE ts<? OR hid=?").bind(tn - 1800, id).all()).results || [];
+      for (const o of old) await db.batch([db.prepare("DELETE FROM dmr WHERE code=?").bind(o.code), db.prepare("DELETE FROM dmp WHERE code=?").bind(o.code), db.prepare("DELETE FROM dmev WHERE code=?").bind(o.code)]);
+      for (let k = 0; k < 8; k++) { const c = String(1000 + Math.floor(Math.random() * 9000)); const ex = await db.prepare("SELECT code FROM dmr WHERE code=?").bind(c).first(); if (ex) continue; await db.batch([db.prepare("INSERT INTO dmr (code,hid,mode,ts) VALUES (?,?,?,?)").bind(c, id, mode, tn), db.prepare("INSERT INTO dmp (code,uid,n,ord,ts) VALUES (?,?,?,0,?)").bind(c, id, nm, tn)]); return J({code: c, mode}); }
       return J({error: "Не вышло создать комнату"});
     }
-    const r = cd ? await db.prepare("SELECT * FROM dmroom WHERE code=?").bind(cd).first() : null;
+    const r = cd ? await db.prepare("SELECT * FROM dmr WHERE code=?").bind(cd).first() : null;
     if (path === "dm_join") {
       if (!r) return J({error: "Комнаты с таким кодом нет"});
-      if (r.hid === id) return J({error: "Это твоя комната"});
-      if (r.gid && r.gid !== id) return J({error: "В комнате уже двое"});
-      await db.prepare("UPDATE dmroom SET gid=?,gn=?,ts=? WHERE code=?").bind(id, nm, tn, cd).run();
-      return J({ok: true, host: r.hn});
+      const mem = (await db.prepare("SELECT uid FROM dmp WHERE code=? ORDER BY ord").bind(cd).all()).results || [];
+      if (mem.some(m => m.uid === id)) return J({ok: true, mode: r.mode});
+      if (r.st === 1) return J({error: "Бой уже идёт"});
+      if (mem.length >= (r.mode === 2 ? 3 : 2)) return J({error: "В комнате нет мест"});
+      await db.batch([db.prepare("INSERT INTO dmp (code,uid,n,ord,ts) VALUES (?,?,?,?,?)").bind(cd, id, nm, mem.length, tn), db.prepare("UPDATE dmr SET ts=? WHERE code=?").bind(tn, cd)]);
+      return J({ok: true, mode: r.mode});
     }
     if (!r) return J({error: "Комната закрыта", gone: 1});
-    const host = r.hid === id, guest = r.gid === id; if (!host && !guest) return J({error: "Ты не в этой комнате", gone: 1});
-    if (path === "dm_leave") { if (host) await db.prepare("DELETE FROM dmroom WHERE code=?").bind(cd).run(); else await db.prepare("UPDATE dmroom SET gid=0,gn='',gs='',ge='[]',st=0 WHERE code=?").bind(cd).run(); return J({ok: true}); }
-    if (path === "dm_start") { if (!host || !r.gid) return J({error: "Нужен второй игрок"}); await db.prepare("UPDATE dmroom SET st=1,hs='',gs='',he='[]',ge='[]',ts=? WHERE code=?").bind(tn, cd).run(); return J({ok: true}); }
-    if (path === "dm_end") { if (host) await db.prepare("UPDATE dmroom SET st=0 WHERE code=?").bind(cd).run(); return J({ok: true}); }
+    const me = await db.prepare("SELECT uid FROM dmp WHERE code=? AND uid=?").bind(cd, id).first(); if (!me) return J({error: "Ты не в этой комнате", gone: 1});
+    const host = r.hid === id;
+    if (path === "dm_leave") {
+      if (host) await db.batch([db.prepare("DELETE FROM dmr WHERE code=?").bind(cd), db.prepare("DELETE FROM dmp WHERE code=?").bind(cd), db.prepare("DELETE FROM dmev WHERE code=?").bind(cd)]);
+      else await db.batch([db.prepare("DELETE FROM dmp WHERE code=? AND uid=?").bind(cd, id), db.prepare("UPDATE dmr SET st=0 WHERE code=? AND ?=1").bind(cd, r.mode === 0 ? 1 : 0)]);
+      return J({ok: true});
+    }
+    if (path === "dm_start") {
+      if (!host) return J({error: "Начинает хост"});
+      const n = ((await db.prepare("SELECT COUNT(*) c FROM dmp WHERE code=?").bind(cd).first()) || {c: 0}).c;
+      if (n < 2) return J({error: "Нужен второй игрок"});
+      if (r.mode === 2 && n < 3) return J({error: "Для боя втроём нужны трое"});
+      await db.batch([db.prepare("UPDATE dmr SET st=1,t0=?,ts=? WHERE code=?").bind(tn, tn, cd), db.prepare("UPDATE dmp SET s='' WHERE code=?").bind(cd), db.prepare("DELETE FROM dmev WHERE code=?").bind(cd)]);
+      return J({ok: true});
+    }
+    if (path === "dm_end") { if (host) await db.prepare("UPDATE dmr SET st=0 WHERE code=?").bind(cd).run(); return J({ok: true}); }
+    if (path === "dm_result") {
+      const mem = (await db.prepare("SELECT uid,n FROM dmp WHERE code=?").bind(cd).all()).results || [];
+      const rank = Array.isArray(b.rank) ? b.rank.map(Number) : [], ids = mem.map(m => m.uid);
+      if (r.mode !== 1 && (rank.length !== ids.length || new Set(rank).size !== rank.length || !rank.every(u => ids.includes(u)))) return J({error: "bad rank"});
+      const upd = await db.prepare("UPDATE dmr SET st=0 WHERE code=? AND st=1").bind(cd).run(); if (upd.meta.changes !== 1) return J({ok: true, dup: 1});
+      if (r.mode === 1) { if (host) { const w = Math.max(0, Math.min(500, Number(b.wave) | 0)); for (const m of mem) { const e = await eloOf(m.uid); await db.prepare("INSERT INTO dmelo (uid,n,cw) VALUES (?,?,?) ON CONFLICT(uid) DO UPDATE SET n=excluded.n, cw=MAX(cw, excluded.cw)").bind(m.uid, m.n, w).run(); } } return J({ok: true}); }
+      if (tn - (r.t0 || 0) < 8) return J({ok: true, short: 1});
+      const R = {}; for (const u of rank) R[u] = (await eloOf(u)).elo; const d = {}; for (const u of rank) d[u] = 0; const K = 32 / (rank.length - 1);
+      for (let i = 0; i < rank.length; i++) for (let j = i + 1; j < rank.length; j++) { const ex = 1 / (1 + Math.pow(10, (R[rank[j]] - R[rank[i]]) / 400)), dl = K * (1 - ex); d[rank[i]] += dl; d[rank[j]] -= dl; }
+      for (let i = 0; i < rank.length; i++) { const u = rank[i], nn = mem.find(m => m.uid === u).n, dd = Math.round(d[u]); d[u] = dd; await db.prepare("INSERT INTO dmelo (uid,n,elo,w,l) VALUES (?,?,?,?,?) ON CONFLICT(uid) DO UPDATE SET n=excluded.n, elo=MAX(100, elo+?), w=w+?, l=l+?").bind(u, nn, Math.max(100, 1000 + dd), i === 0 ? 1 : 0, i === 0 ? 0 : 1, dd, i === 0 ? 1 : 0, i === 0 ? 0 : 1).run(); }
+      return J({ok: true, d});
+    }
     if (path === "dm_poll") {
-      const s = b.s ? JSON.stringify(b.s).slice(0, 1200) : "", evs = Array.isArray(b.ev) ? b.ev.slice(0, 12) : [];
-      const inbox = (() => { try { return JSON.parse(host ? r.he : r.ge) || []; } catch (e) { return []; } })();
-      let oin = []; try { oin = JSON.parse(host ? r.ge : r.he) || []; } catch (e) {}
-      if (evs.length) oin = oin.concat(evs).slice(-40);
-      if (host) await db.prepare("UPDATE dmroom SET " + (s ? "hs=?," : "") + "ge=?,he='[]',ts=? WHERE code=?").bind(...(s ? [s] : []), JSON.stringify(oin), tn, cd).run();
-      else await db.prepare("UPDATE dmroom SET " + (s ? "gs=?," : "") + "he=?,ge='[]',ts=? WHERE code=?").bind(...(s ? [s] : []), JSON.stringify(oin), tn, cd).run();
-      let os = null; try { os = JSON.parse(host ? r.gs : r.hs); } catch (e) {}
-      return J({st: r.st, role: host ? "h" : "g", opp: (host ? r.gid : r.hid) ? {id: host ? r.gid : r.hid, n: host ? r.gn : r.hn} : null, os, ev: inbox});
+      const s = b.s ? JSON.stringify(b.s).slice(0, 3200) : "", evs = Array.isArray(b.ev) ? b.ev.slice(0, 16) : [], c = Math.max(0, Number(b.c) | 0);
+      const mem = (await db.prepare("SELECT p.uid,p.n,p.ord,p.s,COALESCE(e.elo,1000) elo FROM dmp p LEFT JOIN dmelo e ON e.uid=p.uid WHERE p.code=? ORDER BY p.ord").bind(cd).all()).results || [];
+      const st = [s ? db.prepare("UPDATE dmp SET s=?,ts=? WHERE code=? AND uid=?").bind(s, tn, cd, id) : db.prepare("UPDATE dmp SET ts=? WHERE code=? AND uid=?").bind(tn, cd, id), db.prepare("UPDATE dmr SET ts=? WHERE code=?").bind(tn, cd)];
+      for (const e of evs) { const dd = JSON.stringify(e.d || {}).slice(0, 400), to = Number(e.to) || 0; for (const m of mem) if (m.uid !== id && (!to || to === m.uid)) st.push(db.prepare("INSERT INTO dmev (code,to_uid,frm,d,ts) VALUES (?,?,?,?,?)").bind(cd, m.uid, id, dd, tn)); }
+      if (Math.random() < .03) st.push(db.prepare("DELETE FROM dmev WHERE ts<?").bind(tn - 120));
+      await db.batch(st);
+      const evr = ((await db.prepare("SELECT id,frm,d FROM dmev WHERE code=? AND to_uid=? AND id>? ORDER BY id LIMIT 60").bind(cd, id, c).all()).results || []), pr = (x) => { try { return JSON.parse(x); } catch (e) { return null; } };
+      return J({st: r.st, mode: r.mode, host: r.hid, me: id, pl: mem.map(m => ({id: m.uid, n: m.n, elo: m.elo, s: m.uid === id ? null : pr(m.s)})), ev: evr.map(e => ({f: e.frm, d: pr(e.d)})), c: evr.length ? evr[evr.length - 1].id : c});
     }
     return J({error: "?"});
   }

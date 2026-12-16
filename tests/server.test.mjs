@@ -762,23 +762,37 @@ test("google: без настройки отказ, код привязки вы
   assert.ok((await call(A, "google_link")).error);
 });
 
-test("дум: комната на двоих — код, вход, старт, обмен состоянием и событиями", async () => {
-  const { call } = await makeEnv();
-  await call(A, "auth"); await call(B, "auth");
-  const m = await call(A, "dm_make"); assert.match(m.code, /^\d{4}$/);
+test("дум: комнаты на двоих и втроём, события, ЭЛО", async () => {
+  const { call, sq } = await makeEnv();
+  await call(A, "auth"); await call(B, "auth"); await call(U(1003), "auth");
+  const m = await call(A, "dm_make", { mode: 0 }); assert.match(m.code, /^\d{4}$/);
   assert.ok((await call(B, "dm_join", { code: "0000" })).error);
   assert.ok((await call(B, "dm_join", { code: m.code })).ok);
   assert.ok((await call(U(1003), "dm_join", { code: m.code })).error);
   assert.ok((await call(B, "dm_start", { code: m.code })).error);
-  const p0 = await call(A, "dm_poll", { code: m.code }); assert.equal(p0.role, "h"); assert.equal(p0.opp.id, 1002);
+  const p0 = await call(A, "dm_poll", { code: m.code }); assert.equal(p0.pl.length, 2); assert.equal(p0.host, 1001);
   assert.ok((await call(A, "dm_start", { code: m.code })).ok);
-  const g1 = await call(B, "dm_poll", { code: m.code, s: { x: 14.5, y: 14.5, a: 1, hp: 100 }, ev: [{ t: "d", d: 14 }] });
+  const g1 = await call(B, "dm_poll", { code: m.code, s: { x: 14.5, hp: 100 }, ev: [{ to: 0, d: { t: "d", d: 14 } }] });
   assert.equal(g1.st, 1);
-  const h1 = await call(A, "dm_poll", { code: m.code, s: { x: 1.5, y: 1.5, a: 0, hp: 100 } });
-  assert.equal(h1.os.x, 14.5); assert.equal(h1.ev.length, 1); assert.equal(h1.ev[0].d, 14);
-  const h2 = await call(A, "dm_poll", { code: m.code }); assert.equal(h2.ev.length, 0);
-  const g2 = await call(B, "dm_poll", { code: m.code }); assert.equal(g2.os.x, 1.5);
+  const h1 = await call(A, "dm_poll", { code: m.code, s: { x: 1.5, hp: 100 } });
+  assert.equal(h1.pl.find(p => p.id === 1002).s.x, 14.5); assert.equal(h1.ev.length, 1); assert.equal(h1.ev[0].d.d, 14); assert.equal(h1.ev[0].f, 1002);
+  const h2 = await call(A, "dm_poll", { code: m.code, c: h1.c }); assert.equal(h2.ev.length, 0);
   assert.ok((await call(U(1003), "dm_poll", { code: m.code })).gone);
+  // ЭЛО: победитель — хост (слишком быстрый бой не считается)
+  assert.ok((await call(A, "dm_result", { code: m.code, rank: [1001, 1002] })).short);
   await call(A, "dm_leave", { code: m.code });
   assert.ok((await call(B, "dm_poll", { code: m.code })).gone);
+  // втроём
+  const f = await call(A, "dm_make", { mode: 2 }); await call(B, "dm_join", { code: f.code });
+  assert.match((await call(A, "dm_start", { code: f.code })).error, /трое/);
+  assert.ok((await call(U(1003), "dm_join", { code: f.code })).ok);
+  assert.ok((await call(A, "dm_start", { code: f.code })).ok);
+  const ev = await call(B, "dm_poll", { code: f.code, ev: [{ to: 1003, d: { t: "d", d: 5 } }] });
+  assert.equal((await call(A, "dm_poll", { code: f.code })).ev.length, 0);
+  assert.equal((await call(U(1003), "dm_poll", { code: f.code })).ev.length, 1);
+  assert.ok((await call(A, "dm_result", { code: f.code, rank: [1001, 1002] })).error);
+  sq.prepare("UPDATE dmr SET t0=1 WHERE code=?").run(f.code);
+  const rs = await call(U(1003), "dm_result", { code: f.code, rank: [1003, 1001, 1002] }); assert.ok(rs.ok && rs.d[1003] > 0 && rs.d[1002] < 0 && rs.d[1003] + rs.d[1001] + rs.d[1002] === 0 || Math.abs(rs.d[1003] + rs.d[1001] + rs.d[1002]) <= 1);
+  assert.ok((await call(A, "dm_result", { code: f.code, rank: [1001, 1002, 1003] })).dup);
+  const top = await call(A, "dm_top", {}); assert.equal(top.top[0].id, 1003); assert.ok(top.top[0].elo > 1000); assert.equal(top.me.rank, 2);
 });
