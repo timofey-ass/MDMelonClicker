@@ -19,7 +19,7 @@ const SGLT = "АВЕКМНОРСТУХ", SGBL = ["А 777 АА", "В 001 ОР", "
 const sgSave = () => { try { localStorage.setItem("md_sg", JSON.stringify(SG.d)); } catch (e) {} };
 function sgLoad() {
   let d = null; try { d = JSON.parse(localStorage.getItem("md_sg")); } catch (e) {}
-  if (!d || !d.bikes) d = {money: 1500, rep: 0, bike: "bmx", bikes: {bmx: {t: [0, 0, 0, 0], pl: null}}, plates: [], uid: 1, best: 0};
+  if (!d || !d.bikes) d = {auto: ('ontouchstart' in window), money: 1500, rep: 0, bike: "bmx", bikes: {bmx: {t: [0, 0, 0, 0], pl: null}}, plates: [], uid: 1, best: 0};
   return d;
 }
 const sgBike = () => SGB.find(b => b.id === SG.d.bike), sgBS = () => SG.d.bikes[SG.d.bike];
@@ -78,7 +78,7 @@ function sgCrash(why) {
 function sgStep(dt) {
   const P = SG.P, B = P.B, L = P.L, k = SG.keys, R = 14, Lr = 22, WB = 62, g = 900, I = 1500;
   if (P.dead) { P.dead -= dt; if (P.dead <= 0) { const x = Math.max(120, P.x - 40); const t = sgNewRun({x}); SG.P.dist = 0; } return; }
-  const th = (k.KeyW || k.ArrowUp || SG.t.gas) ? 1 : 0, br = (k.KeyS || k.ArrowDown || SG.t.brk) ? 1 : 0, ln = ((k.KeyD || k.ArrowRight || SG.t.fwd) ? 1 : 0) - ((k.KeyA || k.ArrowLeft || SG.t.back) ? 1 : 0);
+  const th = (k.KeyW || k.ArrowUp || SG.t.gas || SG.d.auto) ? 1 : 0, br = (k.KeyS || k.ArrowDown || SG.t.brk) ? 1 : 0, ln = ((k.KeyD || k.ArrowRight || SG.t.fwd) ? 1 : 0) - ((k.KeyA || k.ArrowLeft || SG.t.back) ? 1 : 0);
   if ((k.Space || SG.t.jmp) && P.cg[0] + P.cg[1] > 0 && !P.jl) { P.vy -= 360; P.jl = .3; sgSnd.jump(); }
   if (P.jl > 0) P.jl -= dt;
   P.lean += (ln - P.lean) * Math.min(1, dt * 10);
@@ -186,8 +186,8 @@ function sgOpen() {
   if (document.getElementById("sg")) return; SG = {d: null, tab: 0, loc: 0, keys: {}, t: {}, toasts: [], crates: {}, raf: 0, run: 1, W: 420, H: 300, rl: null, deal: null};
   SG.d = sgLoad(); const o = document.createElement("div"); o.id = "sg"; o.setAttribute("data-nt", "1");
   o.innerHTML = `<div class="sgh"><div class="sgttl">STUNT GARAGE</div><div class="sgmo"><b id="sgmo"></b><span id="sgrp"></span></div><button class="sgib" data-s="mute" id="sgmu">${ic("bolt", 18)}</button><button class="sgib" data-s="close">${ic("close", 18)}</button></div>
-  <div class="sgbd"><div id="sgt0" class="sgp"><div class="sgch" id="sgch"></div><div class="sgcw"><canvas id="sgcv" width="420" height="300"></canvas></div>
-    <div class="sgtc"><div class="sgtl"><button data-t="back">◄</button><button data-t="fwd">►</button></div><div class="sgtr"><button data-t="brk" class="b">ТОРМОЗ</button><button data-t="jmp" class="j">ПРЫЖОК</button><button data-t="gas" class="g">ГАЗ</button></div></div>
+  <div class="sgbd"><div id="sgt0" class="sgp"><div class="sgch" id="sgch"></div><div class="sgch"><button data-s="auto:0" id="sgau"></button></div><div class="sgcw"><canvas id="sgcv" width="420" height="300"></canvas></div>
+    <div class="sgtc"><div class="sgtl"><button data-t="back">↺<small>назад</small></button><button data-t="fwd">↻<small>вперёд</small></button></div><div class="sgtr"><button data-t="brk" class="b">ТОРМОЗ</button><button data-t="jmp" class="j">ПРЫЖОК</button><button data-t="gas" class="g" id="sggas">ГАЗ</button></div></div>
     <div class="sgtip">W/↑ газ · S/↓ тормоз и спасение вилли · A/D наклон · Space прыжок · R рестарт</div></div>
   <div id="sgt1" class="sgp" hidden></div><div id="sgt2" class="sgp" hidden></div><div id="sgt3" class="sgp" hidden></div></div>
   <div class="sgnv">${["Заезд:bolt", "Номера:star", "Гараж:tune", "Барахолка:gem"].map((t, i) => `<button data-s="tab:${i}" class="${i ? "" : "on"}">${ic(t.split(":")[1], 20)}<span>${t.split(":")[0]}</span></button>`).join("")}</div>`;
@@ -201,7 +201,8 @@ function sgOpen() {
 function sgKey(e) { if (!SG) return; if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault(); const dn = e.type === "keydown"; SG.keys[e.code] = dn; if (dn) sgSnd.init(); if (dn && e.code === "KeyR" && SG.tab === 0) sgNewRun(); }
 function sgClose() { if (!SG) return; cancelAnimationFrame(SG.raf); sgSave(); if (sgSnd.eg) sgSnd.eg.gain.value = 0; document.removeEventListener("keydown", sgKey); document.removeEventListener("keyup", sgKey); clearInterval(SG.spinT); const o = document.getElementById("sg"); if (o) o.remove(); SG = null; }
 function sgTop() { const m = document.getElementById("sgmo"); if (!m) return; m.textContent = sgFmt(SG.d.money); document.getElementById("sgrp").textContent = "★ " + SG.d.rep; document.getElementById("sgmu").style.opacity = sgSnd.mute ? .4 : 1; }
-function sgChips() { document.getElementById("sgch").innerHTML = SGLOC.map((l, i) => `<button data-s="loc:${i}" class="${i === SG.loc ? "on" : ""}">${l.n}</button>`).join(""); }
+function sgAuto() { const b = document.getElementById("sgau"); if (!b) return; b.textContent = "Авто-газ: " + (SG.d.auto ? "вкл" : "выкл"); b.className = SG.d.auto ? "on" : ""; document.getElementById("sggas").style.display = SG.d.auto ? "none" : ""; }
+function sgChips() { sgAuto(); document.getElementById("sgch").innerHTML = SGLOC.map((l, i) => `<button data-s="loc:${i}" class="${i === SG.loc ? "on" : ""}">${l.n}</button>`).join(""); }
 function sgTab(i) {
   SG.tab = i; for (let j = 0; j < 4; j++) document.getElementById("sgt" + j).hidden = j !== i; document.querySelectorAll("#sg .sgnv button").forEach((b, j) => b.classList.toggle("on", j === i));
   if (i === 0) { SG.last = performance.now(); sgNewRun(); cancelAnimationFrame(SG.raf); SG.raf = requestAnimationFrame(sgLoop); } else { cancelAnimationFrame(SG.raf); SG.raf = 0; if (sgSnd.eg) sgSnd.eg.gain.value = 0; }
@@ -212,6 +213,7 @@ function sgClick(e) {
   if (a === "close") return sgClose();
   if (a === "mute") { sgSnd.mute = !sgSnd.mute; if (sgSnd.eg && sgSnd.mute) sgSnd.eg.gain.value = 0; return sgTop(); }
   if (a === "tab") return sgTab(+v);
+  if (a === "auto") { D.auto = !D.auto; sgSave(); sgAuto(); return; }
   if (a === "loc") { SG.loc = +v; sgChips(); sgNewRun(); return; }
   if (a === "press") return sgPress(+v);
   if (a === "equip") { const s = sgBS(); s.pl = +v; sgSave(); sgR1(); return; }

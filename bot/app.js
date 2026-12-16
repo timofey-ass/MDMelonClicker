@@ -49,7 +49,7 @@ function hap(k, kind) {
     if (!LS("hap", 1)) return; const t = performance.now(); if (t - _hapT < 45) return; _hapT = t;
     const H = tg && tg.initData && tg.HapticFeedback;
     if (H) { if (k === "ok") H.notificationOccurred("success"); else if (k === "err") H.notificationOccurred("error"); else if (k === "sel") H.selectionChanged(); else H.impactOccurred(k || "light"); }
-    else if (navigator.vibrate) navigator.vibrate(k === "ok" ? [12, 40, 18] : k === "err" ? [30, 50, 30] : k === "heavy" ? 30 : k === "rigid" ? 24 : k === "medium" ? 18 : k === "soft" ? 12 : k === "sel" ? 10 : 14);
+    else if (navigator.vibrate) navigator.vibrate(k === "ok" ? [4, 40, 6] : k === "err" ? [9, 50, 9] : k === "heavy" ? 10 : k === "rigid" ? 7 : k === "medium" ? 6 : k === "soft" ? 2 : k === "sel" ? 2 : 3);
   } catch (e) {}
 }
 function LS(k, d) { try { const v = localStorage.getItem("md_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -498,7 +498,7 @@ async function boot() {
   if (Object.keys(S.inv || {}).some(k => +k >= ITEMS.length)) { try { await loadUcats(); } catch (e) {} S = fixState(r.state || defState()); }
   rev = r.rev || 0; snap = cloneInv(); dirty = !r.state; checkAch();
   step(88, "Готовлю котов…");
-  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); { const ap = $("#app"); if (ap) { ap.classList.add("epic"); window.__epN = 0; setTimeout(() => ap.classList.remove("epic"), 1700); try { if (navigator.vibrate) navigator.vibrate([30, 40, 70]); if (tg && tg.HapticFeedback && LS("hap", 1)) tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} } } setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
+  setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); { const ap = $("#app"); if (ap) { ap.classList.add("epic"); window.__epN = 0; setTimeout(() => ap.classList.remove("epic"), 1700); try { if (navigator.vibrate) navigator.vibrate([6, 40, 10]); if (tg && tg.HapticFeedback && LS("hap", 1)) tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} } } setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
 }
 // ============ PART 2: порт геймплея и эффектов плагина ============
 const CHANGES = D.CHANGES, TIPS = D.TIPS;
