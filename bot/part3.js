@@ -3137,7 +3137,7 @@ A.rules = function () {
   const sv = moreSub; moreSub = 1; const a = _tm(); moreSub = 2; let b = _tm(); moreSub = sv;
   const hero = icoHero(); b = b.replace(mback, "").replace(hero, "");
   const gc = tg && tg.initData ? `<div class="card col"><div class="t1" style="color:var(--pri)">Вход через Google</div><div class="t2" style="font-size:12px;margin:0">Привяжи Google, чтобы играть с ним в браузере с тем же прогрессом.</div>${btn("Получить код привязки", "glink", "", "o")}</div>` : "";
-  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + gc + dmCard() + `<div class="sec">Информация</div>` + b;
+  return (a.startsWith(mback) ? mback + hero + a.slice(mback.length) : hero + a) + gc + dmCard() + sgCard() + `<div class="sec">Информация</div>` + b;
 }; }
 const _mnu2 = A.mnu; A.mnu = function (e) { if (e.dataset.k === "info") { e.dataset.k = "set"; } const r = _mnu2.apply(this, arguments); if (moreSub === 1) loanCheck(); return r; };
 
@@ -3167,3 +3167,4 @@ liteApply(); setTimeout(liteProbe, 3500); setInterval(() => { if (!liteAuto) lit
 }
 
 /*DM*/
+/*SG*/
