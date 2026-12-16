@@ -24,7 +24,7 @@ function dmCast(px, py, dx, dy) {
 function dmMove(o, dx, dy) { const r = .24; if (!dmSolid(o.x + dx + Math.sign(dx) * r, o.y - r) && !dmSolid(o.x + dx + Math.sign(dx) * r, o.y + r)) o.x += dx; if (!dmSolid(o.x - r, o.y + dy + Math.sign(dy) * r) && !dmSolid(o.x + r, o.y + dy + Math.sign(dy) * r)) o.y += dy; }
 
 function dmCard() {
-  return `<div class="card col dmc" data-nt="1"><div style="display:flex;align-items:center;gap:12px"><img src="/soul.png" alt="" class="dmci"><div class="grow"><div class="t1" style="color:var(--pri);letter-spacing:.06em">DOOMSEEK</div><div class="t2" style="font-size:12px;margin:0">Тайная игра на двоих</div></div></div><button class="dmred" data-a="dmplay">Играть</button></div>`;
+  gdemoKick(); return `<div class="card col dmc" data-nt="1"><div class="gdemo"><canvas data-demo="dm" width="300" height="120"></canvas><span>ДЕМО</span></div><div style="display:flex;align-items:center;gap:12px"><img src="/soul.png" alt="" class="dmci"><div class="grow"><div class="t1" style="color:var(--pri);letter-spacing:.06em">DOOMSEEK</div><div class="t2" style="font-size:12px;margin:0">Тайная игра на двоих</div></div></div><button class="dmred" data-a="dmplay">Играть</button></div>`;
 }
 A.dmplay = function () { dmOpen(); };
 

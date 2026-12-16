@@ -62,7 +62,7 @@ const sgSlope = (L, x) => (sgH(L, x + 3) - sgH(L, x - 3)) / 6;
 // ---- заезд
 function sgNewRun() {
   const B = sgBike(), s = sgBS(), t = s.t;
-  SG.P = {B, L: SGLOC[SG.loc], x: 120, y: 200, vx: 0, vy: 0, a: 0, av: 0, air: 0, rot: 0, cg: [0, 0], was: false, wt: 0, acc: B.acc * (1 + .12 * t[0]), vm: B.vm * (1 + .04 * t[0]), k: 100 * (1 + .14 * t[1]), c: 12 + t[1] * 1.2, brk: 1.4 * B.br * (1 + .18 * t[2]), cr: 1.85 + .09 * t[3], lean: 0, dead: 0, dtm: 0, spark: [], combo: 0, ct: 0, dist: 0, earn: 0, scr: 0, wp: 0, pit: 0, rd: null, fl: []};
+  SG.P = {B, L: SGLOC[SG.loc], x: 120, y: 200, vx: 0, vy: 0, a: 0, av: 0, air: 0, rot: 0, cg: [0, 0], was: false, wt: 0, acc: B.acc * (1 + .12 * t[0]), vm: B.vm * (1 + .04 * t[0]), k: 100 * (1 + .14 * t[1]), c: 12 + t[1] * 1.2, brk: 1.4 * B.br * (1 + .18 * t[2]), cr: 1.3 + .09 * t[3], lean: 0, dead: 0, dtm: 0, spark: [], combo: 0, ct: 0, dist: 0, earn: 0, scr: 0, wp: 0, pit: 0, rd: null, fl: []};
   SG.crates = {}; SG.toasts = []; SG.P.y = sgH(SG.P.L, SG.P.x) - 40; SG.cy = SG.P.y - 150; SG.cache = {}; sgDlg(null);
 }
 function sgToast(t, c) { SG.toasts.push({t, c: c || "#fff", ttl: 2.2}); if (SG.toasts.length > 3) SG.toasts.shift(); }
@@ -105,9 +105,10 @@ function sgStep(dt) {
       if (dead) { fx -= P.vx * .6; }
       fx -= P.vx * .05 * (th ? 0 : 1);
     }
-    if (ln) tq += ln * (contacts[0] || contacts[1] ? 7000 : 5200);
-    if (!ln && !dead && SG.d.asst !== false) { const sl0 = sgSlope(L, P.x), tgt = Math.atan(sl0), dd = ((tgt - P.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI, onG = contacts[0] || contacts[1]; tq += onG ? dd * 7000 - P.av * 700 : dd * 1800 - P.av * 140; }
+    if (ln) tq += ln * (contacts[0] || contacts[1] ? 10500 : 5200);
+    if (!ln && !dead && SG.d.asst !== false) { const sl0 = sgSlope(L, P.x), tgt = Math.atan(sl0), dd = ((tgt - P.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI, onG = contacts[0] || contacts[1]; const one = (contacts[0] !== contacts[1]) && Math.abs(P.a) > .25; if (one) { const c0 = contacts[0] ? -.55 : .55; tq += (c0 - P.a) * 1400 - P.av * 260; } else tq += onG ? dd * 7000 - P.av * 700 : dd * 1800 - P.av * 140; }
     const pit = -P.a; if (br && pit > .15 && (contacts[0] || contacts[1])) tq += 5200 * pit;
+    if (br && contacts[1] && !contacts[0] && P.vx > 90) tq += 2800 * Math.min(1, P.vx / 260);
     P.vx += fx * h; P.vy += fy * h; P.av += tq / I * h; P.av *= 1 - (contacts[0] || contacts[1] ? 1.6 : .35) * h; P.x += P.vx * h; P.y += P.vy * h; P.a += P.av * h;
   }
   P.cg = contacts; if (P.vx < -150) P.vx = -150;
@@ -119,15 +120,15 @@ function sgStep(dt) {
   else if (P.was) {
     const rot = P.rot, flips = Math.round(Math.abs(rot) / (Math.PI * 2)); let a = P.a; a = ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
     P.a = a; const air = P.air; P.was = false; P.rot = 0; P.air = 0;
-    if (air > .18) { if (Math.abs(a) > 1.25) sgCrash("Неудачное приземление"); else { sgHap("medium"); const nm = flips ? (rot < 0 ? "Бэкфлип" : "Фронтфлип") + (flips > 1 ? " ×" + flips : "") : "Прыжок"; sgPay(60 + air * 110 + flips * 320 * (1 + .3 * (flips - 1)), nm); } }
+    if (air > .18) { if (Math.abs(a) > .8) sgCrash("Неудачное приземление"); else { sgHap("medium"); const nm = flips ? (rot < 0 ? "Бэкфлип" : "Фронтфлип") + (flips > 1 ? " ×" + flips : "") : "Прыжок"; sgPay(60 + air * 110 + flips * 320 * (1 + .3 * (flips - 1)), nm); } }
   }
   if (P.dead) return;
   const pit = -P.a, cs = P.cr; P.pit = pit;
-  if (gnd && (pit > cs || pit < -1.4)) sgCrash(pit > cs ? "Перевернул байк на спину! Жми тормоз (S), чтобы удержать." : "Перелетел через руль!");
-  const hx = P.x + Math.sin(P.a) * 36, hy = P.y - Math.cos(P.a) * 36; if (hy > sgH(L, hx) + 4) sgCrash("Переворот! Голова в асфальте.");
-  const wh = contacts[0] && !contacts[1] && pit > .3 && pit < .85; P.wh = wh;
-  if (contacts[0] && !contacts[1] && pit > 1.1 && P.spark.length < 40 && Math.random() < .5) { P.scr += dt; for (let i = 0; i < 2; i++) P.spark.push({x: P.x - Math.cos(P.a) * 34 + Math.sin(P.a) * 10, y: P.y - Math.sin(P.a) * 34 + 14, vx: sgRnd(-90, 20), vy: sgRnd(-130, -20), t: sgRnd(.2, .5), c: "#ffd34a"}); if (P.scr > .35) { P.scr = 0; sgHap("soft"); } }
-  if (wh) { P.wt += dt; P.wp += dt; if (P.wp > 1.2) { P.wp = 0; sgPay(35 + P.wt * 10, "Вилли " + P.wt.toFixed(0) + " с"); } } else if (P.wt > 0) { P.wt = 0; P.wp = 0; }
+  if (gnd && (pit > cs || pit < -1.0)) sgCrash(pit > cs ? "Перевернул байк на спину! Держи баланс тормозом." : "Перелетел через руль!");
+  const hx = P.x + Math.sin(P.a) * 36, hy = P.y - Math.cos(P.a) * 36; if (hy > sgH(L, hx) - 1) sgCrash("Переворот! Голова в асфальте.");
+  const wh = contacts[0] && !contacts[1] && pit > .3 && pit < .85, st2 = contacts[1] && !contacts[0] && pit < -.3 && pit > -.85; P.wh = wh; P.st2 = st2;
+  if (contacts[0] && !contacts[1] && pit > .8 && P.spark.length < 40 && Math.random() < .5) { P.scr += dt; for (let i = 0; i < 2; i++) P.spark.push({x: P.x - Math.cos(P.a) * 34 + Math.sin(P.a) * 10, y: P.y - Math.sin(P.a) * 34 + 14, vx: sgRnd(-90, 20), vy: sgRnd(-130, -20), t: sgRnd(.2, .5), c: "#ffd34a"}); if (P.scr > .35) { P.scr = 0; sgHap("soft"); } }
+  if (wh || st2) { if (P.stk !== (wh ? 1 : 2)) { P.stk = wh ? 1 : 2; P.wt = 0; P.wp = 0; } P.wt += dt; P.wp += dt; if (P.wp > 1) { P.wp = 0; sgPay(70 + P.wt * 30, (wh ? "Стойка на заднем " : "Стойка на переднем ") + P.wt.toFixed(0) + " с"); } } else { P.wt = 0; P.wp = 0; P.stk = 0; }
   P.ct -= dt; if (P.ct <= 0 && P.combo) P.combo = 0;
   P.dist = Math.max(P.dist, (P.x - 120) / 40);
   const ci = Math.round((P.x - 900) / 1100); if (ci >= 0) { const cx = 900 + ci * 1100, key = ci + "_" + SG.loc; if (!SG.crates[key] && Math.hypot(P.x - cx, P.y - (sgH(L, cx) - 40)) < 42) { SG.crates[key] = 1; sgCrateDrop(); } }
@@ -182,8 +183,8 @@ function sgDraw() {
 }
 function sgSet(id, v) { const c = SG.cache; if (c[id] !== v) { c[id] = v; const e = document.getElementById(id); if (e) e.textContent = v; } }
 function sgHud() {
-  const P = SG.P; sgSet("sgcb", "x" + (1 + Math.max(0, P.combo - 1) * .25).toFixed(1)); sgSet("sgem", Math.round(P.earn) + " ₽"); sgSet("sgstt", P.dead ? "АВАРИЯ" : P.was ? "ВОЗДУХ" : P.wh ? "ВИЛЛИ" : P.pit > P.cr - .25 ? "СТОПИ!" : P.scr > 0 ? "СКРЕЙП!" : "ЕДЕМ");
-  sgSet("sgsp2", Math.round(Math.abs(P.vx) * .13)); sgSet("sgdist", Math.round(P.dist) + " м"); const bm = document.getElementById("sgbm"); if (bm) bm.style.left = Math.max(0, Math.min(100, ((P.pit || 0) + .2) / 2 * 100)) + "%";
+  const P = SG.P; sgSet("sgcb", "x" + (1 + Math.max(0, P.combo - 1) * .25).toFixed(1)); sgSet("sgem", Math.round(P.earn) + " ₽"); sgSet("sgstt", P.dead ? "АВАРИЯ" : P.was ? "ВОЗДУХ" : P.st2 ? "СТАНЬ ПЕРЕД." : P.wh ? "СТАНЬ ЗАД." : P.pit > P.cr - .25 ? "СТОПИ!" : P.scr > 0 ? "СКРЕЙП!" : "ЕДЕМ");
+  sgSet("sgsp2", Math.round(Math.abs(P.vx) * .13)); sgSet("sgdist", Math.round(P.dist) + " м"); const bm = document.getElementById("sgbm"); if (bm) bm.style.left = Math.max(0, Math.min(100, ((P.pit || 0) + 1) / 2 * 100)) + "%";
 }
 function sgLoop(now) {
   if (!SG || SG.tab !== 0) { if (SG) SG.raf = 0; return; } SG.raf = requestAnimationFrame(sgLoop); const dt = Math.min(.04, (now - SG.last) / 1000); SG.last = now; if (document.hidden) return;
@@ -191,7 +192,7 @@ function sgLoop(now) {
 }
 // ---- интерфейс
 function sgCard() {
-  return `<div class="card col dmc" data-nt="1"><div style="display:flex;align-items:center;gap:12px"><div class="sgci">${ic("bolt", 26)}</div><div class="grow"><div class="t1" style="color:var(--pri);letter-spacing:.06em">STUNT GARAGE</div><div class="t2" style="font-size:12px;margin:0">Трюки, номера, гараж и барахолка</div></div></div><button class="dmred sgred" data-a="sgplay">Играть</button></div>`;
+  gdemoKick(); return `<div class="card col dmc" data-nt="1"><div class="gdemo"><canvas data-demo="sg" width="300" height="120"></canvas><span>ДЕМО</span></div><div style="display:flex;align-items:center;gap:12px"><div class="sgci">${ic("bolt", 26)}</div><div class="grow"><div class="t1" style="color:var(--pri);letter-spacing:.06em">STUNT GARAGE</div><div class="t2" style="font-size:12px;margin:0">Трюки, номера, гараж и барахолка</div></div></div><button class="dmred sgred" data-a="sgplay">Играть</button></div>`;
 }
 A.sgplay = function () { sgOpen(); };
 function sgOpen() {
@@ -200,7 +201,7 @@ function sgOpen() {
   o.innerHTML = `<div class="sgh"><div class="sgttl">STUNT GARAGE</div><div class="sgmo"><b id="sgmo"></b><span id="sgrp"></span></div><button class="sgib" data-s="mute" id="sgmu">${ic("bolt", 18)}</button><button class="sgib" data-s="close">${ic("close", 18)}</button></div><div class="sgnv">${["Заезд:bolt", "Номера:star", "Гараж:tune", "Барахолка:gem"].map((t, i) => `<button data-s="tab:${i}" class="${i ? "" : "on"}">${ic(t.split(":")[1], 20)}<span>${t.split(":")[0]}</span></button>`).join("")}</div>
   <div class="sgbd"><div id="sgt0" class="sgp"><div class="sgsp"><div class="sgsc"><small>КОМБО ТРЮКА</small><div class="sgrw"><b id="sgcb">x1.0</b><span id="sgem">0 ₽</span><em id="sgstt">ЕДЕМ</em></div></div><div class="sgsc"><small>БАЛАНС УГЛА / СКОРОСТЬ</small><div class="sgrw"><div class="sgbal"><i id="sgbm"></i></div><span><b id="sgsp2">0</b> км/ч</span><em id="sgdist">0 м</em></div></div></div><div class="sgch" id="sgch"></div><div class="sgcw"><canvas id="sgcv" width="360" height="420"></canvas><div class="sgpop" id="sgpop"></div><div class="sgdlg" id="sgdlg"></div></div>
     <div class="sgtc"><div class="sgtl"><button data-t="back">↺<small>назад</small></button><button data-t="fwd">↻<small>вперёд</small></button></div><div class="sgtr"><button data-t="brk" class="b">ТОРМОЗ</button><button data-t="jmp" class="j">ПРЫЖОК</button><button data-t="gas" class="g" id="sggas">ГАЗ</button></div></div>
-    <div class="sgtip">W/↑ газ · S/↓ тормоз и спасение вилли · A/D наклон · Space прыжок · R рестарт</div></div>
+    <div class="sgtip"><b>СТАНЬ = деньги.</b> Заднее колесо: ↺ назад на ходу. Переднее: ТОРМОЗ + ↻ вперёд. Держи маркер в зелёной зоне — каждую секунду платят. Перегнёшь — упадёшь.<br>Клавиши: W газ · S тормоз · A/D наклон · Space прыжок · R рестарт</div></div>
   <div id="sgt1" class="sgp" hidden></div><div id="sgt2" class="sgp" hidden></div><div id="sgt3" class="sgp" hidden></div></div>`;
   document.body.appendChild(o); SG.ctx = document.getElementById("sgcv").getContext("2d");
   o.addEventListener("click", sgClick);
@@ -285,4 +286,42 @@ function sgPush(pc) {
 function sgFinish(sum) {
   const D = SG.d, d = SG.deal; if (d.it.k === "p") D.plates = D.plates.filter(p => p.id !== d.it.id); else { delete D.bikes[d.it.id]; if (D.bike === d.it.id) D.bike = Object.keys(D.bikes)[0]; }
   D.money += sum; sgSave(); sgTop(); sgSnd.coin(); sgHap("ok"); d.end = 1; d.endMsg = "Сделка! +" + sgFmt(sum); sgR3();
+}
+
+// ---- демо-ролики на кнопках игр
+let gdRaf = 0, gdT0 = 0, gdLast = 0;
+function gdemoKick() { setTimeout(() => { if (!gdRaf && document.querySelector("canvas[data-demo]")) { gdT0 = performance.now(); gdRaf = requestAnimationFrame(gdemoLoop); } }, 30); }
+function gdemoLoop(now) {
+  const cs = document.querySelectorAll("canvas[data-demo]"); if (!cs.length) { gdRaf = 0; return; } gdRaf = requestAnimationFrame(gdemoLoop);
+  if (document.hidden || document.documentElement.classList.contains("hid") || now - gdLast < 40) return; gdLast = now; const t = (now - gdT0) / 1000;
+  for (const cv of cs) { const r = cv.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) continue; try { cv.dataset.demo === "dm" ? gdemoDoom(cv, t) : gdemoStunt(cv, t); } catch (e) {} }
+}
+function gdemoDoom(cv, t) {
+  if (!gdemoDoom.img) { gdemoDoom.img = new Image(); gdemoDoom.img.src = "/melon.png"; }
+  const c = cv.getContext("2d"), W = cv.width, H = cv.height, hh = H / 2 + Math.sin(t * 6) * 1.5, ph = (t * .35) % 2, px = 2.2 + (ph < 1 ? ph : 2 - ph) * 2.6, py = 1.5, a = Math.sin(t * .7) * .18, proj = W * .78;
+  const g1 = c.createLinearGradient(0, 0, 0, H / 2); g1.addColorStop(0, "#0d0606"); g1.addColorStop(1, "#2a1410"); c.fillStyle = g1; c.fillRect(0, 0, W, H / 2); const g2 = c.createLinearGradient(0, H / 2, 0, H); g2.addColorStop(0, "#1a1512"); g2.addColorStop(1, "#3a2c22"); c.fillStyle = g2; c.fillRect(0, H / 2, W, H / 2);
+  const dx = Math.cos(a), dy = Math.sin(a), qx = -dy * .66, qy = dx * .66, z = [];
+  for (let i = 0; i < W; i++) { const cx = 2 * i / W - 1, h = dmCast(px, py, dx + qx * cx, dy + qy * cx); z[i] = h.d; const lh = proj / Math.max(.05, h.d), y0 = hh - lh / 2, f = 1 / (1 + h.d * h.d * .05) * (h.side ? .72 : 1); c.fillStyle = `rgb(${150 * f | 0},${108 * f | 0},${92 * f | 0})`; c.fillRect(i, y0, 1, lh); c.fillStyle = "rgba(0,0,0,.35)"; for (let r = 1; r < 4; r++) c.fillRect(i, y0 + lh * r / 4, 1, Math.max(1, lh / 60)); }
+  const ex = 7.4 + Math.sin(t * .9) * .4, ey = 1.5 + Math.sin(t * 1.3) * .15, ox = ex - px, oy = ey - py, inv = 1 / (qx * dy - dx * qy), tx = inv * (dy * ox - dx * oy), ty = inv * (-qy * ox + qx * oy), im = gdemoDoom.img;
+  if (ty > .2 && im.complete && im.naturalWidth > 1) { const lh = proj / ty, sh = lh * .8, fw = im.naturalWidth / 4, sw = sh * fw / im.naturalHeight, sx = W / 2 * (1 + tx / ty), fr = Math.sin(t * 4) > .6 ? 3 : Math.sin(t * 2) > .5 ? 1 : 2; for (let i = Math.max(0, Math.floor(sx - sw / 2)); i < Math.min(W, sx + sw / 2); i++) if (z[i] > ty) c.drawImage(im, fr * fw + (i - (sx - sw / 2)) / sw * fw, 0, Math.max(1, fw / sw), im.naturalHeight, i, hh + lh / 2 - sh, 1, sh);
+    const burn = Math.sin(t * 3) > -.2; if (burn) { c.fillStyle = "rgba(255,140,30,.8)"; for (let j = 0; j < 4; j++) { c.beginPath(); c.arc(sx + Math.sin(t * 11 + j * 2) * sw * .25, hh + lh / 2 - sh * (.7 - j * .12), sh * .09, 0, 6.3); c.fill(); } } }
+  const fy = H - 4, fx = W / 2; for (let j = 0; j < 16; j++) { const q = (t * 3 + j / 16) % 1, r = 3 + q * 14; c.globalAlpha = (1 - q) * .8; c.fillStyle = j % 3 ? "#ff8a1f" : "#ffe27a"; c.beginPath(); c.arc(fx + (Math.random() - .5) * q * 60, fy - 30 - q * 50, r, 0, 6.3); c.fill(); } c.globalAlpha = 1;
+  c.fillStyle = "#b9c0c9"; c.fillRect(fx - 8, fy - 28, 16, 30); c.fillStyle = "#8d96a1"; c.fillRect(fx - 8, fy - 28, 16, 4); c.fillStyle = "#3c4048"; c.fillRect(fx - 3, fy - 34, 6, 7);
+}
+function gdemoStunt(cv, t) {
+  const c = cv.getContext("2d"), W = cv.width, H = cv.height, L = SGLOC[Math.floor(t / 8) % 3], B = SGB[Math.floor(t / 4) % 5], S = .85, sp = 190, X = t * sp, gy = x => sgH(L, x + 700);
+  const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, L.sky[0]); gr.addColorStop(1, L.sky[1]); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+  c.fillStyle = L.k === 1 ? "#5b3d78" : L.k === 2 ? "#3a4650" : "#161a3a"; for (let i = -1; i < 6; i++) { const x = i * 70 - (X * .3) % 70, hh = 24 + sgHash(Math.floor((X * .3) / 70) + i) * 40; if (L.k === 1) { c.beginPath(); c.moveTo(x - 40, H - 36); c.lineTo(x, H - 36 - hh); c.lineTo(x + 40, H - 36); c.fill(); } else c.fillRect(x, H - 36 - hh, 48, hh + 20); }
+  const ph = (t * .5) % 2, mode = ph < .7 ? 0 : ph < 1.3 ? 1 : ph < 1.7 ? 2 : 0, cyc = Math.floor(t * .5 / 2) % 2;
+  const cx = X + 90, cy0 = 185; c.save(); c.scale(S, S); c.translate(-(X - 50), -cy0); c.beginPath(); c.moveTo(X - 60, cy0 + 200); for (let x = X - 60; x <= X + 300; x += 5) c.lineTo(x, gy(x)); c.lineTo(X + 300, cy0 + 200); c.fillStyle = L.gr; c.fill(); c.strokeStyle = L.gt; c.lineWidth = 4; c.beginPath(); for (let x = X - 60; x <= X + 300; x += 5) x === X - 60 ? c.moveTo(x, gy(x)) : c.lineTo(x, gy(x)); c.stroke();
+  const bx = X + 60, by = gy(bx), sl = (gy(bx + 6) - gy(bx - 6)) / 12, sa = Math.atan(sl); let a = sa, lift = 0; const k = (t * .45) % 3;
+  if (k < 1) { const q = Math.sin(Math.PI * k); a = sa - .45 * q; } else if (k > 2) { const q = Math.sin(Math.PI * (k - 2)); a = sa + .45 * q; }
+  const R = 14, WB = 62, ca = Math.cos(a), sn = Math.sin(a); let rx = bx - ca * WB / 2, ry = by - sn * WB / 2 - 20, fx2 = bx + ca * WB / 2, fy2 = by + sn * WB / 2 - 20;
+  if (k < 1) { const q = Math.sin(Math.PI * k); ry = gy(bx - 31) - R; fx2 = rx + ca * WB; fy2 = ry + sn * WB - q * 4; } else if (k > 2) { fy2 = gy(bx + 31) - R; rx = fx2 - ca * WB; ry = fy2 - sn * WB; }
+  c.lineCap = "round"; for (const [wx, wy] of [[rx, ry], [fx2, fy2]]) { c.strokeStyle = "#111"; c.lineWidth = 5; c.beginPath(); c.arc(wx, wy, R - 2, 0, 6.3); c.stroke(); c.strokeStyle = "#9aa3ad"; c.lineWidth = 1; for (let i = 0; i < 5; i++) { const an = X / R + i * 1.2566; c.beginPath(); c.moveTo(wx, wy); c.lineTo(wx + Math.cos(an) * (R - 3), wy + Math.sin(an) * (R - 3)); c.stroke(); } }
+  const mx = (rx + fx2) / 2, my = (ry + fy2) / 2 - 4, ang = Math.atan2(fy2 - ry, fx2 - rx), cA = Math.cos(ang), sA = Math.sin(ang), pt = (u, v) => [mx + cA * u - sA * v, my + sA * u + cA * v];
+  c.strokeStyle = B.col; c.lineWidth = 4; const a1 = pt(-22, -2), a2 = pt(6, -4), a3 = pt(18, -14); c.beginPath(); c.moveTo(rx, ry); c.lineTo(a1[0], a1[1]); c.lineTo(a2[0], a2[1]); c.lineTo(fx2, fy2); c.moveTo(a2[0], a2[1]); c.lineTo(a3[0], a3[1]); c.stroke();
+  const hip = pt(-4, -14), sh = pt(2, -34), hd = pt(5, -44), hand = pt(17, -16), ft = pt(-2, -2); c.strokeStyle = "#2a3140"; c.lineWidth = 4; c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(ft[0], ft[1]); c.stroke(); c.strokeStyle = "#e8e8e8"; c.lineWidth = 5; c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(sh[0], sh[1]); c.moveTo(sh[0], sh[1]); c.lineTo(hand[0], hand[1]); c.stroke(); c.fillStyle = B.col; c.beginPath(); c.arc(hd[0], hd[1], 6.5, 0, 6.3); c.fill();
+  c.restore();
+  if (k < 1 || k > 2) { c.font = "900 13px sans-serif"; c.textAlign = "right"; c.fillStyle = "#ffd84a"; c.fillText((k < 1 ? "СТАНЬ ЗАД. +" : "СТАНЬ ПЕРЕД. +") + (70 + Math.floor((k % 1) * 90)) + " ₽", W - 8, 20); }
 }
