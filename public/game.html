@@ -1546,7 +1546,7 @@ const stuWait = async () => { while (window.__stuPend || Date.now() < window.__s
     setTimeout(close, tc); o.addEventListener("click", () => { vib(0); close(); });
   } catch (e) { window.__stuPend = false; document.body.classList.remove("stu"); }
 })();
-const MY_BUILD = "09bf4abb";
+const MY_BUILD = "1b88cd1f";
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#17110d"); tg.setBackgroundColor("#17110d"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
 const $ = s => document.querySelector(s);
@@ -1569,9 +1569,9 @@ let _hapT = 0;
 function hap(k, kind) {
   try {
     if (!LS("hap", 1)) return; const t = performance.now(); if (t - _hapT < 45) return; _hapT = t;
-    const H = tg && tg.HapticFeedback;
+    const H = tg && tg.initData && tg.HapticFeedback;
     if (H) { if (k === "ok") H.notificationOccurred("success"); else if (k === "err") H.notificationOccurred("error"); else if (k === "sel") H.selectionChanged(); else H.impactOccurred(k || "light"); }
-    else if (navigator.vibrate) navigator.vibrate(k === "ok" ? [12, 40, 18] : k === "err" ? [30, 50, 30] : k === "heavy" ? 30 : k === "rigid" ? 20 : k === "medium" ? 15 : k === "soft" ? 6 : k === "sel" ? 5 : 9);
+    else if (navigator.vibrate) navigator.vibrate(k === "ok" ? [12, 40, 18] : k === "err" ? [30, 50, 30] : k === "heavy" ? 30 : k === "rigid" ? 24 : k === "medium" ? 18 : k === "soft" ? 12 : k === "sel" ? 10 : 14);
   } catch (e) {}
 }
 function LS(k, d) { try { const v = localStorage.getItem("md_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }
@@ -2061,7 +2061,7 @@ function buzz(lvl) {
   for (let i = 0; i <= lvl; i++) setTimeout(() => { try { tg.HapticFeedback.impactOccurred(k); } catch (e) {} }, 110 * i);
   if (lvl >= 3) setTimeout(() => { try { tg.HapticFeedback.notificationOccurred("success"); } catch (e) {} }, 110 * lvl + 120);
 }
-const tickHap = () => { if (LS("hap", 1) && tg && tg.HapticFeedback) try { tg.HapticFeedback.selectionChanged(); } catch (e) {} };
+const tickHap = () => { if (LS("hap", 1)) hap("sel"); };
 
 // ---------- палитра (как в плагине)
 const hex2 = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
