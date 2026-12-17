@@ -87,15 +87,16 @@ function sgStep(dt) {
   const P = SG.P, B = P.B, L = P.L, k = SG.keys, WB = 62, Lr = 22, g = 900, I = 1500, dead = P.dead;
   if (dead) { P.dtm += dt; if (P.dtm > .8 && !SG.dlgOn) { SG.dlgOn = 1; sgDlg(`<div class="sgdl2"><div class="ic">${ic("fire", 30)}</div><h3>ПАДЕНИЕ!</h3><p>${P.why}</p><div class="sgdr"><div><small>ЗАРАБОТАНО</small><b>+${sgFmt(P.earn)}</b></div><div><small>ДИСТАНЦИЯ</small><b>${Math.round(P.dist)} м</b></div></div><button data-s="again:0">Поехать снова</button></div>`); } if (P.dtm > .9 && (k.Space || SG.t.jmp)) { SG.dlgOn = 0; sgNewRun(); return; } }
   const th = dead ? 0 : (k.KeyW || k.ArrowUp || SG.t.gas || SG.d.auto) ? 1 : 0, br = dead ? 0 : (k.KeyS || k.ArrowDown || SG.t.brk) ? 1 : 0, ln = dead ? 0 : ((k.KeyD || k.ArrowRight || SG.t.fwd) ? 1 : 0) - ((k.KeyA || k.ArrowLeft || SG.t.back) ? 1 : 0);
-  if (!dead && (k.Space || SG.t.jmp) && (P.cg[0] || P.cg[1]) && !P.jl) { P.vy -= 430; P.jl = .35; sgSnd.jump(); sgHap("light"); }
+  if (!dead && (k.Space || SG.t.jmp) && (P.cg[0] || P.cg[1]) && !(P.jl > 0)) { P.vy -= 430; P.jl = .35; sgSnd.jump(); sgHap("light"); }
   if (P.jl > 0) P.jl -= dt;
   P.lean += (ln - P.lean) * Math.min(1, dt * 10);
-  const sub = 3, h = dt / sub; let contacts = [0, 0];
+  if (dead || !ln || P.vx < 50) { if (P.sd && P.vx < 50 && ln) { P.slow = (P.slow || 0) + dt; } P.sd = 0; if (!ln) P.slow = 0; } else if (!P.sd && (P.cg[0] || P.cg[1])) P.sd = ln < 0 ? -1 : 1; else if (P.sd && Math.sign(ln) !== -P.sd * -1 * (P.sd < 0 ? 1 : 1) && false) P.sd = 0;
+  const sdv = P.sd, sub = 3, h = dt / sub, vx0 = P.vx; let contacts = [0, 0];
   for (let s = 0; s < sub; s++) {
     let fx = 0, fy = g, tq = 0; const ca = Math.cos(P.a), sa = Math.sin(P.a);
     for (let w = 0; w < 2; w++) {
       const sg = w ? 1 : -1, rx = ca * sg * WB / 2, ry = sa * sg * WB / 2, px = P.x + rx, py = P.y + ry, gy = sgH(L, px), comp = Lr - (gy - py);
-      contacts[w] = 0; if (comp <= 0) continue; contacts[w] = 1;
+      contacts[w] = 0; if (sdv < 0 && w === 1 && P.a < -.12) continue; if (sdv > 0 && w === 0 && P.a > .12) continue; if (comp <= 0) continue; contacts[w] = 1;
       const sl = sgSlope(L, px), nl = Math.hypot(sl, 1), nx = sl / nl, ny = -1 / nl, vpx = P.vx - P.av * ry, vpy = P.vy + P.av * rx, vn = vpx * nx + vpy * ny;
       let F = P.k * comp - P.c * vn + (comp > 15 ? 1800 * (comp - 15) : 0); if (F < 0) F = 0;
       fx += F * nx; fy += F * ny; tq += rx * F * ny - ry * F * nx;
@@ -105,12 +106,14 @@ function sgStep(dt) {
       if (dead) { fx -= P.vx * .6; }
       fx -= P.vx * .05 * (th ? 0 : 1);
     }
-    if (ln) tq += ln * (contacts[0] || contacts[1] ? 10500 : 5200);
+    if (ln && !P.sd) tq += ln * (contacts[0] || contacts[1] ? 10500 : 5200);
     if (!ln && !dead && SG.d.asst !== false) { const sl0 = sgSlope(L, P.x), tgt = Math.atan(sl0), dd = ((tgt - P.a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI, onG = contacts[0] || contacts[1]; const one = (contacts[0] !== contacts[1]) && Math.abs(P.a) > .25; if (one) { const c0 = contacts[0] ? -.55 : .55; tq += (c0 - P.a) * 1400 - P.av * 260; } else tq += onG ? dd * 7000 - P.av * 700 : dd * 1800 - P.av * 140; }
     const pit = -P.a; if (br && pit > .15 && (contacts[0] || contacts[1])) tq += 5200 * pit;
     if (br && contacts[1] && !contacts[0] && P.vx > 90) tq += 2800 * Math.min(1, P.vx / 260);
     P.vx += fx * h; P.vy += fy * h; P.av += tq / I * h; P.av *= 1 - (contacts[0] || contacts[1] ? 1.6 : .35) * h; P.x += P.vx * h; P.y += P.vy * h; P.a += P.av * h;
+    if (sdv) { P.a += ((sdv < 0 ? -.58 : .58) - P.a) * Math.min(1, h * 9); P.av = 0; }
   }
+  if (sdv > 0) P.vx = vx0 * (1 - .3 * dt);
   P.cg = contacts; if (P.vx < -150) P.vx = -150;
   for (const s of P.spark) { s.t -= dt; s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 500 * dt; } P.spark = P.spark.filter(s => s.t > 0);
   for (const f of P.fl) { f.t -= dt; f.y -= 40 * dt; } P.fl = P.fl.filter(f => f.t > 0);
