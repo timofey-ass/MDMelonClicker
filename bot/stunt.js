@@ -62,18 +62,29 @@ const sgSlope = (L, x) => (sgH(L, x + 3) - sgH(L, x - 3)) / 6;
 // ---- заезд
 function sgNewRun() {
   const B = sgBike(), s = sgBS(), t = s.t;
-  SG.P = {B, L: SGLOC[SG.loc], x: 120, y: 200, vx: 0, vy: 0, a: 0, av: 0, air: 0, rot: 0, cg: [0, 0], was: false, wt: 0, acc: B.acc * (1 + .12 * t[0]), vm: B.vm * (1 + .04 * t[0]), k: 100 * (1 + .14 * t[1]), c: 12 + t[1] * 1.2, brk: 1.4 * B.br * (1 + .18 * t[2]), cr: 1.3 + .09 * t[3], lean: 0, dead: 0, dtm: 0, spark: [], combo: 0, ct: 0, dist: 0, earn: 0, scr: 0, wp: 0, pit: 0, rd: null, fl: []};
-  SG.crates = {}; SG.toasts = []; SG.P.y = sgH(SG.P.L, SG.P.x) - 40; SG.cy = SG.P.y - 150; SG.cache = {}; sgDlg(null);
+  SG.P = {B, L: SGLOC[SG.loc], x: 120, y: 200, vx: 0, vy: 0, a: 0, av: 0, air: 0, rot: 0, cg: [0, 0], was: false, wt: 0, acc: B.acc * (1 + .12 * t[0]), vm: B.vm * (1 + .04 * t[0]), k: 100 * (1 + .14 * t[1]), c: 12 + t[1] * 1.2, brk: 1.4 * B.br * (1 + .18 * t[2]), cr: 1.3 + .09 * t[3], lean: 0, dead: 0, dtm: 0, spark: [], combo: 0, ct: 0, dist: 0, earn: 0, scr: 0, wp: 0, pit: 0, rd: null, fl: [], fans: 0, slots: [], nit: 0, shield: 0, inv: 0, orb: {}};
+  SG.crates = {}; SG.toasts = []; SG.P.y = sgH(SG.P.L, SG.P.x) - 40; SG.cy = SG.P.y - 150; SG.cache = {}; sgDlg(null); sgSlots();
 }
 function sgToast(t, c) { SG.toasts.push({t, c: c || "#fff", ttl: 2.2}); if (SG.toasts.length > 3) SG.toasts.shift(); }
 function sgFloat(txt, c) { const P = SG.P; P.fl.push({x: P.x, y: P.y - 50, t: 1.4, txt, c: c || "#7dffb0"}); }
 function sgPay(base, name) {
-  const P = SG.P; P.combo++; P.ct = 5; const m = 1 + (P.combo - 1) * .25, v = Math.round(base * m * (1 + sgPBonus())); SG.d.money += v; P.earn += v; SG.d.rep += (P.combo > 3 ? 2 : 1);
+  const P = SG.P; P.combo++; P.ct = 5; const m = 1 + (P.combo - 1) * .25, v = Math.round(base * m * (1 + sgPBonus()) * (1 + .03 * sgLvl())); sgFans(Math.max(3, Math.round(base * m / 14))); SG.d.money += v; P.earn += v; SG.d.rep += (P.combo > 3 ? 2 : 1);
   sgToast(`${name}${P.combo > 1 ? " ×" + m.toFixed(2).replace(/\.?0+$/, "") : ""}`, "#ffd84a"); sgFloat("+" + v + " ₽"); sgSnd.coin(); sgTop(); sgSave();
+}
+const SGPU = {nit: {n: "Нитро", ic: "bolt", c: "#ff9a2e"}, shd: {n: "Щит", ic: "star", c: "#3aa0ff"}, rep: {n: "Ремонт", ic: "tune", c: "#3ddc84"}};
+const sgLvl = () => Math.floor(Math.sqrt((SG.d.fans || 0) / 40));
+function sgFans(n) { const D = SG.d, l0 = sgLvl(); D.fans = (D.fans || 0) + n; SG.P.fans += n; const l1 = sgLvl(); if (l1 > l0) { const b = l1 * 200; D.money += b; SG.P.earn += b; sgToast("Фанаты: уровень " + l1 + "! +" + b + " ₽", "#ff7ad9"); sgSnd.coin(); sgHap("ok"); sgTop(); } }
+function sgSlots() { const e = document.getElementById("sgsl"); if (!e || !SG.P) return; const S = SG.P.slots; e.innerHTML = [0, 1, 2].map(i => { const u = SGPU[S[i]]; return u ? `<button data-s="pu:${i}" style="--c:${u.c}">${ic(u.ic, 20)}<small>${u.n}</small></button>` : `<button class="em" disabled><small>пусто</small></button>`; }).join(""); }
+function sgGive(id) { const P = SG.P; if (P.slots.length >= 3) { sgFans(5); sgFloat("+фанаты", "#ff7ad9"); return; } P.slots.push(id); sgToast(SGPU[id].n + " подобран", SGPU[id].c); sgSnd.coin(); sgHap("light"); sgSlots(); }
+function sgFix() { const P = SG.P; P.a = Math.atan(sgSlope(P.L, P.x)); P.av = 0; P.rot = 0; P.was = false; P.air = 0; P.inv = .9; }
+function sgUse(i) {
+  const P = SG && SG.P; if (!P || P.dead) return; const id = P.slots[i]; if (!id) return; P.slots.splice(i, 1); sgSlots(); sgHap("medium");
+  if (id === "nit") { P.nit = 2.6; sgToast("НИТРО!", SGPU.nit.c); } else if (id === "shd") { P.shield = 12; sgToast("Щит на 12 с", SGPU.shd.c); } else { sgFix(); sgToast("Починил и выровнял", SGPU.rep.c); }
+  sgSnd.coin();
 }
 function sgDlg(h) { const e = document.getElementById("sgdlg"); if (!e) return; e.className = "sgdlg" + (h ? " on" : ""); e.innerHTML = h || ""; }
 function sgCrash(why) {
-  const P = SG.P; if (P.dead) return; P.dead = 1; P.dtm = 0; P.why = why || "Авария!"; P.combo = 0; P.ct = 0; sgSnd.fall(); sgHap("err"); sgToast("Падение!", "#ff5a4a");
+  const P = SG.P; if (P.dead || P.inv > 0) return; if (P.shield > 0) { P.shield = 0; sgFix(); sgToast("Щит спас!", SGPU.shd.c); sgFloat("ЩИТ", "#3aa0ff"); sgHap("ok"); return; } P.dead = 1; P.dtm = 0; P.why = why || "Авария!"; P.combo = 0; P.ct = 0; sgSnd.fall(); sgHap("err"); sgToast("Падение!", "#ff5a4a");
   P.rd = {x: P.x, y: P.y - 30, vx: P.vx * .8 + 60, vy: -260 - Math.random() * 120, r: 0, vr: sgRnd(-9, 9)};
   for (let i = 0; i < 14; i++) P.spark.push({x: P.x, y: P.y, vx: sgRnd(-160, 160), vy: sgRnd(-220, -20), t: sgRnd(.3, .8), c: "#ffb347"});
 }
@@ -86,9 +97,9 @@ function sgCrateDrop() {
 function sgStep(dt) {
   const P = SG.P, B = P.B, L = P.L, k = SG.keys, WB = 62, Lr = 22, g = 900, I = 1500, dead = P.dead;
   if (dead) { P.dtm += dt; if (P.dtm > .8 && !SG.dlgOn) { SG.dlgOn = 1; sgDlg(`<div class="sgdl2"><div class="ic">${ic("fire", 30)}</div><h3>ПАДЕНИЕ!</h3><p>${P.why}</p><div class="sgdr"><div><small>ЗАРАБОТАНО</small><b>+${sgFmt(P.earn)}</b></div><div><small>ДИСТАНЦИЯ</small><b>${Math.round(P.dist)} м</b></div></div><button data-s="again:0">Поехать снова</button></div>`); } if (P.dtm > .9 && (k.Space || SG.t.jmp)) { SG.dlgOn = 0; sgNewRun(); return; } }
-  const th = dead ? 0 : (k.KeyW || k.ArrowUp || SG.t.gas || SG.d.auto) ? 1 : 0, br = dead ? 0 : (k.KeyS || k.ArrowDown || SG.t.brk) ? 1 : 0, ln = dead ? 0 : ((k.KeyD || k.ArrowRight || SG.t.fwd) ? 1 : 0) - ((k.KeyA || k.ArrowLeft || SG.t.back) ? 1 : 0);
+  const th = dead ? 0 : (k.KeyW || k.ArrowUp || SG.t.gas || SG.d.auto || P.nit > 0) ? 1 : 0, br = dead ? 0 : (k.KeyS || k.ArrowDown || SG.t.brk) ? 1 : 0, ln = dead ? 0 : ((k.KeyD || k.ArrowRight || SG.t.fwd) ? 1 : 0) - ((k.KeyA || k.ArrowLeft || SG.t.back) ? 1 : 0);
   if (!dead && (k.Space || SG.t.jmp) && (P.cg[0] || P.cg[1]) && !(P.jl > 0)) { P.vy -= 430; P.jl = .35; sgSnd.jump(); sgHap("light"); }
-  if (P.jl > 0) P.jl -= dt;
+  if (P.jl > 0) P.jl -= dt; if (P.nit > 0) P.nit -= dt; if (P.shield > 0) P.shield -= dt; if (P.inv > 0) P.inv -= dt;
   P.lean += (ln - P.lean) * Math.min(1, dt * 10);
   if (dead || !ln || P.vx < 50) { if (P.sd && P.vx < 50 && ln) { P.slow = (P.slow || 0) + dt; } P.sd = 0; if (!ln) P.slow = 0; } else if (!P.sd && (P.cg[0] || P.cg[1])) P.sd = ln < 0 ? -1 : 1; else if (P.sd && Math.sign(ln) !== -P.sd * -1 * (P.sd < 0 ? 1 : 1) && false) P.sd = 0;
   const sdv = P.sd, sub = 3, h = dt / sub, vx0 = P.vx; let contacts = [0, 0];
@@ -101,7 +112,7 @@ function sgStep(dt) {
       let F = P.k * comp - P.c * vn + (comp > 15 ? 1800 * (comp - 15) : 0); if (F < 0) F = 0;
       fx += F * nx; fy += F * ny; tq += rx * F * ny - ry * F * nx;
       const tx = 1 / nl, ty = sl / nl;
-      if (w === 0 && th) { const Ft = P.acc * Math.max(0, 1 - Math.max(0, P.vx) / P.vm); fx += Ft * tx; fy += Ft * ty; tq += (rx * Ft * ty - (ry + 8) * Ft * tx) * .3; }
+      if (w === 0 && th) { const Ft = P.acc * (P.nit > 0 ? 2.4 : 1) * Math.max(0, 1 - Math.max(0, P.vx) / (P.vm * (P.nit > 0 ? 1.45 : 1))); fx += Ft * tx; fy += Ft * ty; tq += (rx * Ft * ty - (ry + 8) * Ft * tx) * .3; }
       if (br) { const vt = P.vx * tx + P.vy * ty; const Fb = Math.max(-vt * 4 * P.brk, -520 * P.brk * Math.sign(vt)); const f = Math.abs(vt) < 8 ? -vt * 8 : Fb; fx += f * tx; fy += f * ty; }
       if (dead) { fx -= P.vx * .6; }
       fx -= P.vx * .05 * (th ? 0 : 1);
@@ -135,6 +146,7 @@ function sgStep(dt) {
   P.ct -= dt; if (P.ct <= 0 && P.combo) P.combo = 0;
   P.dist = Math.max(P.dist, (P.x - 120) / 40);
   const ci = Math.round((P.x - 900) / 1100); if (ci >= 0) { const cx = 900 + ci * 1100, key = ci + "_" + SG.loc; if (!SG.crates[key] && Math.hypot(P.x - cx, P.y - (sgH(L, cx) - 40)) < 42) { SG.crates[key] = 1; sgCrateDrop(); } }
+  const oi = Math.round((P.x - 625) / 550); if (oi >= 0 && !P.orb[oi + "_" + SG.loc]) { const ox = 625 + oi * 550; if (Math.hypot(P.x - ox, P.y - (sgH(L, ox) - 46)) < 40) { P.orb[oi + "_" + SG.loc] = 1; sgGive(sgPick(["nit", "nit", "shd", "rep"])); } }
   if (P.dist > SG.d.best) SG.d.best = P.dist;
   sgSnd.eng(Math.min(1, Math.abs(P.vx) / P.vm), th, B.moto);
 }
@@ -170,18 +182,24 @@ function sgDraw() {
       else { c.fillRect(x, base - hh, step * .7, hh + 60); if (k === 2) { c.fillRect(x + 10, base - hh - 30, 10, 32); c.fillStyle = "#ff3b30"; if (Math.sin(performance.now() / 400 + i) > 0) { c.beginPath(); c.arc(x + 15, base - hh - 32, 3, 0, 6.3); c.fill(); } c.fillStyle = layer ? "#3a4650" : "#4a5862"; } else { c.fillStyle = "#ffd36a"; for (let j = 0; j < 3; j++) for (let q = 0; q < 3; q++) if (sgHash(i * 7 + j * 3 + q) > .5) c.fillRect(x + 8 + j * 16, base - hh + 10 + q * 22, 7, 9); c.fillStyle = layer ? "#161a3a" : "#0f1230"; } }
     }
   }
+  { const hz = c.createLinearGradient(0, g0 - 90, 0, g0 + 10); hz.addColorStop(0, "rgba(255,255,255,0)"); hz.addColorStop(1, "rgba(200,210,255,.16)"); c.fillStyle = hz; c.fillRect(0, g0 - 90, W, 100); }
   c.save(); c.scale(S, S); c.translate(-cx, -cy);
   c.beginPath(); c.moveTo(cx - 5, cy + VH + 40); for (let x = cx - 5; x <= cx + VW + 8; x += 5) c.lineTo(x, sgH(L, x)); c.lineTo(cx + VW + 8, cy + VH + 40); c.closePath(); c.fillStyle = L.gr; c.fill(); c.strokeStyle = L.gt; c.lineWidth = 4; c.beginPath(); for (let x = cx - 5; x <= cx + VW + 8; x += 5) { const y = sgH(L, x); x === cx - 5 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke();
   if (k === 0) { c.fillStyle = "#e8e8e8"; for (let x = Math.floor(cx / 60) * 60; x < cx + VW + 60; x += 60) c.fillRect(x, sgH(L, x) + 9, 26, 2); for (let x = Math.floor(cx / 400) * 400; x < cx + VW + 400; x += 400) { const y = sgH(L, x); c.strokeStyle = "#555"; c.lineWidth = 2; c.beginPath(); c.moveTo(x, y); c.lineTo(x, y - 70); c.stroke(); c.fillStyle = "#ffe08a"; c.beginPath(); c.arc(x, y - 72, 4, 0, 6.3); c.fill(); c.fillStyle = "rgba(255,224,138,.12)"; c.beginPath(); c.arc(x, y - 72, 26, 0, 6.3); c.fill(); } }
   const tt = performance.now() / 300;
   for (let i = Math.max(0, Math.floor((cx - 900) / 1100)); i < Math.ceil((cx + VW - 900) / 1100) + 1; i++) { const x = 900 + i * 1100; if (SG.crates[i + "_" + SG.loc]) continue; const y = sgH(L, x) - 44 + Math.sin(tt + i) * 3; c.fillStyle = "rgba(255,210,31,.18)"; c.beginPath(); c.arc(x, y, 30, 0, 6.3); c.fill(); c.fillStyle = "#e0a516"; c.fillRect(x - 17, y - 17, 34, 34); c.strokeStyle = "#6a4a00"; c.lineWidth = 2; c.strokeRect(x - 17, y - 17, 34, 34); c.beginPath(); c.moveTo(x - 17, y - 17); c.lineTo(x + 17, y + 17); c.moveTo(x + 17, y - 17); c.lineTo(x - 17, y + 17); c.globalAlpha = .35; c.stroke(); c.globalAlpha = 1; c.fillStyle = "#fff6c8"; c.fillRect(x - 13, y - 6, 26, 12); c.fillStyle = "#3a2a00"; c.font = "bold 11px sans-serif"; c.textAlign = "center"; c.fillText("777", x, y + 4); }
+  for (let i = Math.max(0, Math.floor((cx - 625) / 550)); i < Math.ceil((cx + VW - 625) / 550) + 1; i++) { if (P.orb[i + "_" + SG.loc]) continue; const x = 625 + i * 550, y = sgH(L, x) - 46 + Math.sin(tt * 1.3 + i) * 4; c.fillStyle = "rgba(90,200,255,.22)"; c.beginPath(); c.arc(x, y, 22, 0, 6.3); c.fill(); c.fillStyle = "#5ac8ff"; c.beginPath(); c.arc(x, y, 11, 0, 6.3); c.fill(); c.fillStyle = "#e8fbff"; c.beginPath(); c.arc(x - 3, y - 3, 4, 0, 6.3); c.fill(); }
+  if (P.nit > 0 && !SG.lite) { const x0 = P.x; for (let i = 3; i >= 1; i--) { P.x = x0 - i * 15; c.globalAlpha = .16; sgDrawBike(c, P); } P.x = x0; c.globalAlpha = 1; }
   sgDrawBike(c, P);
+  if (P.shield > 0 && !P.dead) { c.strokeStyle = "rgba(90,170,255," + (P.shield < 3 ? .3 + .3 * Math.sin(tt * 8) : .75) + ")"; c.lineWidth = 3; c.fillStyle = "rgba(90,170,255,.12)"; c.beginPath(); c.arc(P.x, P.y - 18, 52, 0, 6.3); c.fill(); c.stroke(); }
   if (P.rd) { const r = P.rd; c.save(); c.translate(r.x, r.y); c.rotate(r.r); c.strokeStyle = "#e8e8e8"; c.lineWidth = 5; c.lineCap = "round"; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, 16); c.stroke(); c.strokeStyle = "#2a3140"; c.lineWidth = 4; c.beginPath(); c.moveTo(0, 16); c.lineTo(-8, 28); c.moveTo(0, 16); c.lineTo(8, 27); c.stroke(); c.strokeStyle = "#e8e8e8"; c.lineWidth = 3; c.beginPath(); c.moveTo(0, 2); c.lineTo(-10, 10); c.moveTo(0, 2); c.lineTo(10, 8); c.stroke(); c.fillStyle = P.B.col; c.beginPath(); c.arc(0, -8, 7, 0, 6.3); c.fill(); c.restore(); }
   for (const s of P.spark) { c.fillStyle = s.c; c.globalAlpha = Math.min(1, s.t * 3); c.fillRect(s.x, s.y, 2.5, 2.5); } c.globalAlpha = 1;
   c.font = "900 15px sans-serif"; c.textAlign = "center"; for (const f of P.fl) { c.globalAlpha = Math.min(1, f.t * 2); c.fillStyle = "rgba(0,0,0,.5)"; c.fillText(f.txt, f.x + 1, f.y + 1); c.fillStyle = f.c; c.fillText(f.txt, f.x, f.y); } c.globalAlpha = 1;
   c.restore();
+  if (!SG.lite && !P.dead) { const sp = Math.min(1.4, Math.abs(P.vx) / P.vm) + (P.nit > 0 ? .5 : 0); if (sp > .6) { const al = Math.min(.5, (sp - .6) * .9), tm = performance.now() / 1000; c.fillStyle = "rgba(255,255,255," + al + ")"; for (let i = 0; i < 12; i++) { const r = sgHash(i * 3.7), ln = 40 + r * 90 * sp, x = W - ((tm * (900 + r * 500) * sp + i * 97) % (W + 160)) + 40, y = (sgHash(i * 11.3 + 2) * .9 + .05) * H; c.fillRect(x, y, ln, 1.5); } const vg = c.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .85); vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, P.nit > 0 ? "rgba(255,120,20," + al * .55 + ")" : "rgba(0,0,0," + al * .55 + ")"); c.fillStyle = vg; c.fillRect(0, 0, W, H); } }
+  { const lv = sgLvl(), f0 = 40 * lv * lv, f1 = 40 * (lv + 1) * (lv + 1), pr = Math.max(0, Math.min(1, ((SG.d.fans || 0) - f0) / (f1 - f0))); c.fillStyle = "rgba(20,24,40,.55)"; c.strokeStyle = "rgba(255,255,255,.28)"; c.lineWidth = 1; c.beginPath(); if (c.roundRect) c.roundRect(W - 112, 8, 104, 24, 12); else c.rect(W - 112, 8, 104, 24); c.fill(); c.stroke(); c.fillStyle = "#ff7ad9"; c.font = "800 10px sans-serif"; c.textAlign = "left"; c.fillText("ФАНАТЫ  ур." + lv, W - 104, 18); c.fillStyle = "rgba(255,255,255,.2)"; c.fillRect(W - 104, 22, 88, 4); c.fillStyle = "#ff7ad9"; c.fillRect(W - 104, 22, 88 * pr, 4); }
   if (P.combo > 1) { const m = "Комбо ×" + (1 + (P.combo - 1) * .25).toFixed(2).replace(/\.?0+$/, ""); c.font = "800 12px sans-serif"; c.textAlign = "center"; const w = c.measureText(m).width + 18; c.fillStyle = "rgba(0,0,0,.6)"; c.fillRect(W / 2 - w / 2, 10, w, 22); c.fillStyle = "#ffd84a"; c.fillText(m, W / 2, 25); c.fillRect(W / 2 - w / 2, 33, w * Math.max(0, P.ct / 5), 2); }
-  c.textAlign = "left"; c.font = "bold 11px sans-serif"; let y = 18; for (const t of SG.toasts) { c.globalAlpha = Math.min(1, t.ttl); c.fillStyle = "rgba(0,0,0,.55)"; const w = c.measureText(t.t).width + 12; c.fillRect(8, y - 12, w, 17); c.fillStyle = t.c; c.fillText(t.t, 14, y); y += 20; } c.globalAlpha = 1;
+  c.textAlign = "left"; c.font = "bold 11px sans-serif"; let y = 18; for (const t of SG.toasts) { c.globalAlpha = Math.min(1, t.ttl); c.fillStyle = "rgba(20,24,40,.6)"; const w = c.measureText(t.t).width + 12; c.beginPath(); if (c.roundRect) c.roundRect(8, y - 12, w, 17, 8); else c.rect(8, y - 12, w, 17); c.fill(); c.fillStyle = t.c; c.fillText(t.t, 14, y); y += 20; } c.globalAlpha = 1;
   if (P.dead) { c.fillStyle = "rgba(180,0,0,.18)"; c.fillRect(0, 0, W, H); }
 }
 function sgSet(id, v) { const c = SG.cache; if (c[id] !== v) { c[id] = v; const e = document.getElementById(id); if (e) e.textContent = v; } }
@@ -191,7 +209,7 @@ function sgHud() {
 }
 function sgLoop(now) {
   if (!SG || SG.tab !== 0) { if (SG) SG.raf = 0; return; } SG.raf = requestAnimationFrame(sgLoop); const dt = Math.min(.04, (now - SG.last) / 1000); SG.last = now; if (document.hidden) return;
-  SG.P.t = (SG.P.t || 0) + dt; sgStep(dt); for (const t of SG.toasts) t.ttl -= dt; SG.toasts = SG.toasts.filter(t => t.ttl > 0); sgDraw(); sgHud();
+  SG.P.t = (SG.P.t || 0) + dt; SG.fa = (SG.fa || .017) * .96 + dt * .04; SG.fn = (SG.fn || 0) + 1; if (!SG.lite && SG.fn > 150 && SG.fa > .027) { SG.lite = 1; const o = document.getElementById("sg"); if (o) o.classList.add("lite"); } sgStep(dt); for (const t of SG.toasts) t.ttl -= dt; SG.toasts = SG.toasts.filter(t => t.ttl > 0); sgDraw(); sgHud();
 }
 // ---- интерфейс
 function sgCard() {
@@ -202,9 +220,9 @@ function sgOpen() {
   if (document.getElementById("sg")) return; SG = {cache: {}, cy: 0, d: null, tab: 0, loc: 0, keys: {}, t: {}, toasts: [], crates: {}, raf: 0, run: 1, W: 360, H: 420, rl: null, deal: null};
   SG.d = sgLoad(); const o = document.createElement("div"); o.id = "sg"; o.setAttribute("data-nt", "1");
   o.innerHTML = `<div class="sgh"><div class="sgttl">STUNT GARAGE</div><div class="sgmo"><b id="sgmo"></b><span id="sgrp"></span></div><button class="sgib" data-s="mute" id="sgmu">${ic("bolt", 18)}</button><button class="sgib" data-s="close">${ic("close", 18)}</button></div><div class="sgnv">${["Заезд:bolt", "Номера:star", "Гараж:tune", "Барахолка:gem"].map((t, i) => `<button data-s="tab:${i}" class="${i ? "" : "on"}">${ic(t.split(":")[1], 20)}<span>${t.split(":")[0]}</span></button>`).join("")}</div>
-  <div class="sgbd"><div id="sgt0" class="sgp"><div class="sgsp"><div class="sgsc"><small>КОМБО ТРЮКА</small><div class="sgrw"><b id="sgcb">x1.0</b><span id="sgem">0 ₽</span><em id="sgstt">ЕДЕМ</em></div></div><div class="sgsc"><small>БАЛАНС УГЛА / СКОРОСТЬ</small><div class="sgrw"><div class="sgbal"><i id="sgbm"></i></div><span><b id="sgsp2">0</b> км/ч</span><em id="sgdist">0 м</em></div></div></div><div class="sgch" id="sgch"></div><div class="sgcw"><canvas id="sgcv" width="360" height="420"></canvas><div class="sgpop" id="sgpop"></div><div class="sgdlg" id="sgdlg"></div></div>
+  <div class="sgbd"><div id="sgt0" class="sgp"><div class="sgsp"><div class="sgsc"><small>КОМБО ТРЮКА</small><div class="sgrw"><b id="sgcb">x1.0</b><span id="sgem">0 ₽</span><em id="sgstt">ЕДЕМ</em></div></div><div class="sgsc"><small>БАЛАНС УГЛА / СКОРОСТЬ</small><div class="sgrw"><div class="sgbal"><i id="sgbm"></i></div><span><b id="sgsp2">0</b> км/ч</span><em id="sgdist">0 м</em></div></div></div><div class="sgch" id="sgch"></div><div class="sgcw"><canvas id="sgcv" width="360" height="420"></canvas><div class="sgpop" id="sgpop"></div><div class="sgsl" id="sgsl"></div><div class="sgdlg" id="sgdlg"></div></div>
     <div class="sgtc"><div class="sgtl"><button data-t="back">↺<small>назад</small></button><button data-t="fwd">↻<small>вперёд</small></button></div><div class="sgtr"><button data-t="brk" class="b">ТОРМОЗ</button><button data-t="jmp" class="j">ПРЫЖОК</button><button data-t="gas" class="g" id="sggas">ГАЗ</button></div></div>
-    <div class="sgtip"><b>СТАНЬ = деньги.</b> Заднее колесо: ↺ назад на ходу. Переднее: ТОРМОЗ + ↻ вперёд. Держи маркер в зелёной зоне — каждую секунду платят. Перегнёшь — упадёшь.<br>Клавиши: W газ · S тормоз · A/D наклон · Space прыжок · R рестарт</div></div>
+    <div class="sgtip"><b>СТАНЬ = деньги.</b> Заднее колесо: ↺ назад на ходу. Переднее: ТОРМОЗ + ↻ вперёд. Держи маркер в зелёной зоне — каждую секунду платят. Перегнёшь — упадёшь.<br>Синие шары и ящики дают бонусы (слоты 1–3): Нитро, Щит, Ремонт. За трюки растут Фанаты — уровень даёт +3% к доплатам.<br>Клавиши: 1-2-3 бонусы · W газ · S тормоз · A/D наклон · Space прыжок · R рестарт</div></div>
   <div id="sgt1" class="sgp" hidden></div><div id="sgt2" class="sgp" hidden></div><div id="sgt3" class="sgp" hidden></div></div>`;
   document.body.appendChild(o); SG.ctx = document.getElementById("sgcv").getContext("2d");
   o.addEventListener("click", sgClick);
@@ -213,7 +231,7 @@ function sgOpen() {
   document.addEventListener("keydown", sgKey); document.addEventListener("keyup", sgKey);
   sgTop(); sgChips(); sgNewRun(); sgTab(0);
 }
-function sgKey(e) { if (!SG) return; if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault(); const dn = e.type === "keydown"; SG.keys[e.code] = dn; if (dn) sgSnd.init(); if (dn && e.code === "KeyR" && SG.tab === 0) sgNewRun(); }
+function sgKey(e) { if (!SG) return; if (["Space", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.code)) e.preventDefault(); const dn = e.type === "keydown"; SG.keys[e.code] = dn; if (dn) sgSnd.init(); if (dn && e.code === "KeyR" && SG.tab === 0) sgNewRun(); if (dn && /^Digit[123]$/.test(e.code)) sgUse(+e.code[5] - 1); }
 function sgClose() { if (!SG) return; cancelAnimationFrame(SG.raf); sgSave(); if (sgSnd.eg) sgSnd.eg.gain.value = 0; document.removeEventListener("keydown", sgKey); document.removeEventListener("keyup", sgKey); clearInterval(SG.spinT); const o = document.getElementById("sg"); if (o) o.remove(); SG = null; }
 function sgTop() { const m = document.getElementById("sgmo"); if (!m) return; m.textContent = sgFmt(SG.d.money); document.getElementById("sgrp").textContent = "★ " + SG.d.rep; document.getElementById("sgmu").style.opacity = sgSnd.mute ? .4 : 1; }
 function sgAuto() { const q = document.getElementById("sgas"); if (q) { q.textContent = "Баланс-помощь: " + (SG.d.asst !== false ? "вкл" : "выкл"); q.className = SG.d.asst !== false ? "on" : ""; } const b = document.getElementById("sgau"); if (!b) return; b.textContent = "Авто-газ: " + (SG.d.auto ? "вкл" : "выкл"); b.className = SG.d.auto ? "on" : ""; document.getElementById("sggas").style.display = SG.d.auto ? "none" : ""; }
@@ -226,6 +244,7 @@ function sgTab(i) {
 function sgClick(e) {
   const b = e.target.closest("[data-s]"); if (!b) return; const [a, v] = b.dataset.s.split(":"); sgSnd.init(); sgSnd.click(); sgHap("light"); const D = SG.d;
   if (a === "close") return sgClose();
+  if (a === "pu") return sgUse(+v);
   if (a === "mute") { sgSnd.mute = !sgSnd.mute; if (sgSnd.eg && sgSnd.mute) sgSnd.eg.gain.value = 0; return sgTop(); }
   if (a === "tab") return sgTab(+v);
   if (a === "again") { SG.dlgOn = 0; sgNewRun(); return; }
