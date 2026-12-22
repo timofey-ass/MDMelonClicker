@@ -1554,3 +1554,62 @@ html.hid #wbg.w7 *,html.hid #wbg.w7::before{animation-play-state:paused}
 .lite .sgsc,.lite .sgdlg,.lite .sgpop,.lite .sgsl button{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 .lite .sgsl button{background:rgba(30,34,52,.85)}
 </style>
+<style>
+/* ===== Material 3: токены, формы, состояния ===== */
+:root{--m3-full:999px;--m3-sp:color-mix(in srgb,currentColor 12%,transparent);--m3-sh:color-mix(in srgb,currentColor 8%,transparent);--m3-el3:0 1px 3px rgba(0,0,0,.3),0 4px 8px 3px rgba(0,0,0,.15)}
+.btn{border-radius:var(--m3-full);letter-spacing:.1px;transition:border-radius .22s cubic-bezier(.2,0,0,1),background-color .2s,box-shadow .2s,transform .2s}
+.btn:active{border-radius:12px;filter:none;background-image:linear-gradient(var(--m3-sp),var(--m3-sp))}
+.btn:focus-visible,.chip:focus-visible,.card.click:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 55%,transparent);outline-offset:2px}
+.card.click:active{background-image:linear-gradient(var(--m3-sp),var(--m3-sp))}
+.chip{border-radius:8px;letter-spacing:.1px}
+.sec{font-size:14px;font-weight:600;letter-spacing:.1px}
+.sw::before{content:"";position:absolute;left:28px;top:8px;width:16px;height:16px;z-index:1;background:var(--prc);opacity:0;transform:scale(.4);transition:.2s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'/%3E%3C/svg%3E") center/contain no-repeat}
+.sw.on::before{opacity:1;transform:none}
+.sw:active::after{width:28px;height:28px}
+.sw:not(.on):active::after{left:6px;top:2px}.sw.on:active::after{left:22px;top:2px}
+#toast{border-radius:12px;box-shadow:var(--m3-el3);letter-spacing:.25px}
+.anc{background:var(--sch);box-shadow:var(--m3-el3)}
+.mdl{background:rgba(0,0,0,.42)}
+.mdc{background:color-mix(in srgb,var(--sc) 100%,transparent);box-shadow:var(--m3-el3)}
+.mdc::before{content:"";display:block;width:32px;height:4px;border-radius:2px;background:var(--onv);opacity:.4;margin:-8px auto 14px}
+.card{border-color:transparent}
+/* ===== фоны ===== */
+#bgx{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;display:none;background-size:cover;background-position:center}
+body[data-bg]:not([data-bg=auto]) #bgb{display:none!important}
+body[data-bg]:not([data-bg=auto]):not([data-bg=clean]) #bgx{display:block}
+.bgv{position:relative;overflow:hidden;background-size:cover;background-position:center}
+.bgv.black{background:var(--bgk)}
+.bgv.sunset{background:linear-gradient(165deg,color-mix(in srgb,var(--prc) 90%,var(--surf)) 0%,color-mix(in srgb,var(--pri) 24%,var(--surf)) 48%,var(--surf) 100%)}
+.bgv.rays{background:repeating-conic-gradient(from 0deg at 50% -8%,color-mix(in srgb,var(--prc) 55%,transparent) 0 7deg,transparent 7deg 16deg);-webkit-mask-image:linear-gradient(#000 20%,transparent 95%);mask-image:linear-gradient(#000 20%,transparent 95%)}
+.bgv.grid{background-image:linear-gradient(color-mix(in srgb,var(--pri) 14%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--pri) 14%,transparent) 1px,transparent 1px);background-size:28px 28px}
+.bgv.dots{background-image:radial-gradient(color-mix(in srgb,var(--pri) 34%,transparent) 1.6px,transparent 1.8px);background-size:22px 22px}
+.bgv.color{background:linear-gradient(165deg,color-mix(in srgb,var(--bgc) 60%,var(--surf)),color-mix(in srgb,var(--bgc) 18%,var(--surf)) 55%,var(--surf))}
+.bgv.aurora i{position:absolute;border-radius:50%;width:90%;height:60%;opacity:.8}
+.bgv.aurora .a1{left:-20%;top:-10%;background:radial-gradient(closest-side,color-mix(in srgb,var(--pri) 55%,transparent),transparent);animation:bga1 16s ease-in-out infinite alternate}
+.bgv.aurora .a2{right:-30%;top:30%;background:radial-gradient(closest-side,color-mix(in srgb,var(--prc) 90%,transparent),transparent);animation:bga1 21s ease-in-out infinite alternate-reverse}
+.bgv.aurora .a3{left:-10%;bottom:-10%;background:radial-gradient(closest-side,color-mix(in srgb,var(--gold) 28%,transparent),transparent);animation:bga1 26s ease-in-out infinite alternate}
+@keyframes bga1{from{transform:translate3d(-6%,-4%,0) scale(1)}to{transform:translate3d(10%,8%,0) scale(1.25)}}
+.bgv.waves svg{position:absolute;left:0;bottom:0;width:200%;height:42%}
+.bgv.waves .w1{fill:color-mix(in srgb,var(--prc) 55%,transparent);animation:bgw 14s linear infinite}
+.bgv.waves .w2{fill:color-mix(in srgb,var(--pri) 22%,transparent);height:34%;animation:bgw 22s linear infinite reverse}
+@keyframes bgw{to{transform:translateX(-50%)}}
+#bgx.photo::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--surf) calc(var(--bgd)*100%),transparent)}
+.lite .bgv i,.lite .bgv svg{animation:none!important}
+.bgg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;width:100%}
+.bgt{background:none;border:0;padding:0;color:var(--onv);font:600 12px inherit;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.bgp{width:100%;height:78px;border-radius:18px;background-color:var(--surf);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--out) 55%,transparent);transition:box-shadow .2s,border-radius .25s;display:flex;align-items:center;justify-content:center}
+.bgp.black{background:var(--bgk)}
+.bgp.auto{background:radial-gradient(circle at 25% 30%,color-mix(in srgb,var(--prc) 70%,transparent) 0 28%,transparent 30%),radial-gradient(circle at 78% 72%,color-mix(in srgb,var(--pri) 35%,transparent) 0 24%,transparent 26%),var(--surf)}
+.bgp.clean{background:var(--surf)}
+.bgp.rays{-webkit-mask-image:none;mask-image:none;background-color:var(--surf)}
+.bgp.photo{background-color:var(--sch)}
+.bgi{color:var(--onv);display:flex}
+.bgt.on .bgp{box-shadow:inset 0 0 0 3px var(--pri);border-radius:26px}
+.bgt.on{color:var(--on)}
+.bgcs{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}
+.bgcc{width:38px;height:38px;border-radius:50%;border:0;padding:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);transition:border-radius .2s,transform .15s}
+.bgcc.on{box-shadow:0 0 0 3px var(--surf),0 0 0 5px var(--pri);border-radius:14px}
+.bgcc:active{transform:scale(.9)}
+.bgcu{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden}.bgcu input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.bgph{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+</style>

@@ -590,7 +590,7 @@ tMore = function () {
   }
   const fn = ["Нет", "Снежинки", "Тыквы"], fv = [0, 1, 2]; SETS.forEach((x, i) => { if (S.sets.includes(x[0])) { fn.push(x[1]); fv.push(3 + i); } });
   return mback + `<div class="card col"><div class="t1" style="color:var(--pri)">Оформление</div><div class="card click" style="margin:4px 0 0;padding:8px 0;background:none;border:0" data-a="ltheme"><div class="t1 grow" style="font-size:14px">Светлая тема</div><div class="sw ${LS("lt", 0) ? "on" : ""}"></div></div>${optRow("Цвет", THEMES.map(t => t[0]), "th", THEMES.map((_, i) => i), LS("th", 8))}${document.body.classList.contains("winter") ? offRow("Падающий фон", "В зимней теме есть свой снег") : optRow("Падающий фон", fn, "fall", fv, LS("fall", 0))}${optRow("Режим экономии (меньше эффектов)", ["Авто", "Вкл", "Выкл"], "lite", [0, 1, 2], LS("lite", 0))}</div>` +
-    panelCard() + langCard() + `<div class="card col"><div class="t1" style="color:var(--pri)">Игра</div>${tog("Вибрация", "hap", LS("hap", 1))}${tog("Звуки кейсов", "snd", LS("snd", 1))}${tog("Звуки игры (клики, покупки)", "sgm", LS("sgm", 1))}${tog("Анимации клика", "fxt", LS("fxt", 1))}${tog("Анимации открытия кейсов", "fxc", LS("fxc", 1))}<div class="card click" style="margin:4px 0 0;padding:8px 0;background:none;border:0" data-a="rfl"><div class="t1 grow" style="font-size:14px">Меньше вспышек</div><div class="sw ${LS("rfl", 0) ? "on" : ""}"></div></div></div>` +
+    panelCard() + bgCard() + langCard() + `<div class="card col"><div class="t1" style="color:var(--pri)">Игра</div>${tog("Вибрация", "hap", LS("hap", 1))}${tog("Звуки кейсов", "snd", LS("snd", 1))}${tog("Звуки игры (клики, покупки)", "sgm", LS("sgm", 1))}${tog("Анимации клика", "fxt", LS("fxt", 1))}${tog("Анимации открытия кейсов", "fxc", LS("fxc", 1))}<div class="card click" style="margin:4px 0 0;padding:8px 0;background:none;border:0" data-a="rfl"><div class="t1 grow" style="font-size:14px">Меньше вспышек</div><div class="sw ${LS("rfl", 0) ? "on" : ""}"></div></div></div>` +
     `<div class="card col"><div class="t1" style="color:var(--pri)">Промокод</div><div style="display:flex;gap:8px"><input data-keep="promo" placeholder="Введи промокод" style="text-transform:uppercase">${btn("Ок", "promo")}</div></div>` +
     `<button class="btn t" data-a="reset" style="width:100%;justify-content:center;margin-top:4px">Сбросить весь прогресс</button>`;
 };
@@ -2070,6 +2070,7 @@ function pnApply() {
   const r = document.documentElement.style, b = LS("pb", 14), p = LS("pa", 88);
   r.setProperty("--pb", b + "px"); r.setProperty("--pa", p); document.body.classList.toggle("pbl", b > 0);
   const e = document.getElementById("bgb"); if (e) e.style.display = LS("bgb", 1) ? "" : "none";
+  if (typeof bgxApply === "function") bgxApply();
 }
 function pnBlobs() {
   if (document.getElementById("bgb")) return;
@@ -3169,3 +3170,4 @@ liteApply(); setTimeout(liteProbe, 3500); setInterval(() => { if (!liteAuto) lit
 
 /*DM*/
 /*SG*/
+/*BG*/
