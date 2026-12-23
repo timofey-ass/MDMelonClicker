@@ -1,8 +1,8 @@
-// Форум tmfqprojects: Cloudflare Worker + D1. Привязка базы: DB. Переменная ADMIN: ник модератора.
+// Форум tmfqprojects: Cloudflare Worker + SQLite в Durable Object. Переменная ADMIN: ник модератора.
+import { DurableObject } from 'cloudflare:workers';
 const ORIGINS = ['https://tmfqprojects.surge.sh'];
 const NAME = /^(?:[A-Za-z0-9_-]{3,20}|[А-Яа-яЁёІіЇїЄєҐґ0-9_-]{3,20})$/;
 const SESSION = 30 * 24 * 3600e3;
-let ready;
 
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const random = n => hex(crypto.getRandomValues(new Uint8Array(n)));
@@ -43,8 +43,8 @@ async function session(db, user) {
   return token;
 }
 
-async function route(req, env) {
-  const db = env.DB, path = new URL(req.url).pathname, m = req.method;
+async function route(req, env, db) {
+  const path = new URL(req.url).pathname, m = req.method;
   const isAdmin = name => !!env.ADMIN && name.toLowerCase() === env.ADMIN.toLowerCase();
   const me = async () => {
     const t = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
@@ -96,8 +96,34 @@ async function route(req, env) {
   throw new Fail(404, 'Нет такой страницы');
 }
 
-export default {
-  async fetch(req, env) {
+// даёт хранилищу объекта тот же набор вызовов, что и D1
+function adapter(sql) {
+  const prepare = q => {
+    let args = [];
+    const rows = () => sql.exec(q, ...args).toArray();
+    return {
+      bind(...a) { args = a; return this; },
+      async first() { return rows()[0] || null; },
+      async all() { return { results: rows() }; },
+      async run() {
+        rows();
+        const r = sql.exec('SELECT changes() c, last_insert_rowid() id').one();
+        return { meta: { changes: r.c, last_row_id: r.id } };
+      },
+    };
+  };
+  return { prepare, batch: async list => { for (const s of list) await s.run(); } };
+}
+
+export class Forum extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.db = adapter(ctx.storage.sql);
+    ctx.blockConcurrencyWhile(() => init(this.db));
+  }
+
+  async fetch(req) {
+    const env = this.env;
     const origin = req.headers.get('Origin') || '';
     const allowed = ORIGINS.includes(origin) || origin === env.EXTRA_ORIGIN;
     const headers = {
@@ -108,11 +134,16 @@ export default {
     };
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers });
     try {
-      await (ready ||= init(env.DB).catch(e => { ready = null; throw e; }));
-      return Response.json(await route(req, env), { headers });
+      return Response.json(await route(req, env, this.db), { headers });
     } catch (e) {
       if (!e.status) console.error(e);
       return Response.json({ error: e.status ? e.message : 'Ошибка сервера' }, { status: e.status || 500, headers });
     }
+  }
+}
+
+export default {
+  fetch(req, env) {
+    return env.FORUM.get(env.FORUM.idFromName('main')).fetch(req);
   },
 };

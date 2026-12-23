@@ -14,13 +14,6 @@ jobs:
         working-directory: forum
     steps:
       - uses: actions/checkout@v4
-      - name: Database
-        run: |
-          find_id() { npx --yes wrangler@4 d1 list --json | jq -r '.[] | select(.name=="tmfq-forum") | .uuid'; }
-          id=$(find_id)
-          if [ -z "$id" ]; then npx --yes wrangler@4 d1 create tmfq-forum; id=$(find_id); fi
-          test -n "$id"
-          jq -n --arg id "$id" '{name:"tmfq-forum", main:"worker.js", compatibility_date:"2025-01-01", workers_dev:true, vars:{ADMIN:"tmfq"}, d1_databases:[{binding:"DB", database_name:"tmfq-forum", database_id:$id}]}' > wrangler.json
       - name: Deploy
         run: npx --yes wrangler@4 deploy
       - name: Check
