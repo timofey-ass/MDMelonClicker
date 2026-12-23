@@ -125,7 +125,8 @@ export class Forum extends DurableObject {
   async fetch(req) {
     const env = this.env;
     const origin = req.headers.get('Origin') || '';
-    const allowed = ORIGINS.includes(origin) || origin === env.EXTRA_ORIGIN;
+    // вход идёт по токену, без cookie, поэтому пускаем любой адрес на surge
+    const allowed = ORIGINS.includes(origin) || /^https:\/\/[a-z0-9-]+\.surge\.sh$/.test(origin) || origin === env.EXTRA_ORIGIN;
     const headers = {
       'Access-Control-Allow-Origin': allowed ? origin : ORIGINS[0],
       'Access-Control-Allow-Headers': 'Content-Type, Authorization',

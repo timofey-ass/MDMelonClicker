@@ -17,4 +17,6 @@ jobs:
       - name: Deploy
         run: npx --yes wrangler@4 deploy
       - name: Check
-        run: curl -fsS --retry 10 --retry-delay 6 --retry-all-errors https://tmfq-forum.timofea71.workers.dev/posts
+        run: |
+          curl -fsS --retry 10 --retry-delay 6 --retry-all-errors https://tmfq-forum.timofea71.workers.dev/posts
+          curl -fsS --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null -w "site %{http_code} %{size_download}\n" https://tmfq-forum.timofea71.workers.dev/

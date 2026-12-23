@@ -3,6 +3,7 @@
   "main": "worker.js",
   "compatibility_date": "2025-01-01",
   "workers_dev": true,
+  "assets": { "directory": "./public" },
   "vars": { "ADMIN": "tmfq" },
   "durable_objects": { "bindings": [{ "name": "FORUM", "class_name": "Forum" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Forum"] }]
