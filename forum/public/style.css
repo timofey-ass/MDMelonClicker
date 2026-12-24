@@ -131,6 +131,10 @@ input[type=file]{display:block;max-width:100%;margin:3px 0 9px;font-size:12px}
 .embed .open{display:block;text-align:right;font-size:12px}
 textarea.code{min-height:58px;font-family:monospace;font-size:12px}
 .scroll:has(.embed){max-height:520px}
+/* свернутая вставка: видно верхушку, которая плавно исчезает */
+.fold .body{max-height:96px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+.fold.unfolded .body{max-height:none;-webkit-mask-image:none;mask-image:none}
+.fold>button{display:block;margin:2px auto 8px}
 img.sm{display:inline-block;vertical-align:middle;max-height:34px}
 .line .ico img.sm{max-width:40px;height:auto}
 .pet .say img{display:inline-block;width:auto;filter:none;animation:none}

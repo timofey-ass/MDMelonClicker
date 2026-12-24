@@ -53,7 +53,7 @@ const str = (v, max, min = 0) => {
 const list = (v, max) => { if (!Array.isArray(v) || v.length > max) throw new Fail(400, 'Слишком много записей'); return v; };
 // вставку храним как есть (ссылка или код), безопасно показывает ее страница: только внутри iframe
 const insert = x => str(x?.embed || (x?.youtube ? 'https://youtu.be/' + x.youtube : ''), 5000);
-const entry = e => ({ date: str(e?.date, 20), text: str(e?.text, 1000, insert(e) ? 0 : 1), embed: insert(e) });
+const entry = e => ({ date: str(e?.date, 20), text: str(e?.text, 1000, insert(e) ? 0 : 1), embed: insert(e), folded: !!e?.folded });
 // раньше здесь было только поле youtube, переводим такие записи на вставки
 function upgrade(doc) {
   for (const x of [...doc.news, ...doc.changes, ...doc.projects]) { x.embed = insert(x); delete x.youtube; }
@@ -69,7 +69,7 @@ function content(doc) {
       const image = p?.image;
       if (!(image === '' || image === 'melons' || image === 'rime' || Number.isInteger(image))) throw new Fail(400, 'Неверная картинка проекта');
       return {
-        title: str(p.title, 60, 1), desc: str(p.desc, 600), image, cover: !!p.cover, embed: insert(p),
+        title: str(p.title, 60, 1), desc: str(p.desc, 600), image, cover: !!p.cover, embed: insert(p), folded: !!p.folded,
         links: list(p.links, 4).map(l => {
           const url = str(l?.url, 300, 1);
           if (!/^https?:\/\/\S+$/i.test(url)) throw new Fail(400, 'Ссылка должна начинаться с https://');

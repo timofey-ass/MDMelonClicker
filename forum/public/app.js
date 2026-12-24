@@ -157,11 +157,22 @@ function profile(){
 
 /* страница «Обо мне» */
 const pictureUrl=p=>p==='melons'?'a/melons.jpg':p==='rime'?'a/rime.webp':Number.isInteger(p)?`${API}/image/${p}`:'';
-const feed=items=>h('div',{class:'scroll'},items.map(n=>h('div',{},h('p',{class:'wordy'},h('b',{},n.date),'\n',rich(n.text)),Embed.show(n.embed))),!items.length&&h('p',{},'Пока пусто.'));
+// вставка записи; свернутая показывает только верхушку, пока не нажать «Развернуть»
+function embedded(x){
+  const e=Embed.show(x.embed);
+  if(!e||!x.folded)return e;
+  const body=h('div',{class:'body',inert:true},e);
+  const button=h('button',{class:'btn small',type:'button','aria-expanded':'false',onclick:()=>{
+    const open=fold.classList.toggle('unfolded');body.inert=!open;button.textContent=open?'Свернуть':'Развернуть';button.setAttribute('aria-expanded',open);
+  }},'Развернуть');
+  const fold=h('div',{class:'fold'},body,button);
+  return fold;
+}
+const feed=items=>h('div',{class:'scroll'},items.map(n=>h('div',{},h('p',{class:'wordy'},h('b',{},n.date),'\n',rich(n.text)),embedded(n))),!items.length&&h('p',{},'Пока пусто.'));
 function project(p){
   const src=pictureUrl(p.image);
   const inner=[h('h3',{},rich(p.title)),p.desc&&h('p',{class:'wordy'},rich(p.desc)),
-    !p.cover&&src&&h('img',{class:'pic',src,alt:p.title}),Embed.show(p.embed),
+    !p.cover&&src&&h('img',{class:'pic',src,alt:p.title}),embedded(p),
     p.links.map(l=>h('a',{class:'btn go',href:l.url,target:'_blank',rel:'noopener'},rich(l.label)))];
   return h('article',{class:'win box project'},h('div',{class:'tb'},h('span',{},p.title+'.exe')),
     p.cover&&src?h('div',{class:'patch',style:`background-image:url("${src}")`},h('div',{class:'plate'},inner)):h('div',{class:'in'},inner));
@@ -184,8 +195,10 @@ async function admin(){
   const remove=(list,i,what)=>h('button',{class:'btn small',type:'button',onclick:()=>{if(confirm(`Удалить ${what}?`)){list.splice(i,1);redraw()}}},'удалить');
   const insert=obj=>{
     const preview=h('div',{},Embed.show(obj.embed));
+    const folded=h('input',{type:'checkbox',onchange:e=>obj.folded=e.target.checked});folded.checked=!!obj.folded;
     return [h('label',{},'Вставка: ссылка или код (не обязательно)',h('textarea',{class:'code',maxlength:5000,placeholder:'ссылка на видео, пост, трек, картинку, сайт или <iframe …>',value:obj.embed||'',
-      oninput:e=>obj.embed=e.target.value,onchange:()=>preview.replaceChildren(...[Embed.show(obj.embed)||(obj.embed.trim()&&h('p',{class:'muted'},'Не понял эту вставку: нужна ссылка https:// или код, начинающийся с <'))].filter(Boolean))})),preview];
+      oninput:e=>obj.embed=e.target.value,onchange:()=>preview.replaceChildren(...[Embed.show(obj.embed)||(obj.embed.trim()&&h('p',{class:'muted'},'Не понял эту вставку: нужна ссылка https:// или код, начинающийся с <'))].filter(Boolean))})),
+      h('label',{},folded,' показывать вставку свернутой, с кнопкой «Развернуть»'),preview];
   };
   const today=new Date().toLocaleDateString('ru');
   const entries=(title,list,add)=>box(title,h('button',{class:'btn',type:'button',onclick:()=>{list.unshift({date:today,text:'',embed:''});redraw()}},add),
