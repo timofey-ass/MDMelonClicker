@@ -131,6 +131,8 @@ input[type=file]{display:block;max-width:100%;margin:3px 0 9px;font-size:12px}
 .embed .open{display:block;text-align:right;font-size:12px}
 textarea.code{min-height:58px;font-family:monospace;font-size:12px}
 .scroll:has(.embed){max-height:520px}
+/* ретро-счетчики */
+.odo{display:block;margin:2px 0 8px;padding:1px 0;background:#04100a;color:var(--glow);font:bold 20px/1.3 monospace;letter-spacing:4px;text-align:center;border:2px inset var(--face2)}
 /* свернутая вставка: видно верхушку, которая плавно исчезает */
 .fold .body{max-height:96px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
 .fold.unfolded .body{max-height:none;-webkit-mask-image:none;mask-image:none}

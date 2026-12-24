@@ -63,6 +63,29 @@ async function shrink(file,width,height,crop,maxChars){
   throw new Error('Картинка слишком большая');
 }
 
+/* счетчики и «кто на сайте» */
+let pets=0,timer=null,petsShown=null;
+const random=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(x=>x.toString(16).padStart(2,'0')).join('');
+let tab;try{tab=sessionStorage.getItem('tmfq-tab')||random();sessionStorage.setItem('tmfq-tab',tab)}catch(e){tab=random()}
+const odo=(id,n)=>{$(id).textContent=String(n).padStart(6,'0')};
+async function pulse(){
+  clearTimeout(timer);timer=setTimeout(pulse,60000);
+  if(document.visibilityState!=='visible')return;
+  const day=new Date().toDateString();let visit=true;
+  try{visit=localStorage.getItem('tmfq-visit')!==day}catch(e){}
+  const n=Math.min(pets,30);pets-=n;
+  try{
+    const r=await api('/pulse','POST',{id:tab,visit,pets:n});
+    try{localStorage.setItem('tmfq-visit',day)}catch(e){}
+    petsShown=r.pets+pets;odo('#n-visits',r.visits);odo('#n-pets',petsShown);
+    $('#online').replaceChildren(h('b',{},`Сейчас на сайте: ${r.users.length+r.guests}`),
+      r.users.length?h('div',{},r.users.map((u,i)=>[i?', ':'',userLink(u)])):'',r.guests?h('div',{class:'muted'},`гостей: ${r.guests}`):'');
+  }catch(e){pets+=n}
+}
+const soon=ms=>{clearTimeout(timer);timer=setTimeout(pulse,ms)};
+addEventListener('petted',()=>{pets++;if(petsShown!==null)odo('#n-pets',++petsShown);soon(2000)});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(100)});
+
 /* боковая панель */
 function side(){
   const card=$('#me');
@@ -71,6 +94,7 @@ function side(){
       h('button',{class:'btn small',type:'button',onclick:e=>act(e.target,async()=>{await api('/logout','POST').catch(()=>{});keep(null);me=null;draft=null;side();go('join')})},'Выйти')]
     :[h('p',{},'Ты ещё не на форуме.'),h('a',{class:'btn small',href:'#join'},'Регистрация')]));
   document.querySelectorAll('[data-need]').forEach(a=>a.hidden={user:!me,admin:!me?.admin,guest:!!me}[a.dataset.need]);
+  soon(300);
 }
 const go=route=>{if(location.hash==='#'+route)render();else location.hash=route};
 

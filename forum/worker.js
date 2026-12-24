@@ -84,6 +84,7 @@ export class Forum extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.online = new Map(); // кто сейчас на сайте: только в памяти, на диск не пишется
     this.migrate();
   }
 
@@ -156,6 +157,11 @@ export class Forum extends DurableObject {
     return this.one(`SELECT p.created, u.id uid, u.name, t.id tid, t.title FROM posts p JOIN users u ON u.id=p.user_id JOIN topics t ON t.id=p.topic_id ${where} ORDER BY p.id DESC LIMIT 1`, ...a);
   }
 
+  // общий счетчик: прибавляет n и возвращает новое значение
+  count(k, n) {
+    return +this.one('INSERT INTO kv(k,v) VALUES(?,?) ON CONFLICT(k) DO UPDATE SET v=CAST(v AS INTEGER)+CAST(excluded.v AS INTEGER) RETURNING v', k, String(n)).v;
+  }
+
   async route(req) {
     const url = new URL(req.url), path = url.pathname, m = req.method;
     let match;
@@ -195,6 +201,26 @@ export class Forum extends DurableObject {
       const user = this.userById(+match[1]);
       if (!user) throw new Fail(404, 'Нет такого участника');
       return { user };
+    }
+    // страница раз в минуту сообщает, что открыта; в ответ получает счетчики
+    if (is('POST', /^\/pulse$/)) {
+      const b = await this.body(req, 200);
+      this.limit(req, 'pulse', 120, 600e3);
+      const now = Date.now();
+      let user = null;
+      if (req.headers.get('Authorization')) user = await this.me(req).catch(() => null);
+      if (typeof b.id === 'string' && /^[a-z0-9]{8,32}$/.test(b.id) && (this.online.has(b.id) || this.online.size < 1000)) this.online.set(b.id, { at: now, user: user && { id: user.id, name: user.name } });
+      const users = new Map();
+      let guests = 0;
+      for (const [id, x] of this.online) {
+        if (now - x.at > 150e3) this.online.delete(id);
+        else if (x.user) users.set(x.user.id, x.user);
+        else guests++;
+      }
+      let visit = 0;
+      if (b.visit === true) try { this.limit(req, 'visit', 10, 3600e3); visit = 1; } catch {}
+      const pets = Math.min(Math.max(b.pets | 0, 0), 30);
+      return { visits: this.count('visits', visit), pets: this.count('pets', pets), guests, users: [...users.values()].slice(0, 30) };
     }
     if (is('GET', /^\/content$/)) {
       const row = this.one("SELECT v FROM kv WHERE k='content'");
