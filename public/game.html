@@ -1640,7 +1640,7 @@ const stuWait = async () => { while (window.__stuPend || Date.now() < window.__s
     setTimeout(close, tc); o.addEventListener("click", () => { vib(0); close(); });
   } catch (e) { window.__stuPend = false; document.body.classList.remove("stu"); }
 })();
-const MY_BUILD = "09b432f5";
+const MY_BUILD = "fbd57c1f";
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#17110d"); tg.setBackgroundColor("#17110d"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
 const $ = s => document.querySelector(s);
@@ -2809,6 +2809,7 @@ const admCard = (lite) => {
   h += `<div class="card col"><div style="display:flex;align-items:center;gap:8px">${ic("tune", 18)}<div class="t1 grow" style="color:var(--pri)">Архив анархии</div></div><div class="t2" style="font-size:12px;margin:0">Запуск и выключение анархии, жёсткий режим, стена, плавающие, хаос.</div>${btn(arcOpen ? "Свернуть архив" : "Открыть архив", "arctog", 'style="width:100%;justify-content:center;margin-top:8px"', "o")}</div>`;
   if (arcOpen) h += (isAdm ? anOwnerCard() : "") + hardCard() + wallCard() + floatCard() + chaosCard();
   h += `<div class="card col"><div class="t1" style="color:var(--pri)">Аккаунт</div><div class="t2" style="font-size:12px;margin:0">Выход из браузерной сессии. В Telegram аккаунт привязан к профилю, выйти можно только в браузере.</div>${btn(ic("arrow", 16) + " Выйти из аккаунта", "logout", "", "o")}</div>`;
+  if (!lite) h += embCard();
   h += `<div class="card col"><div class="t1" style="color:var(--pri)">Сообщение всем в игре</div><textarea data-keep="bc" rows="2" placeholder="Текст сообщения"></textarea>${btn("Показать всем", "admbc")}</div>`;
   if (!lite) h += `<div class="card col"><div class="t1" style="color:var(--pri)">Промокоды</div><input data-keep="pcode" placeholder="Код, например NEWYEAR" style="text-transform:uppercase"><div class="buyrow4">${[["Монеты", "pts"], ["Самоцветы", "gems"], ["Кот", "cat"]].map(x => `<button class="chip ${admKind === x[1] ? "p" : ""}" style="border:0;font-family:inherit;justify-content:center" data-a="admkind" data-v="${x[1]}">${x[0]}</button>`).join("")}</div><input data-keep="pa" inputmode="decimal" placeholder="${admKind === "cat" ? "Номер кота 0–62" : "Сколько"}">${admKind === "cat" ? `<input data-keep="pb" inputmode="numeric" placeholder="Сколько котов (1)">` : ""}<input data-keep="pmx" inputmode="numeric" placeholder="Сколько человек смогут ввести (0 = без лимита)">${btn("Создать промокод", "admpromo")}`;
   if (promoList) if (!lite) h += promoList.map(p => `<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid rgba(255,255,255,.06)"><div class="grow"><div class="t1" style="font-size:14px">${esc(p.code)}</div><div class="t2" style="font-size:11px">${rewTxt(p.kind, p.a, p.b)} · использовано ${p.used}${p.mx ? "/" + p.mx : ""}</div></div>${btn(ic("close", 16), "admpdel", `data-v="${esc(p.code)}"`, "t")}</div>`).join("");
@@ -6493,6 +6494,23 @@ document.addEventListener("change", e => {
   }; im.onerror = () => toast("Не удалось открыть фото"); im.src = fr.result; }; fr.readAsDataURL(t.files[0]);
 });
 bgxApply();
+
+// ---------- админка: встраивание игры на любой сайт
+const EMBS = [["Телефон", "390", "760"], ["Планшет", "520", "820"], ["Во всю ширину", "100%", "760"]];
+function embUrl() { return location.origin + "/"; }
+function embCode() {
+  const s = EMBS[KEEP.embs || 0], w = s[1].endsWith("%") ? s[1] : s[1] + "px";
+  return `<iframe src="${embUrl()}" title="MDMelonClicker" width="${s[1].replace("%", "")}${s[1].endsWith("%") ? "%" : ""}" height="${s[2]}" style="border:0;border-radius:16px;max-width:100%;width:${w}" allow="autoplay; clipboard-write; fullscreen; vibrate" loading="lazy"></iframe>`;
+}
+function embCard() {
+  return `<div class="card col"><div class="t1" style="color:var(--pri)">Встроить игру на сайт</div><div class="t2" style="font-size:12px;margin:0">Вставь код в страницу любого сайта (HTML). Игрок войдёт через Google или Telegram прямо во фрейме.</div><div class="hs" style="margin-top:6px">${EMBS.map((e, i) => `<button class="chip ${(KEEP.embs || 0) === i ? "p" : ""}" style="border:0;font-family:inherit" data-a="embsz" data-i="${i}">${e[0]}</button>`).join("")}</div><textarea readonly rows="4" id="embcode" style="font-family:monospace;font-size:12px;margin-top:8px" onfocus="this.select()">${esc(embCode())}</textarea><div class="buyrow3" style="grid-template-columns:1fr 1fr"><button class="btn" data-a="embcopy" data-v="code">Скопировать код</button><button class="btn t" data-a="embcopy" data-v="link">Ссылка</button></div><a class="btn o" style="justify-content:center;text-decoration:none;margin-top:6px" href="${embUrl()}" target="_blank" rel="noopener">Открыть игру</a></div>`;
+}
+A.embsz = function (e) { KEEP.embs = +e.dataset.i; render(); };
+A.embcopy = async function (e) {
+  const t = e.dataset.v === "link" ? embUrl() : embCode();
+  try { await navigator.clipboard.writeText(t); } catch (x) { const a = document.getElementById("embcode"); if (a) { a.select(); try { document.execCommand("copy"); } catch (y) {} } }
+  toast(e.dataset.v === "link" ? "Ссылка скопирована" : "Код скопирован");
+};
 
 
 boot();

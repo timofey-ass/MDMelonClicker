@@ -39,3 +39,20 @@ document.addEventListener("change", e => {
   }; im.onerror = () => toast("Не удалось открыть фото"); im.src = fr.result; }; fr.readAsDataURL(t.files[0]);
 });
 bgxApply();
+
+// ---------- админка: встраивание игры на любой сайт
+const EMBS = [["Телефон", "390", "760"], ["Планшет", "520", "820"], ["Во всю ширину", "100%", "760"]];
+function embUrl() { return location.origin + "/"; }
+function embCode() {
+  const s = EMBS[KEEP.embs || 0], w = s[1].endsWith("%") ? s[1] : s[1] + "px";
+  return `<iframe src="${embUrl()}" title="MDMelonClicker" width="${s[1].replace("%", "")}${s[1].endsWith("%") ? "%" : ""}" height="${s[2]}" style="border:0;border-radius:16px;max-width:100%;width:${w}" allow="autoplay; clipboard-write; fullscreen; vibrate" loading="lazy"></iframe>`;
+}
+function embCard() {
+  return `<div class="card col"><div class="t1" style="color:var(--pri)">Встроить игру на сайт</div><div class="t2" style="font-size:12px;margin:0">Вставь код в страницу любого сайта (HTML). Игрок войдёт через Google или Telegram прямо во фрейме.</div><div class="hs" style="margin-top:6px">${EMBS.map((e, i) => `<button class="chip ${(KEEP.embs || 0) === i ? "p" : ""}" style="border:0;font-family:inherit" data-a="embsz" data-i="${i}">${e[0]}</button>`).join("")}</div><textarea readonly rows="4" id="embcode" style="font-family:monospace;font-size:12px;margin-top:8px" onfocus="this.select()">${esc(embCode())}</textarea><div class="buyrow3" style="grid-template-columns:1fr 1fr"><button class="btn" data-a="embcopy" data-v="code">Скопировать код</button><button class="btn t" data-a="embcopy" data-v="link">Ссылка</button></div><a class="btn o" style="justify-content:center;text-decoration:none;margin-top:6px" href="${embUrl()}" target="_blank" rel="noopener">Открыть игру</a></div>`;
+}
+A.embsz = function (e) { KEEP.embs = +e.dataset.i; render(); };
+A.embcopy = async function (e) {
+  const t = e.dataset.v === "link" ? embUrl() : embCode();
+  try { await navigator.clipboard.writeText(t); } catch (x) { const a = document.getElementById("embcode"); if (a) { a.select(); try { document.execCommand("copy"); } catch (y) {} } }
+  toast(e.dataset.v === "link" ? "Ссылка скопирована" : "Код скопирован");
+};
