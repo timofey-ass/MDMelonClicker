@@ -16,6 +16,7 @@ function h(tag,attrs,...kids){
   e.append(...kids.flat(Infinity).filter(k=>k!=null&&k!==false&&k!==''));
   return e;
 }
+const rich=Smiles.rich;
 const box=(title,...kids)=>h('section',{class:'win box'},h('div',{class:'tb'},h('span',{},title)),h('div',{class:'in'},kids));
 const say=text=>{$('#msg').textContent=text||''};
 
@@ -38,10 +39,9 @@ async function act(button,job){
 
 const CODES='UA AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI BJ BN BO BR BS BT BW BY BZ CA CD CF CG CH CI CL CM CN CO CR CU CV CY CZ DE DJ DK DM DO DZ EC EE EG ER ES ET FI FJ FM FR GA GB GD GE GH GM GN GQ GR GT GW GY HK HN HR HT HU ID IE IL IN IQ IR IS IT JM JO JP KE KG KH KI KM KN KP KR KW KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MG MH MK ML MM MN MR MT MU MV MW MX MY MZ NA NE NG NI NL NO NP NR NZ OM PA PE PG PH PK PL PS PT PW PY QA RO RS RU RW SA SB SC SD SE SG SI SK SL SM SN SO SR SS ST SV SY SZ TD TG TH TJ TL TM TN TO TR TT TV TW TZ UG US UY UZ VA VC VE VN VU WS XK YE ZA ZM ZW'.split(' ');
 const regions=new Intl.DisplayNames(['ru'],{type:'region'});
-const flag=c=>c?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt(0))):'';
-const country=c=>c?`${flag(c)} ${regions.of(c)}`:'страна не указана';
+const country=c=>c?regions.of(c):'страна не указана';
 const countrySelect=value=>{
-  const s=h('select',{},h('option',{value:''},'не указывать'),CODES.map(c=>[c,regions.of(c)]).sort((a,b)=>a[1].localeCompare(b[1],'ru')).map(([c,n])=>h('option',{value:c},`${flag(c)} ${n}`)));
+  const s=h('select',{},h('option',{value:''},'не указывать'),CODES.map(c=>[c,regions.of(c)]).sort((a,b)=>a[1].localeCompare(b[1],'ru')).map(([c,n])=>h('option',{value:c},n)));
   s.value=value||'';return s;
 };
 const when=t=>new Date(t).toLocaleString('ru',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
@@ -98,13 +98,13 @@ function join(){
 }
 
 /* форум */
-const lastCell=last=>h('div',{class:'last'},last?[h('a',{href:'#t-'+last.tid},last.title),h('br'),last.name+' · '+when(last.created)]:'пока пусто');
+const lastCell=last=>h('div',{class:'last'},last?[h('a',{href:'#t-'+last.tid},rich(last.title)),h('br'),last.name+' · '+when(last.created)]:'пока пусто');
 async function forum(){
   const {cats,stats}=await api('/forum');
   return [h('h2',{},'Форум tmfqprojects'),
     !me&&box('Привет, гость',h('p',{},'Читать можно всем, а писать после регистрации.'),h('a',{class:'btn main',href:'#join'},'Зарегистрироваться')),
     h('div',{class:'table'},h('div',{class:'thead'},h('span'),h('span',{},'Раздел'),h('span',{class:'num'},'Темы'),h('span',{class:'num'},'Посты'),h('span',{},'Последнее')),
-      cats.map(c=>h('div',{class:'line'},h('span',{class:'ico'},c.icon),h('div',{},h('a',{class:'title',href:'#c-'+c.id},c.name),h('div',{class:'muted'},c.desc)),h('span',{class:'num'},c.topics),h('span',{class:'num'},c.posts),lastCell(c.last)))),
+      cats.map(c=>h('div',{class:'line'},h('span',{class:'ico'},Smiles.img(c.icon)),h('div',{},h('a',{class:'title',href:'#c-'+c.id},c.name),h('div',{class:'muted'},c.desc)),h('span',{class:'num'},c.topics),h('span',{class:'num'},c.posts),lastCell(c.last)))),
     h('div',{class:'stats'},box('Статистика',`Участников: ${stats.users} · Сообщений: ${stats.posts}`,stats.newest&&[h('br'),'Новенький: ',userLink(stats.newest)]))];
 }
 
@@ -113,12 +113,12 @@ async function category(id){
   const may=me&&(!cat.adminOnly||me.admin);
   const title=h('input',{type:'text',required:true,minlength:3,maxlength:80}),text=h('textarea',{required:true,maxlength:3000}),send=h('button',{class:'btn main',type:'submit'},'Создать тему');
   const form=h('form',{class:'win box',hidden:true,onsubmit:e=>{e.preventDefault();act(send,async()=>{const r=await api('/topics','POST',{cat:cat.id,title:title.value,text:text.value});go('t-'+r.id)})}},
-    h('div',{class:'tb'},h('span',{},'Новая тема')),h('div',{class:'in'},h('label',{},'Название',title),h('label',{},'Сообщение',text),send));
+    h('div',{class:'tb'},h('span',{},'Новая тема')),h('div',{class:'in'},h('label',{},'Название',title),h('label',{},'Сообщение',text),Smiles.picker(text),send));
   return [h('div',{class:'crumbs'},h('a',{href:'#forum'},'Форум'),' › '+cat.name),
-    h('div',{class:'row between'},h('h2',{},`${cat.icon} ${cat.name}`),may?h('button',{class:'btn',type:'button',onclick:()=>{form.hidden=!form.hidden;if(!form.hidden)title.focus()}},'+ Новая тема'):!me&&h('a',{class:'btn',href:'#join'},'Зарегистрируйся, чтобы писать')),
+    h('div',{class:'row between'},h('h2',{},Smiles.img(cat.icon),' '+cat.name),may?h('button',{class:'btn',type:'button',onclick:()=>{form.hidden=!form.hidden;if(!form.hidden)title.focus()}},'+ Новая тема'):!me&&h('a',{class:'btn',href:'#join'},'Зарегистрируйся, чтобы писать')),
     form,
     h('div',{class:'table'},h('div',{class:'thead'},h('span'),h('span',{},'Тема'),h('span',{class:'num'},'Ответы'),h('span'),h('span',{},'Последнее')),
-      topics.map(t=>h('div',{class:'line'},avatar(t.author),h('div',{},h('a',{class:'title',href:'#t-'+t.id},t.title),h('div',{class:'muted'},'автор: ',userLink(t.author),' '+flag(t.author.country))),h('span',{class:'num'},t.replies),h('span'),lastCell(t.last))),
+      topics.map(t=>h('div',{class:'line'},avatar(t.author),h('div',{},h('a',{class:'title',href:'#t-'+t.id},rich(t.title)),h('div',{class:'muted'},'автор: ',userLink(t.author),t.author.country&&' · '+country(t.author.country))),h('span',{class:'num'},t.replies),h('span'),lastCell(t.last))),
       !topics.length&&h('div',{class:'line'},h('span'),h('div',{},'Тем пока нет.')))];
 }
 
@@ -126,11 +126,11 @@ async function topic(id){
   const d=await api('/topic/'+id);
   const post=(p,i)=>h('article',{class:'post'},
     h('div',{class:'author'},userLink(p.user),p.user.admin&&h('span',{class:'adm'},'админ'),avatar(p.user,'big'),h('div',{class:'muted'},country(p.user.country),h('br'),'сообщений: '+p.user.posts)),
-    h('div',{class:'text'},h('div',{class:'meta'},h('span',{},when(p.created)),h('span',{},'#'+(i+1),' ',me&&(me.admin||me.id===p.user.id)&&h('button',{class:'btn small',type:'button',onclick:e=>{if(!confirm(i?'Удалить сообщение?':'Удалить всю тему?'))return;act(e.target,async()=>{const r=await api('/post/'+p.id,'DELETE');r.topicGone?go('c-'+d.cat.id):await render()})}},'удалить'))),p.text));
+    h('div',{class:'text'},h('div',{class:'meta'},h('span',{},when(p.created)),h('span',{},'#'+(i+1),' ',me&&(me.admin||me.id===p.user.id)&&h('button',{class:'btn small',type:'button',onclick:e=>{if(!confirm(i?'Удалить сообщение?':'Удалить всю тему?'))return;act(e.target,async()=>{const r=await api('/post/'+p.id,'DELETE');r.topicGone?go('c-'+d.cat.id):await render()})}},'удалить'))),rich(p.text)));
   const text=h('textarea',{required:true,maxlength:3000}),send=h('button',{class:'btn main',type:'submit'},'Ответить');
-  return [h('div',{class:'crumbs'},h('a',{href:'#forum'},'Форум'),' › ',h('a',{href:'#c-'+d.cat.id},d.cat.name),' › '+d.topic.title),
-    h('h2',{},d.topic.title),d.posts.map(post),
-    me?h('form',{class:'win box',onsubmit:e=>{e.preventDefault();act(send,async()=>{await api('/post','POST',{topic:d.topic.id,text:text.value});await render();scrollTo(0,document.body.scrollHeight)})}},h('div',{class:'tb'},h('span',{},'Твой ответ')),h('div',{class:'in'},text,send))
+  return [h('div',{class:'crumbs'},h('a',{href:'#forum'},'Форум'),' › ',h('a',{href:'#c-'+d.cat.id},d.cat.name),' › ',rich(d.topic.title)),
+    h('h2',{},rich(d.topic.title)),d.posts.map(post),
+    me?h('form',{class:'win box',onsubmit:e=>{e.preventDefault();act(send,async()=>{await api('/post','POST',{topic:d.topic.id,text:text.value});await render();scrollTo(0,document.body.scrollHeight)})}},h('div',{class:'tb'},h('span',{},'Твой ответ')),h('div',{class:'in'},text,Smiles.picker(text),send))
       :box('Ответить',h('a',{class:'btn main',href:'#join'},'Зарегистрируйся, чтобы ответить'))];
 }
 
@@ -157,20 +157,20 @@ function profile(){
 
 /* страница «Обо мне» */
 const pictureUrl=p=>p==='melons'?'a/melons.jpg':p==='rime'?'a/rime.webp':Number.isInteger(p)?`${API}/image/${p}`:'';
-const feed=items=>h('div',{class:'scroll'},items.map(n=>h('div',{},h('p',{class:'wordy'},h('b',{},n.date),'\n',n.text),Embed.show(n.embed))),!items.length&&h('p',{},'Пока пусто.'));
+const feed=items=>h('div',{class:'scroll'},items.map(n=>h('div',{},h('p',{class:'wordy'},h('b',{},n.date),'\n',rich(n.text)),Embed.show(n.embed))),!items.length&&h('p',{},'Пока пусто.'));
 function project(p){
   const src=pictureUrl(p.image);
-  const inner=[h('h3',{},p.title),p.desc&&h('p',{class:'wordy'},p.desc),
+  const inner=[h('h3',{},rich(p.title)),p.desc&&h('p',{class:'wordy'},rich(p.desc)),
     !p.cover&&src&&h('img',{class:'pic',src,alt:p.title}),Embed.show(p.embed),
-    p.links.map(l=>h('a',{class:'btn go',href:l.url,target:'_blank',rel:'noopener'},l.label))];
+    p.links.map(l=>h('a',{class:'btn go',href:l.url,target:'_blank',rel:'noopener'},rich(l.label)))];
   return h('article',{class:'win box project'},h('div',{class:'tb'},h('span',{},p.title+'.exe')),
     p.cover&&src?h('div',{class:'patch',style:`background-image:url("${src}")`},h('div',{class:'plate'},inner)):h('div',{class:'in'},inner));
 }
 async function info(){
   const c=await api('/content');
-  return [me?.admin&&h('div',{class:'row'},h('a',{class:'btn main',href:'#admin'},'✎ Изменить эту страницу')),
+  return [me?.admin&&h('div',{class:'row'},h('a',{class:'btn main',href:'#admin'},Smiles.img('king'),' Изменить эту страницу')),
     box('Привет',h('div',{class:'hello'},h('img',{tabindex:0,src:'a/char.webp',alt:'Роблокс-персонаж с заячьими ушами в зелёном свитере'}),h('div',{},h('h2',{},'Добро пожаловать на tmfqprojects'),h('p',{class:'wordy'},'Это мой личный сайт. Тут лежат мои проекты и новости о них.')))),
-    h('section',{class:'win box about'},h('div',{class:'tb'},h('span',{},'Обо мне')),h('div',{class:'in'},h('div',{class:'who'},h('img',{class:'ava',src:'a/kot.jpg',alt:'Кот на аватарке'}),h('div',{},h('b',{},'tmfq'),h('div',{class:'wordy'},c.about))),h('hr'),h('b',{},'Статус:'),h('p',{class:'wordy'},c.status))),
+    h('section',{class:'win box about'},h('div',{class:'tb'},h('span',{},'Обо мне')),h('div',{class:'in'},h('div',{class:'who'},h('img',{class:'ava',src:'a/kot.jpg',alt:'Кот на аватарке'}),h('div',{},h('b',{},'tmfq'),h('div',{class:'wordy'},rich(c.about)))),h('hr'),h('b',{},'Статус:'),h('p',{class:'wordy'},rich(c.status)))),
     h('div',{class:'two'},box('Новости',feed(c.news)),box('Что нового',feed(c.changes))),
     h('h2',{},'Мои проекты'),c.projects.map(project)];
 }
@@ -199,7 +199,7 @@ async function admin(){
       src&&h('button',{class:'btn small',type:'button',onclick:()=>{p.image='';redraw()}},'убрать картинку'),
       insert(p),
       p.links.map((l,n)=>h('div',{class:'two'},field(`Кнопка ${n+1}: надпись`,l,'label','input',40),field('ссылка https://',l,'url','input',300))),
-      h('div',{class:'row'},i>0&&h('button',{class:'btn small',type:'button',onclick:()=>{draft.projects.splice(i-1,0,draft.projects.splice(i,1)[0]);redraw()}},'↑ выше'),remove(draft.projects,i,'проект')));
+      h('div',{class:'row'},i>0&&h('button',{class:'btn small',type:'button',onclick:()=>{draft.projects.splice(i-1,0,draft.projects.splice(i,1)[0]);redraw()}},'поднять выше'),remove(draft.projects,i,'проект')));
   };
   const save=h('button',{class:'btn main',type:'button',onclick:e=>act(e.target,async()=>{
     const doc=structuredClone(draft);

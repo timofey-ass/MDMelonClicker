@@ -42,8 +42,8 @@ const face=i=>pic.src=CAT[i];CAT.forEach(u=>new Image().src=u);
 let x=innerWidth<720?1e5:10,y=1e5,mood=3,busy=false,down=null,calm,rub=0,px=null,py=null;
 const place=()=>{const w=pet.offsetWidth||104,h=w*1.08;x=Math.max(0,Math.min(x,innerWidth-w));y=Math.max(30,Math.min(y,document.documentElement.clientHeight-h-4));pet.style.transform=`translate(${x}px,${y}px)`};
 const rest=ms=>{clearTimeout(calm);calm=setTimeout(()=>{busy=false;say.textContent='';pet.classList.remove('love');face(mood)},ms)};
-const hearts=()=>{for(let i=0;i<4;i++){const h=document.createElement('i');h.className='heart';h.textContent='♥';h.style.left=x+Math.random()*pet.offsetWidth+'px';h.style.top=y+Math.random()*40+'px';h.style.animationDelay=i*.1+'s';h.onanimationend=()=>h.remove();document.body.append(h)}};
-const love=()=>{busy=true;pet.classList.add('love');face(0);say.textContent='Мур ♥';hearts();setTimeout(()=>{if(pet.classList.contains('love'))face(1)},500);rest(1600)};
+const hearts=()=>{for(let i=0;i<4;i++){const h=document.createElement('i');h.className='heart';h.append(Smiles.img('air_kiss'));h.style.left=x+Math.random()*pet.offsetWidth+'px';h.style.top=y+Math.random()*40+'px';h.style.animationDelay=i*.1+'s';h.onanimationend=()=>h.remove();document.body.append(h)}};
+const love=()=>{busy=true;pet.classList.add('love');face(0);say.replaceChildren('Мур ',Smiles.img('man_in_love'));hearts();setTimeout(()=>{if(pet.classList.contains('love'))face(1)},500);rest(1600)};
 pet.addEventListener('pointerdown',e=>{e.preventDefault();pet.setPointerCapture(e.pointerId);down={sx:e.clientX,sy:e.clientY,dx:e.clientX-x,dy:e.clientY-y,moved:false}});
 pet.addEventListener('pointermove',e=>{
 if(down){if(!down.moved&&Math.hypot(e.clientX-down.sx,e.clientY-down.sy)<10)return;down.moved=true;busy=true;clearTimeout(calm);pet.classList.remove('love');pet.classList.add('held');face(2);say.textContent='Дай газяву';x=e.clientX-down.dx;y=e.clientY-down.dy;place()}

@@ -131,6 +131,13 @@ input[type=file]{display:block;max-width:100%;margin:3px 0 9px;font-size:12px}
 .embed .open{display:block;text-align:right;font-size:12px}
 textarea.code{min-height:58px;font-family:monospace;font-size:12px}
 .scroll:has(.embed){max-height:520px}
+img.sm{display:inline-block;vertical-align:middle;max-height:34px}
+.line .ico img.sm{max-width:40px;height:auto}
+.pet .say img{display:inline-block;width:auto;filter:none;animation:none}
+.picker{display:flex;flex-wrap:wrap;gap:2px;margin:-4px 0 9px}
+.picker button{display:grid;place-items:center;min-width:36px;min-height:36px;padding:2px;background:#fff;border:1px solid var(--face);cursor:var(--hand,pointer),pointer}
+.picker button:hover,.picker button:focus-visible{border-color:var(--lo);background:#d3ebd0}
+footer a{color:var(--glow)}
 .edit{border:1px dashed var(--lo);padding:8px;margin-bottom:8px;background:#d3ebd0}
 .savebar{position:sticky;bottom:0;z-index:5;padding:8px;background:var(--bar);text-align:center}
 

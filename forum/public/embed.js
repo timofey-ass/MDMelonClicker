@@ -100,7 +100,7 @@ const Embed=(()=>{
       else{f.src=e.src;if(e.height)f.style.height=e.height+'px'}
       const wrap=document.createElement('div');wrap.className=e.type==='video'?'video':'frame';wrap.append(f);box.append(wrap);
       // часть сайтов запрещает показывать себя внутри других, тогда остается ссылка
-      if(e.type==='frame')box.append(Object.assign(make('a',{href:e.link,target:'_blank',rel:'noopener'}),{className:'open',textContent:'открыть отдельно ↗'}));
+      if(e.type==='frame')box.append(Object.assign(make('a',{href:e.link,target:'_blank',rel:'noopener'}),{className:'open',textContent:'открыть отдельно'}));
     }
     return box;
   }

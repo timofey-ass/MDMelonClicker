@@ -5,10 +5,10 @@ const ORIGINS = ['https://tmfqprojects.surge.sh'];
 const NAME = /^(?:[A-Za-z0-9_-]{3,20}|[А-Яа-яЁёІіЇїЄєҐґ0-9_-]{3,20})$/;
 const SESSION = 30 * 24 * 3600e3;
 const CATS = [
-  { id: 'ann', icon: '📢', name: 'Объявления', desc: 'Новости сайта и проектов. Темы создаёт админ.', adminOnly: true },
-  { id: 'projects', icon: '🍉', name: 'Проекты', desc: 'MDMelonClicker, void!carnage, RimeGram' },
-  { id: 'talk', icon: '💬', name: 'Общение', desc: 'Разговоры обо всём' },
-  { id: 'ideas', icon: '🔧', name: 'Идеи и баги', desc: 'Что добавить и что сломалось' },
+  { id: 'ann', icon: 'shout', name: 'Объявления', desc: 'Новости сайта и проектов. Темы создаёт админ.', adminOnly: true },
+  { id: 'projects', icon: 'wizard', name: 'Проекты', desc: 'MDMelonClicker, void!carnage, RimeGram' },
+  { id: 'talk', icon: 'haha', name: 'Общение', desc: 'Разговоры обо всём' },
+  { id: 'ideas', icon: 'umnik', name: 'Идеи и баги', desc: 'Что добавить и что сломалось' },
 ];
 const DEFAULTS = {
   status: 'у меня полетели масса',
@@ -17,7 +17,7 @@ const DEFAULTS = {
   changes: [{ date: '23.12.2026', text: 'Открылся форум: регистрация, темы, аватарки и страны.', embed: '' }],
   projects: [
     { title: 'MDMelonClicker', desc: 'Кликер с арбузом и котом: Mini App в Telegram и приложение для Android.', image: 'melons', cover: true, embed: '',
-      links: [{ label: '▶ Играть в Telegram', url: 'https://t.me/mdmelonbot' }, { label: '⬇ Скачать на Android', url: 'https://raspy-term-3ab3.timofea71.workers.dev/download.html' }] },
+      links: [{ label: ':yahoo: Играть в Telegram', url: 'https://t.me/mdmelonbot' }, { label: ':download: Скачать на Android', url: 'https://raspy-term-3ab3.timofea71.workers.dev/download.html' }] },
     { title: 'void!carnage', desc: 'Игра в Roblox', image: '', cover: false, embed: '', links: [] },
     { title: 'RimeGram', desc: 'Телеграм клиент: RimeGram', image: 'rime', cover: false, embed: '', links: [] },
   ],
