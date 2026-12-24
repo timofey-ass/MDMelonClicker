@@ -148,6 +148,9 @@ input[type=file]{display:block;max-width:100%;margin:3px 0 9px;font-size:12px}
 .heart{position:fixed;z-index:9;pointer-events:none;font-style:normal;font-size:20px;color:#ff4d5e;text-shadow:0 0 6px #fff;animation:rise 1s ease-out forwards}
 @keyframes rise{to{transform:translateY(-70px) scale(1.5);opacity:0}}
 .paused *{animation-play-state:paused!important}
+/* окно появляется из прозрачности: на паузе такая анимация застряла бы на нуле и страницы не было бы видно */
+.paused main,.paused .girl,.paused .mq span{animation:none!important}
+.paused .mq span{padding-left:8px}
 .paused .leaf,.paused .spark,.paused .ghost,.paused .heart,.nocat .pet,.nocat .heart{display:none!important}
 
 @media(max-width:720px){
