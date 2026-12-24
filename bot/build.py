@@ -3,7 +3,8 @@ d=json.load(open('data.json'))
 for k in ('FREE_EVERY',): d.pop(k,None)
 head=open('app_head.html').read(); js=open('app.js').read().replace('/*PART3*/',open('part3.js').read().replace('/*CHESS*/',open('chess.js').read()).replace('/*DM*/',open('dm.js').read()).replace('/*SG*/',open('stunt.js').read()).replace('/*BG*/',open('bg.js').read()))
 ic=open("icons.json").read()
-html=head+"<script>const D="+json.dumps(d,ensure_ascii=False)+";const IC="+ic+";const I18N="+open("i18n.json").read()+";\n"+js+"\n</script></body></html>\n"
+SH='if(window.__SHELL){var f=document.createElement("div");f.id="shellf";f.innerHTML=\'<iframe src="\'+location.pathname+location.search+\'" allow="autoplay; clipboard-write; fullscreen; vibrate"></iframe>\';document.body.appendChild(f);throw new Error("shell")}\n'
+html=head+"<script>"+SH+"const D="+json.dumps(d,ensure_ascii=False)+";const IC="+ic+";const I18N="+open("i18n.json").read()+";\n"+js+"\n</script></body></html>\n"
 import hashlib
 BV=hashlib.md5(html.encode()).hexdigest()[:8]
 html=html.replace('__BUILD__',BV)
