@@ -13,13 +13,13 @@ const CATS = [
 const DEFAULTS = {
   status: 'у меня полетели масса',
   about: 'делаю игры и проекты',
-  news: [{ date: '23.12.2026', text: 'Пупупу', youtube: '' }],
-  changes: [{ date: '23.12.2026', text: 'Открылся форум: регистрация, темы, аватарки и страны.', youtube: '' }],
+  news: [{ date: '23.12.2026', text: 'Пупупу', embed: '' }],
+  changes: [{ date: '23.12.2026', text: 'Открылся форум: регистрация, темы, аватарки и страны.', embed: '' }],
   projects: [
-    { title: 'MDMelonClicker', desc: 'Кликер с арбузом и котом: Mini App в Telegram и приложение для Android.', image: 'melons', cover: true, youtube: '',
+    { title: 'MDMelonClicker', desc: 'Кликер с арбузом и котом: Mini App в Telegram и приложение для Android.', image: 'melons', cover: true, embed: '',
       links: [{ label: '▶ Играть в Telegram', url: 'https://t.me/mdmelonbot' }, { label: '⬇ Скачать на Android', url: 'https://raspy-term-3ab3.timofea71.workers.dev/download.html' }] },
-    { title: 'void!carnage', desc: 'Игра в Roblox', image: '', cover: false, youtube: '', links: [] },
-    { title: 'RimeGram', desc: 'Телеграм клиент: RimeGram', image: 'rime', cover: false, youtube: '', links: [] },
+    { title: 'void!carnage', desc: 'Игра в Roblox', image: '', cover: false, embed: '', links: [] },
+    { title: 'RimeGram', desc: 'Телеграм клиент: RimeGram', image: 'rime', cover: false, embed: '', links: [] },
   ],
 };
 
@@ -51,8 +51,14 @@ const str = (v, max, min = 0) => {
   return s;
 };
 const list = (v, max) => { if (!Array.isArray(v) || v.length > max) throw new Fail(400, 'Слишком много записей'); return v; };
-const video = v => { if (v && !/^[\w-]{11}$/.test(v)) throw new Fail(400, 'Неверная ссылка на YouTube'); return v || ''; };
-const entry = e => ({ date: str(e?.date, 20), text: str(e?.text, 1000, 1), youtube: video(e?.youtube) });
+// вставку храним как есть (ссылка или код), безопасно показывает ее страница: только внутри iframe
+const insert = x => str(x?.embed || (x?.youtube ? 'https://youtu.be/' + x.youtube : ''), 5000);
+const entry = e => ({ date: str(e?.date, 20), text: str(e?.text, 1000, insert(e) ? 0 : 1), embed: insert(e) });
+// раньше здесь было только поле youtube, переводим такие записи на вставки
+function upgrade(doc) {
+  for (const x of [...doc.news, ...doc.changes, ...doc.projects]) { x.embed = insert(x); delete x.youtube; }
+  return doc;
+}
 
 // всё, что админ сохраняет на страницу «Обо мне», проходит через эту проверку
 function content(doc) {
@@ -63,7 +69,7 @@ function content(doc) {
       const image = p?.image;
       if (!(image === '' || image === 'melons' || image === 'rime' || Number.isInteger(image))) throw new Fail(400, 'Неверная картинка проекта');
       return {
-        title: str(p.title, 60, 1), desc: str(p.desc, 600), image, cover: !!p.cover, youtube: video(p.youtube),
+        title: str(p.title, 60, 1), desc: str(p.desc, 600), image, cover: !!p.cover, embed: insert(p),
         links: list(p.links, 4).map(l => {
           const url = str(l?.url, 300, 1);
           if (!/^https?:\/\/\S+$/i.test(url)) throw new Fail(400, 'Ссылка должна начинаться с https://');
@@ -192,7 +198,7 @@ export class Forum extends DurableObject {
     }
     if (is('GET', /^\/content$/)) {
       const row = this.one("SELECT v FROM kv WHERE k='content'");
-      return row ? JSON.parse(row.v) : DEFAULTS;
+      return upgrade(row ? JSON.parse(row.v) : structuredClone(DEFAULTS));
     }
 
     if (is('POST', /^\/(register|login)$/)) {
@@ -275,7 +281,7 @@ export class Forum extends DurableObject {
     }
     if (is('PUT', /^\/content$/)) {
       await this.admin(req);
-      const doc = content(await this.body(req, 150000));
+      const doc = content(await this.body(req, 400000));
       this.sql.exec("INSERT INTO kv(k,v) VALUES('content',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", JSON.stringify(doc));
       const used = new Set(doc.projects.map(p => p.image));
       for (const { id } of this.all('SELECT id FROM images')) if (!used.has(id)) this.sql.exec('DELETE FROM images WHERE id=?', id);

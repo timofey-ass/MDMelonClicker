@@ -157,12 +157,11 @@ function profile(){
 
 /* страница «Обо мне» */
 const pictureUrl=p=>p==='melons'?'a/melons.jpg':p==='rime'?'a/rime.webp':Number.isInteger(p)?`${API}/image/${p}`:'';
-const youtube=id=>id&&h('div',{class:'video'},h('iframe',{src:'https://www.youtube-nocookie.com/embed/'+id,title:'Видео YouTube',loading:'lazy',referrerpolicy:'strict-origin-when-cross-origin',allow:'encrypted-media; picture-in-picture; fullscreen',allowfullscreen:true}));
-const feed=items=>h('div',{class:'scroll'},items.map(n=>h('div',{},h('p',{class:'wordy'},h('b',{},n.date),'\n',n.text),youtube(n.youtube))),!items.length&&h('p',{},'Пока пусто.'));
+const feed=items=>h('div',{class:'scroll'},items.map(n=>h('div',{},h('p',{class:'wordy'},h('b',{},n.date),'\n',n.text),Embed.show(n.embed))),!items.length&&h('p',{},'Пока пусто.'));
 function project(p){
   const src=pictureUrl(p.image);
   const inner=[h('h3',{},p.title),p.desc&&h('p',{class:'wordy'},p.desc),
-    !p.cover&&src&&h('img',{class:'pic',src,alt:p.title}),youtube(p.youtube),
+    !p.cover&&src&&h('img',{class:'pic',src,alt:p.title}),Embed.show(p.embed),
     p.links.map(l=>h('a',{class:'btn go',href:l.url,target:'_blank',rel:'noopener'},l.label))];
   return h('article',{class:'win box project'},h('div',{class:'tb'},h('span',{},p.title+'.exe')),
     p.cover&&src?h('div',{class:'patch',style:`background-image:url("${src}")`},h('div',{class:'plate'},inner)):h('div',{class:'in'},inner));
@@ -177,21 +176,20 @@ async function info(){
 }
 
 /* админка */
-function toVideo(v){
-  v=(v||'').trim();if(!v)return '';
-  const m=v.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/|\/live\/)([\w-]{11})/)||v.match(/^([\w-]{11})$/);
-  if(!m)throw new Error('Не понял ссылку на YouTube: '+v);
-  return m[1];
-}
 async function admin(){
   if(!me?.admin)return [h('h2',{},'Админка'),h('p',{},'Сюда может зайти только админ.')];
   draft||=await api('/content');
   const redraw=async()=>{const y=scrollY;await render();scrollTo(0,y)};
   const field=(label,obj,key,tag='input',max=200)=>h('label',{},label,h(tag,{type:tag==='input'&&'text',maxlength:max,value:obj[key]||'',oninput:e=>obj[key]=e.target.value}));
   const remove=(list,i,what)=>h('button',{class:'btn small',type:'button',onclick:()=>{if(confirm(`Удалить ${what}?`)){list.splice(i,1);redraw()}}},'удалить');
+  const insert=obj=>{
+    const preview=h('div',{},Embed.show(obj.embed));
+    return [h('label',{},'Вставка: ссылка или код (не обязательно)',h('textarea',{class:'code',maxlength:5000,placeholder:'ссылка на видео, пост, трек, картинку, сайт или <iframe …>',value:obj.embed||'',
+      oninput:e=>obj.embed=e.target.value,onchange:()=>preview.replaceChildren(...[Embed.show(obj.embed)||(obj.embed.trim()&&h('p',{class:'muted'},'Не понял эту вставку: нужна ссылка https:// или код, начинающийся с <'))].filter(Boolean))})),preview];
+  };
   const today=new Date().toLocaleDateString('ru');
-  const entries=(title,list,add)=>box(title,h('button',{class:'btn',type:'button',onclick:()=>{list.unshift({date:today,text:'',youtube:''});redraw()}},add),
-    list.map((n,i)=>h('div',{class:'edit'},field('Дата',n,'date','input',20),field('Текст',n,'text','textarea',1000),field('Видео с YouTube (ссылка, не обязательно)',n,'youtube'),remove(list,i,'запись'))));
+  const entries=(title,list,add)=>box(title,h('button',{class:'btn',type:'button',onclick:()=>{list.unshift({date:today,text:'',embed:''});redraw()}},add),
+    list.map((n,i)=>h('div',{class:'edit'},field('Дата',n,'date','input',20),field('Текст',n,'text','textarea',1000),insert(n),remove(list,i,'запись'))));
   const projectForm=(p,i)=>{
     while(p.links.length<3)p.links.push({label:'',url:''});
     const src=pictureUrl(p.image),file=h('input',{type:'file',accept:'image/*',onchange:e=>e.target.files[0]&&act(e.target,async()=>{const data=await shrink(e.target.files[0],900,900,false,690000);p.image=(await api('/image','POST',{data})).id;await redraw();say('Картинка загружена, нажми «Сохранить»')})});
@@ -199,14 +197,14 @@ async function admin(){
     return h('div',{class:'edit'},field('Название',p,'title','input',60),field('Описание',p,'desc','textarea',600),
       src&&h('img',{class:'pic',src,alt:'',width:180}),h('label',{},'Новая картинка',file),h('label',{},cover,' картинка фоном окна'),
       src&&h('button',{class:'btn small',type:'button',onclick:()=>{p.image='';redraw()}},'убрать картинку'),
-      field('Видео с YouTube (ссылка)',p,'youtube'),
+      insert(p),
       p.links.map((l,n)=>h('div',{class:'two'},field(`Кнопка ${n+1}: надпись`,l,'label','input',40),field('ссылка https://',l,'url','input',300))),
       h('div',{class:'row'},i>0&&h('button',{class:'btn small',type:'button',onclick:()=>{draft.projects.splice(i-1,0,draft.projects.splice(i,1)[0]);redraw()}},'↑ выше'),remove(draft.projects,i,'проект')));
   };
   const save=h('button',{class:'btn main',type:'button',onclick:e=>act(e.target,async()=>{
     const doc=structuredClone(draft);
-    [...doc.news,...doc.changes,...doc.projects].forEach(x=>x.youtube=toVideo(x.youtube));
-    doc.news=doc.news.filter(n=>n.text.trim());doc.changes=doc.changes.filter(n=>n.text.trim());
+    [...doc.news,...doc.changes,...doc.projects].forEach(x=>{x.embed=(x.embed||'').trim();if(x.embed&&!Embed.parse(x.embed))throw new Error('Не понял вставку: '+x.embed.slice(0,60))});
+    doc.news=doc.news.filter(n=>n.text.trim()||n.embed);doc.changes=doc.changes.filter(n=>n.text.trim()||n.embed);
     doc.projects.forEach(p=>{p.links=p.links.filter(l=>l.label.trim()||l.url.trim())});
     await api('/content','PUT',doc);draft=null;go('info');setTimeout(()=>say('Сохранено, все это уже видят'),300);
   })},'Сохранить');
@@ -214,7 +212,7 @@ async function admin(){
     box('Статус и обо мне',field('Статус',draft,'status'),field('Коротко обо мне',draft,'about','textarea',500)),
     entries('Новости',draft.news,'+ Добавить новость'),
     entries('Что нового',draft.changes,'+ Добавить запись'),
-    box('Проекты',draft.projects.map(projectForm),h('button',{class:'btn',type:'button',onclick:()=>{draft.projects.push({title:'Новый проект',desc:'',image:'',cover:false,youtube:'',links:[]});redraw()}},'+ Добавить проект')),
+    box('Проекты',draft.projects.map(projectForm),h('button',{class:'btn',type:'button',onclick:()=>{draft.projects.push({title:'Новый проект',desc:'',image:'',cover:false,embed:'',links:[]});redraw()}},'+ Добавить проект')),
     h('div',{class:'savebar row'},save,h('button',{class:'btn',type:'button',onclick:()=>{draft=null;redraw()}},'Отменить изменения'))];
 }
 

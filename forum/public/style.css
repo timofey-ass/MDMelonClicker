@@ -124,6 +124,13 @@ input[type=file]{display:block;max-width:100%;margin:3px 0 9px;font-size:12px}
 .go:nth-of-type(even){background:#ff4d5e;border-color:#ff9aa4;color:#2a0d10}
 .video{position:relative;aspect-ratio:16/9;margin:8px 0;background:#000;border:2px inset var(--face2)}
 .video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.frame{margin:8px 0;background:#fff;border:2px inset var(--face2)}
+.frame iframe{display:block;width:100%;border:0}
+.embed img,.embed video{display:block;max-width:100%;margin:8px auto}
+.embed audio{width:100%;margin:8px 0}
+.embed .open{display:block;text-align:right;font-size:12px}
+textarea.code{min-height:58px;font-family:monospace;font-size:12px}
+.scroll:has(.embed){max-height:520px}
 .edit{border:1px dashed var(--lo);padding:8px;margin-bottom:8px;background:#d3ebd0}
 .savebar{position:sticky;bottom:0;z-index:5;padding:8px;background:var(--bar);text-align:center}
 
