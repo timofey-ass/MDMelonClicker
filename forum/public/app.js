@@ -1,5 +1,7 @@
 'use strict';
 const API=/^(localhost|127\.0\.0\.1|tmfq-forum\.)/.test(location.hostname)?'':'https://tmfq-forum.timofea71.workers.dev';
+// на surge кнопка скачивания отдает копию APK рядом с сайтом, чтобы не открывать адрес игры
+const out=u=>location.hostname.endsWith('.surge.sh')&&/^https:\/\/raspy-term[^/]*\/download\.html$/.test(u)?'MDMelonClicker.apk':u;
 const $=s=>document.querySelector(s);
 const view=$('#view');
 let me=null,token=null,draft=null,turn=0;
@@ -208,7 +210,7 @@ function project(p){
   const src=pictureUrl(p.image);
   const inner=[h('h3',{},rich(p.title)),p.desc&&h('p',{class:'wordy'},rich(p.desc)),
     !p.cover&&src&&h('img',{class:'pic',src,alt:p.title}),embedded(p),
-    p.links.map(l=>h('a',{class:'btn go',href:l.url,target:'_blank',rel:'noopener'},rich(l.label)))];
+    p.links.map(l=>h('a',{class:'btn go',href:out(l.url),target:'_blank',rel:'noopener'},rich(l.label)))];
   return h('article',{class:'win box project'},h('div',{class:'tb'},h('span',{},p.title+'.exe')),
     p.cover&&src?h('div',{class:'patch',style:`background-image:url("${src}")`},h('div',{class:'plate'},inner)):h('div',{class:'in'},inner));
 }
