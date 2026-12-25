@@ -13,7 +13,6 @@ const CATS = [
 const DEFAULTS = {
   status: 'у меня полетели масса',
   now: { mood: '', playing: '', listening: '' },
-  badges: [],
   about: 'делаю игры и проекты',
   news: [{ date: '23.12.2026', text: 'Пупупу', embed: '' }],
   changes: [{ date: '23.12.2026', text: 'Открылся форум: регистрация, темы, аватарки и страны.', embed: '' }],
@@ -59,7 +58,7 @@ const entry = e => ({ date: str(e?.date, 20), text: str(e?.text, 1000, insert(e)
 // раньше здесь было только поле youtube, переводим такие записи на вставки
 function upgrade(doc) {
   doc.now ||= { mood: '', playing: '', listening: '' };
-  doc.badges ||= [];
+  delete doc.badges; // свои кнопки и штампы убраны
   for (const x of [...doc.news, ...doc.changes, ...doc.projects]) { x.embed = insert(x); delete x.youtube; }
   return doc;
 }
@@ -69,13 +68,6 @@ function content(doc) {
   return {
     status: str(doc?.status, 200), about: str(doc?.about, 500), updated: Date.now(),
     now: { mood: str(doc?.now?.mood, 80), playing: str(doc?.now?.playing, 80), listening: str(doc?.now?.listening, 80) },
-    // чужие кнопки 88x31 и штампы: только картинка по https и необязательная ссылка
-    badges: list(doc?.badges ?? [], 30).map(b => {
-      const img = str(b?.img, 300, 1), url = str(b?.url, 300);
-      if (!/^https:\/\/\S+$/i.test(img)) throw new Fail(400, 'Адрес картинки должен начинаться с https://');
-      if (url && !/^https?:\/\/\S+$/i.test(url)) throw new Fail(400, 'Ссылка должна начинаться с https://');
-      return { img, url };
-    }),
     news: list(doc?.news, 50).map(entry), changes: list(doc?.changes, 50).map(entry),
     projects: list(doc?.projects, 20).map(p => {
       const image = p?.image;
