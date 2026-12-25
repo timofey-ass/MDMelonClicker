@@ -86,6 +86,21 @@ const soon=ms=>{clearTimeout(timer);timer=setTimeout(pulse,ms)};
 addEventListener('petted',()=>{pets++;if(petsShown!==null)odo('#n-pets',++petsShown);soon(2000)});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')soon(100)});
 
+/* правая колонка: «Сейчас» и добавленные владельцем кнопки */
+async function widgets(){
+  try{
+    const c=await api('/content');
+    const rows=[['Статус',c.status],['Настроение',c.now.mood],['Играю',c.now.playing],['Слушаю',c.now.listening]].filter(r=>r[1]);
+    $('#nowbox').hidden=!rows.length;
+    $('#now').replaceChildren(...[...rows.map(([k,v])=>h('div',{},h('b',{},k+': '),Smiles.rich(v))),
+      c.updated&&h('div',{class:'muted'},'обновлено '+new Date(c.updated).toLocaleDateString('ru'))].filter(Boolean));
+    $('#badges').replaceChildren(...c.badges.map(b=>{
+      const i=h('img',{src:b.img,alt:'кнопка',loading:'lazy',referrerpolicy:'no-referrer'});
+      return b.url?h('a',{href:b.url,target:'_blank',rel:'noopener'},i):i;
+    }));
+  }catch(e){}
+}
+
 /* боковая панель */
 function side(){
   const card=$('#me');
@@ -214,6 +229,7 @@ async function info(){
 async function admin(){
   if(!me?.admin)return [h('h2',{},'Админка'),h('p',{},'Сюда может зайти только админ.')];
   draft||=await api('/content');
+  draft.now||={};draft.badges||=[];
   const redraw=async()=>{const y=scrollY;await render();scrollTo(0,y)};
   const field=(label,obj,key,tag='input',max=200)=>h('label',{},label,h(tag,{type:tag==='input'&&'text',maxlength:max,value:obj[key]||'',oninput:e=>obj[key]=e.target.value}));
   const remove=(list,i,what)=>h('button',{class:'btn small',type:'button',onclick:()=>{if(confirm(`Удалить ${what}?`)){list.splice(i,1);redraw()}}},'удалить');
@@ -243,10 +259,15 @@ async function admin(){
     [...doc.news,...doc.changes,...doc.projects].forEach(x=>{x.embed=(x.embed||'').trim();if(x.embed&&!Embed.parse(x.embed))throw new Error('Не понял вставку: '+x.embed.slice(0,60))});
     doc.news=doc.news.filter(n=>n.text.trim()||n.embed);doc.changes=doc.changes.filter(n=>n.text.trim()||n.embed);
     doc.projects.forEach(p=>{p.links=p.links.filter(l=>l.label.trim()||l.url.trim())});
-    await api('/content','PUT',doc);draft=null;go('info');setTimeout(()=>say('Сохранено, все это уже видят'),300);
+    doc.badges=doc.badges.filter(b=>b.img.trim()||b.url.trim());
+    await api('/content','PUT',doc);draft=null;widgets();go('info');setTimeout(()=>say('Сохранено, все это уже видят'),300);
   })},'Сохранить');
   return [h('h2',{},'Админка'),
     box('Статус и обо мне',field('Статус',draft,'status'),field('Коротко обо мне',draft,'about','textarea',500)),
+    box('Сейчас (правая колонка)',field('Настроение',draft.now,'mood','input',80),field('Играю',draft.now,'playing','input',80),field('Слушаю',draft.now,'listening','input',80)),
+    box('Свои кнопки и штампы',h('p',{class:'muted'},'Кнопки друзей 88×31 или штампы: адрес картинки и, если нужно, ссылка.'),
+      draft.badges.map((b,i)=>h('div',{class:'edit'},field('Картинка https://',b,'img','input',300),field('Ссылка при нажатии',b,'url','input',300),remove(draft.badges,i,'кнопку'))),
+      h('button',{class:'btn',type:'button',onclick:()=>{draft.badges.push({img:'',url:''});redraw()}},'+ Добавить кнопку')),
     entries('Новости',draft.news,'+ Добавить новость'),
     entries('Что нового',draft.changes,'+ Добавить запись'),
     box('Проекты',draft.projects.map(projectForm),h('button',{class:'btn',type:'button',onclick:()=>{draft.projects.push({title:'Новый проект',desc:'',image:'',cover:false,embed:'',links:[]});redraw()}},'+ Добавить проект')),
@@ -278,7 +299,7 @@ async function render(){
   const site=/\.(surge\.sh|workers\.dev)$/.test(location.hostname)?location.origin:'https://tmfq-forum.timofea71.workers.dev';
   $('#code').value=`<a href="${site}/"><img src="${site}/button.gif" width="150" height="20" alt="tmfqprojects"></a>`;
   if(token)try{me=(await api('/me')).user}catch(e){if(e.status===401)keep(null)}
-  side();words($('#side'));
+  side();words($('#side'));widgets();
   addEventListener('hashchange',async()=>{await render();if($('#content').getBoundingClientRect().top<0||innerWidth<720)$('#content').scrollIntoView({behavior:'smooth'})});
   await render();
 })();

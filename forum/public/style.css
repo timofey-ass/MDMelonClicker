@@ -132,6 +132,17 @@ input[type=file]{display:block;max-width:100%;margin:3px 0 9px;font-size:12px}
 .embed .open{display:block;text-align:right;font-size:12px}
 textarea.code{min-height:58px;font-family:monospace;font-size:12px}
 .scroll:has(.embed){max-height:520px}
+/* как на инди-сайтах: кнопки, штампы, разделители */
+html{scrollbar-color:var(--face) var(--dark)}
+.wall{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px}
+.wall a,.wall img{display:block;line-height:0}
+.wall img{image-rendering:pixelated;max-height:70px;transition:transform .15s}
+.wall a:hover img,.wall>img:hover{transform:scale(1.08) rotate(-2deg)}
+#badges{display:contents}
+#now>div+div{margin-top:3px}
+.divider{height:13px;background:var(--face2) url(b/divider.gif) repeat-x center;border-block:1px solid var(--lo)}
+.uc{margin-top:10px;padding:6px;background:repeating-linear-gradient(45deg,#111 0 9px,#f5d400 9px 18px);border:1px solid #000}
+.uc span{display:block;padding:3px;background:#111;color:#f5d400;text-align:center;font-weight:bold}
 /* ретро-счетчики */
 .odo{display:block;margin:2px 0 8px;padding:1px 0;background:#04100a;color:var(--glow);font:bold 20px/1.3 monospace;letter-spacing:4px;text-align:center;border:2px inset var(--face2)}
 /* свернутая вставка: видно верхушку, которая плавно исчезает */
@@ -173,6 +184,13 @@ footer a{color:var(--glow)}
 .paused main,.paused .girl,.paused .mq span{animation:none!important}
 .paused .mq span{padding-left:8px}
 .paused .leaf,.paused .spark,.paused .ghost,.paused .heart,.nocat .pet,.nocat .heart{display:none!important}
+
+/* на широком экране три колонки */
+@media(min-width:1000px){
+  main{max-width:1120px}
+  .layout{grid-template-columns:190px minmax(0,1fr) 244px;grid-template-rows:auto;grid-template-areas:"side content extra"}
+  #extra{border-right:0;border-left:2px solid var(--lo)}
+}
 
 @media(max-width:720px){
   body{padding:6px 4px}
