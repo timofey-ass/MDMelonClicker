@@ -5,7 +5,8 @@ html{cursor:var(--cur,auto),auto}
 a,button,select,label,summary,[type=checkbox],[type=file]{cursor:var(--hand,pointer),pointer}
 input,textarea{cursor:var(--text,text),text}
 body{margin:0;background:#04100a;color:var(--ink);font:13px/1.45 Tahoma,Verdana,sans-serif;padding:14px 8px}
-h1,h2,h3,.px{font-family:'Pixelify Sans',Tahoma,sans-serif}
+@font-face{font-family:'Hypik';src:url(fonts/hypik.otf) format('opentype');font-display:swap}
+h1,h2,h3,.px{font-family:'Hypik','Pixelify Sans',Tahoma,sans-serif;font-synthesis:none;letter-spacing:.08em}
 h2{margin:0 0 10px;font-size:20px;letter-spacing:.5px}
 a{color:#0b4a1d}
 img{max-width:100%}
@@ -69,7 +70,7 @@ input[type=file]{display:block;max-width:100%;margin:3px 0 9px;font-size:12px}
 .crumbs{margin-bottom:8px;font-weight:bold}
 .box{margin-bottom:12px}
 
-.ava{width:44px;height:44px;flex:none;object-fit:cover;border:2px solid var(--lo);background:var(--bar);color:var(--glow);display:inline-grid;place-items:center;font:bold 20px 'Pixelify Sans',monospace;text-transform:uppercase}
+.ava{width:44px;height:44px;flex:none;object-fit:cover;border:2px solid var(--lo);background:var(--bar);color:var(--glow);display:inline-grid;place-items:center;font:bold 20px 'Hypik','Pixelify Sans',monospace;text-transform:uppercase}
 .ava.big{width:96px;height:96px;font-size:42px}
 .ava.tiny{width:22px;height:22px;font-size:12px;border-width:1px}
 .who{display:flex;gap:9px;align-items:center}
