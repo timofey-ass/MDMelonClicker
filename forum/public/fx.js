@@ -12,7 +12,7 @@ bg.innerHTML=h;
 const c=document.getElementById('noise'),g=c.getContext('2d'),img=g.createImageData(c.width,c.height);
 const draw=()=>{for(let i=0;i<img.data.length;i+=4){const v=Math.random()*255;img.data[i]=v*.6;img.data[i+1]=v;img.data[i+2]=v*.6;img.data[i+3]=255}g.putImageData(img,0,0)};
 draw();setInterval(()=>{if(!still()&&!off.noise)draw()},150);
-const apply=()=>{document.getElementById('fx').hidden=!!off.scan;c.style.display=off.noise?'none':'';document.querySelector('.mq').style.display=off.mq?'none':'';document.body.classList.toggle('paused',!!off.anim);document.body.classList.toggle('nocat',!!off.cat)};
+const apply=()=>{document.getElementById('fx').hidden=!!off.scan;c.style.display=off.noise?'none':'';document.querySelector('.mq').style.display=off.mq?'none':'';document.body.classList.toggle('paused',!!off.anim);document.body.classList.toggle('nocat',!!off.cat);document.getElementById('neo').disabled=!!off.classic};
 off.anim=matchMedia('(prefers-reduced-motion:reduce)').matches;try{Object.assign(off,JSON.parse(localStorage.getItem('tmfq-fx')))}catch(e){}
 document.querySelectorAll('[data-k]').forEach(b=>{b.checked=!!off[b.dataset.k];b.onchange=()=>{off[b.dataset.k]=b.checked;apply();try{localStorage.setItem('tmfq-fx',JSON.stringify(off))}catch(e){}}});apply();
 }
