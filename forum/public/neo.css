@@ -10,7 +10,7 @@ a:hover{color:#ff8a9a}
 main,main.win{background:none;border:0;box-shadow:none}
 main>.tb{display:none}
 .win,#content,nav,footer{background:var(--box);border:2px dashed var(--lo);box-shadow:0 0 0 3px var(--dark)}
-.banner{border:4px ridge #5fd67a;margin-bottom:10px}
+.banner{border:4px ridge #5fd67a;margin-bottom:38px}
 .mq{border:2px dashed var(--lo);background:var(--box)}
 .divider{background-color:transparent;border:0;margin:6px 0}
 .layout{gap:12px}
@@ -68,6 +68,6 @@ footer{color:#8fbf97}
   nav{gap:2px}
   nav a{border:1px dashed var(--lo)}
   nav a:last-child{border-bottom:1px dashed var(--lo)}
-  .banner{margin-bottom:8px}
+  .banner{margin-bottom:30px}
   #content{padding:9px 7px}
 }
