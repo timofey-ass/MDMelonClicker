@@ -20,3 +20,20 @@ jobs:
         run: |
           curl -fsS --retry 10 --retry-delay 6 --retry-all-errors https://tmfq-forum.timofea71.workers.dev/forum
           curl -fsS --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null -w "site %{http_code} %{size_download}\n" https://tmfq-forum.timofea71.workers.dev/
+      - name: Surge
+        timeout-minutes: 5
+        working-directory: .
+        env:
+          SURGE_TOKEN: ${{ secrets.SURGE_TOKEN }}
+        run: |
+          if [ -z "$SURGE_TOKEN" ]; then echo "SURGE_TOKEN не задан, surge пропущен"; exit 0; fi
+          dir="$RUNNER_TEMP/surge"; mkdir -p "$dir"
+          cp -r forum/public/. "$dir/"
+          git fetch -q --depth=1 origin main
+          git show FETCH_HEAD:public/MDMelonClicker.apk > "$dir/MDMelonClicker.apk"
+          # surge печатает почту аккаунта, а журнал виден всем: строки с @ не показываем
+          if npx --yes surge@0.59.0 "$dir" tmfqprojectsandforum.surge.sh < /dev/null > "$RUNNER_TEMP/surge.log" 2>&1; then
+            echo "surge: залито"
+          else
+            echo "surge: не получилось"; grep -v '@' "$RUNNER_TEMP/surge.log" || true; exit 1
+          fi
