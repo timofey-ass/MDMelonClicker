@@ -437,7 +437,9 @@ async function webTg(st) {
 }
 function webDone(sess) { try { localStorage.setItem("mdws", sess); } catch (e) {} LSset("welp", 1); LSset("welstep", 3); location.reload(); }
 async function webGoogle(box, st) {
-  const c = await api("web_cfg", {}); if (!c || !c.gid || !box) return;
+  const c = await api("web_cfg", {}); if (!c) return;
+  if (c.tid) tidShow();
+  if (!c.gid || !box) return;
   box.style.display = "";
   const s = document.createElement("script"); s.src = "https://accounts.google.com/gsi/client"; s.async = true;
   s.onload = () => {
@@ -449,10 +451,33 @@ async function webGoogle(box, st) {
   };
   document.head.appendChild(s);
 }
+// tmfqID: разрешаешь вход на сайте и вводишь здесь код оттуда. Начатый вход помним 10 минут, если вкладка перезагрузится
+function tidGet() { try { const v = JSON.parse(localStorage.getItem("mdtid")); return v && Date.now() - v.t < 6e5 ? v : null; } catch (e) { return null; } }
+function tidDrop() { try { localStorage.removeItem("mdtid"); } catch (e) {} }
+function tidShow() {
+  const box = $("#wtid"); if (!box) return;
+  box.style.display = "";
+  const v = tidGet(); if (v) tidForm(v.link);
+}
+function tidForm(link) { const f = $("#wtidf"); if (!f) return; $("#wtidl").href = link; f.style.display = ""; }
+async function tidStart() {
+  const st = $("#wtst"), r = await api("tid_new", {}); if (!r || !r.tok) { st.textContent = (r && r.error) || wt("nonet"); return; }
+  try { localStorage.setItem("mdtid", JSON.stringify({tok: r.tok, link: r.link, t: Date.now()})); } catch (e) {}
+  st.textContent = ""; tidForm(r.link);
+  try { window.open(r.link, "_blank", "noopener"); } catch (e) {}
+}
+async function tidFinish() {
+  const st = $("#wtst"), v = tidGet();
+  if (!v) { st.textContent = wt("tout"); return; }
+  const r = await api("tid_login", {tok: v.tok, pin: $("#tpin").value});
+  if (r && r.ok && r.sess) { tidDrop(); webDone(r.sess); return; }
+  if (r && r.old) tidDrop();
+  st.textContent = (r && r.error) || wt("fail");
+}
 async function webWelcome() {
   welWeb = true; await stuWait();
   const l = $("#load"); if (l) { l.classList.add("out"); setTimeout(() => l.remove(), 480); }
-  welShow(0);
+  welShow(tidGet() ? 2 : 0);
 }
 async function api(path, body) {
   try { const r = await fetch("/api/" + path, {method: "POST", headers: {"content-type": "application/json", "x-init": tg ? tg.initData : "", "x-web": wsGet()}, body: JSON.stringify(body || {}), keepalive: path === "save"}); const j = await r.json(); if (j && j.fullban) setBan(j); else if (j && j.maint !== undefined) setMaint(j.maint); return j; }

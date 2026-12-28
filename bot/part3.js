@@ -2236,6 +2236,8 @@ const WT = {
   glk: ["Уже играл в Telegram? Привязать прогресс", "Played in Telegram? Link progress", "Уже грав у Telegram? Прив'язати прогрес"], code: ["Код привязки", "Link code", "Код прив'язки"],
   nonet: ["Нет связи с сервером", "No connection", "Немає зв'язку"], opbot: ["Открой бота, нажми «Запустить» и вернись сюда…", "Open the bot, press Start and come back…", "Відкрий бота, натисни «Запустити» і повертайся…"],
   tout: ["Время вышло, нажми кнопку ещё раз.", "Timed out, press again.", "Час вийшов, натисни ще раз."], fail: ["Не удалось войти", "Sign-in failed", "Не вдалося увійти"],
+  tid: ["Войти через tmfqID", "Sign in with tmfqID", "Увійти через tmfqID"], tidop: ["Открыть tmfqID", "Open tmfqID", "Відкрити tmfqID"],
+  tidh: ["Разреши вход на сайте и введи код оттуда:", "Allow sign-in on the site and enter the code:", "Дозволь вхід на сайті та введи код звідти:"], tidgo: ["Войти", "Sign in", "Увійти"],
   hi: ["Приветствую", "Welcome", "Вітаю"], gr: ["Графика", "Graphics", "Графіка"], lg: ["Вход", "Sign in", "Вхід"], fe: ["Возможности", "Features", "Можливості"],
   lang: ["Язык / Language", "Язык / Language", "Мова / Language"],
   grs: ["Выбери, как будет выглядеть игра", "Choose how the game looks", "Обери, як виглядатиме гра"],
@@ -2270,7 +2272,7 @@ function welBody() {
     return `<div class="wel-h">${wt("grs")}</div><div class="wel-list">${opts}</div><div class="wel-h">${wt("th")}</div><div class="wsws">${sw}</div>`;
   }
   if (welStep === 2 && welWeb) {
-    return `<div class="wel-h">${wt("lgw")}</div><div class="wlc"><div class="wla"><span>${ic("tg", 30)}</span></div><button class="btn" id="wtgb" data-a="weltg" style="margin-top:14px;display:inline-flex;gap:8px">${ic("tg", 18)}${wt("tgb")}</button><div id="wlst" class="wlsb" style="margin-top:10px;min-height:16px"></div></div><div id="wgbox" style="display:none;margin-top:14px"><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><details style="margin-top:12px;text-align:center"><summary class="wlsb" style="cursor:pointer">${wt("glk")}</summary><input id="glc" maxlength="8" placeholder="${wt("code")}" style="margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--out,#888);background:transparent;color:inherit;text-align:center;font-size:16px;width:60%"></details></div>`;
+    return `<div class="wel-h">${wt("lgw")}</div><div class="wlc"><div class="wla"><span>${ic("tg", 30)}</span></div><button class="btn" id="wtgb" data-a="weltg" style="margin-top:14px;display:inline-flex;gap:8px">${ic("tg", 18)}${wt("tgb")}</button><div id="wlst" class="wlsb" style="margin-top:10px;min-height:16px"></div></div><div id="wtid" style="display:none;margin-top:6px;text-align:center"><button class="btn o" data-a="weltid">${wt("tid")}</button><div id="wtidf" style="display:none;margin-top:10px"><a id="wtidl" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${wt("tidop")}</a><div class="wlsb" style="margin:8px 0">${wt("tidh")}</div><input id="tpin" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="000000" style="padding:10px;border-radius:12px;border:1px solid var(--out,#888);background:transparent;color:inherit;text-align:center;font-size:22px;letter-spacing:6px;width:60%"><div style="margin-top:8px"><button class="btn" data-a="weltidgo">${wt("tidgo")}</button></div></div><div id="wtst" class="wlsb" style="margin-top:8px;min-height:16px"></div></div><div id="wgbox" style="display:none;margin-top:14px"><div id="gbtn" style="display:flex;justify-content:center;min-height:44px"></div><details style="margin-top:12px;text-align:center"><summary class="wlsb" style="cursor:pointer">${wt("glk")}</summary><input id="glc" maxlength="8" placeholder="${wt("code")}" style="margin-top:8px;padding:10px;border-radius:12px;border:1px solid var(--out,#888);background:transparent;color:inherit;text-align:center;font-size:16px;width:60%"></details></div>`;
   }
   if (welStep === 2) {
     const u = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user) || {}, nm = [u.first_name, u.last_name].filter(Boolean).join(" ") || u.username || wt("player"), ph = u.photo_url;
@@ -2345,6 +2347,8 @@ A.welg = function (e) { LSset("lite", +e.dataset.v); liteApply(); document.query
 A.welth = function (e) { const i = +e.dataset.i; LSset("th", i); setTheme(i); welWin(); document.querySelectorAll(".wsw").forEach(b => b.classList.toggle("on", b === e)); };
 A.weldone = function (e) { const t = e.dataset.i === "1"; LSset("tut", t ? null : 1); welClose(t ? () => tutShow(0) : null); };
 A.weltg = function () { webTg(document.getElementById("wlst")); };
+A.weltid = function () { tidStart(); };
+A.weltidgo = function () { tidFinish(); };
 A.welview = function () { closeModal(); welShow(); };
 setTimeout(() => {
   if (welWeb) return;

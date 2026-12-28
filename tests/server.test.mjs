@@ -796,3 +796,30 @@ test("дум: комнаты на двоих и втроём, события, Э
   assert.ok((await call(A, "dm_result", { code: f.code, rank: [1001, 1002, 1003] })).dup);
   const top = await call(A, "dm_top", {}); assert.equal(top.top[0].id, 1003); assert.ok(top.top[0].elo > 1000); assert.equal(top.me.rank, 2);
 });
+
+test("tmfqID: вход по коду с сайта, прогресс по Telegram/Google, админ только из Telegram", async () => {
+  let answer = { pending: true };
+  const TMFQ = { fetch: async url => new Response(JSON.stringify(String(url).endsWith("/id/config") ? { game: true } : answer), { headers: { "content-type": "application/json" } }) };
+  const { call, env } = await makeEnv({ TMFQ });
+  assert.equal((await call(null, "web_cfg")).tid, true);
+  const enter = async (r) => {
+    const n = await call(null, "tid_new"); assert.match(n.link, /#game-[0-9a-f]{64}$/); assert.ok(!n.link.includes(n.tok));
+    answer = r; return call(null, "tid_login", { tok: n.tok, pin: "123456" });
+  };
+  const uidOf = sess => env.DB.sq.prepare("SELECT uid FROM websess WHERE sess=?").get(sess).uid;
+  assert.match((await enter({ pending: true })).error, /Разрешить/);
+  assert.match((await enter({ wrong: true })).error, /Код/);
+  const a = await enter({ ok: true, id: 5, name: "vasya", telegram: "", google: "" });
+  assert.equal(Number(uidOf(a.sess)), 30000000001);
+  assert.equal(Number(uidOf((await enter({ ok: true, id: 5, name: "vasya", telegram: "", google: "" })).sess)), 30000000001);
+  assert.equal(Number(uidOf((await enter({ ok: true, id: 6, name: "petya", telegram: "", google: "" })).sess)), 30000000002);
+  // подключил Telegram, в котором уже играл: открывается тот прогресс
+  env.DB.sq.prepare("INSERT INTO users (id,name,state,rev,total,cur,upd) VALUES (777,'Старый','{}',1,0,0,0)").run();
+  assert.equal(Number(uidOf((await enter({ ok: true, id: 5, name: "vasya", telegram: "777", google: "" })).sess)), 777);
+  env.DB.sq.prepare("INSERT INTO gacct (sub,uid,name) VALUES ('g-9',20000000007,'Гугл')").run();
+  assert.equal(Number(uidOf((await enter({ ok: true, id: 8, name: "kim", telegram: "", google: "g-9" })).sess)), 20000000007);
+  // ещё не играл: аккаунт с номером его Telegram, чтобы совпал с ботом
+  assert.equal(Number(uidOf((await enter({ ok: true, id: 9, name: "new", telegram: "888", google: "" })).sess)), 888);
+  const adm = await enter({ ok: true, id: 1, name: "tmfq", telegram: String(ADMIN_ID), google: "" });
+  assert.ok(!adm.sess); assert.match(adm.error, /Telegram/);
+});

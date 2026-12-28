@@ -61,6 +61,7 @@ async function init(db) {
   try { await db.prepare("CREATE TABLE IF NOT EXISTS websess (tok TEXT PRIMARY KEY, uid INTEGER DEFAULT 0, name TEXT DEFAULT '', un TEXT DEFAULT '', sess TEXT DEFAULT '', claimed INTEGER DEFAULT 0, ts INTEGER)").run(); } catch (e) {}
   try { await db.batch([db.prepare("CREATE TABLE IF NOT EXISTS dmr (code TEXT PRIMARY KEY, hid INTEGER, mode INTEGER DEFAULT 0, st INTEGER DEFAULT 0, t0 INTEGER DEFAULT 0, ts INTEGER)"), db.prepare("CREATE TABLE IF NOT EXISTS dmp (code TEXT, uid INTEGER, n TEXT, ord INTEGER DEFAULT 0, s TEXT DEFAULT '', ts INTEGER, PRIMARY KEY(code,uid))"), db.prepare("CREATE TABLE IF NOT EXISTS dmev (id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT, to_uid INTEGER, frm INTEGER, d TEXT, ts INTEGER)"), db.prepare("CREATE TABLE IF NOT EXISTS dmelo (uid INTEGER PRIMARY KEY, n TEXT, elo INTEGER DEFAULT 1000, w INTEGER DEFAULT 0, l INTEGER DEFAULT 0, cw INTEGER DEFAULT 0)")]); } catch (e) {}
   try { await db.prepare("CREATE TABLE IF NOT EXISTS gacct (sub TEXT PRIMARY KEY, uid INTEGER, name TEXT DEFAULT '')").run(); await db.prepare("CREATE TABLE IF NOT EXISTS glink (code TEXT PRIMARY KEY, uid INTEGER, name TEXT DEFAULT '', un TEXT DEFAULT '', ts INTEGER)").run(); } catch (e) {}
+  try { await db.prepare("CREATE TABLE IF NOT EXISTS tacct (sub TEXT PRIMARY KEY, uid INTEGER)").run(); } catch (e) {}
   try { await db.prepare("ALTER TABLE ucats ADD COLUMN bc INTEGER DEFAULT 0").run(); } catch (e) {}
   for (const c of ["ask INTEGER DEFAULT 0", "reward INTEGER DEFAULT 0"]) { try { await db.prepare("ALTER TABLE ucats ADD COLUMN " + c).run(); } catch (e) {} }
   try { await db.prepare("CREATE TABLE IF NOT EXISTS wslikes (k TEXT, cid INTEGER, uid INTEGER, PRIMARY KEY (k, cid, uid))").run(); } catch (e) {}
@@ -272,6 +273,27 @@ async function evtGet(db, now) {
   if (wd === 0 || wd === 6) return {id: "we" + day, name: "Бонус выходных", mult: 1.25, until: (day + 1) * 86400, auto: 1};
   return null;
 }
+// tmfqID: вход через аккаунт сайта tmfqprojects. Сайт это соседний воркер, ходим к нему через service binding TMFQ
+const TID_SITE = "https://tmfqprojectsandforum.surge.sh";
+async function tidReady(env) {
+  if (!env.TMFQ) return false;
+  try { const r = await env.TMFQ.fetch("https://tmfq/id/config"); return r.ok && !!(await r.json()).game; } catch (e) { return false; }
+}
+// чей прогресс открыть: подключённый Telegram, потом подключённый Google, иначе свой аккаунт tmfqID
+async function tidAccount(db, r) {
+  const sub = String(r.id), tid = /^\d{1,15}$/.test(String(r.telegram || "")) ? Number(r.telegram) : 0;
+  const find = uid => db.prepare("SELECT name,un FROM users WHERE id=?").bind(uid).first();
+  const as = async (uid, name) => { const u = await find(uid); return {uid, name: (u && u.name) || name, un: (u && u.un) || ""}; };
+  if (tid && await find(tid)) return as(tid);
+  if (r.google) { const g = await db.prepare("SELECT uid,name FROM gacct WHERE sub=?").bind(String(r.google)).first(); if (g) return as(g.uid, g.name); }
+  let t = await db.prepare("SELECT uid FROM tacct WHERE sub=?").bind(sub).first();
+  if (!t && tid) return as(tid, r.name);
+  if (!t) {
+    await db.prepare("INSERT OR IGNORE INTO tacct (sub,uid) SELECT ?, MAX(30000000000, COALESCE(MAX(uid),0))+1 FROM tacct").bind(sub).run();
+    t = await db.prepare("SELECT uid FROM tacct WHERE sub=?").bind(sub).first();
+  }
+  return as(t.uid, r.name);
+}
 async function api(path, req, env) {
   const db = env.DB; if (!db) return J({error: "Не подключена база DB"}, 500);
   await init(db);
@@ -282,7 +304,33 @@ async function api(path, req, env) {
     await db.prepare("INSERT INTO websess (tok,ts) VALUES (?,?)").bind(t, tn).run();
     return J({tok: t, link: "https://t.me/" + BOT_USER + "?start=login_" + t});
   }
-  if (path === "web_cfg") return J({gid: String(env.GOOGLE_CLIENT_ID || "")});
+  if (path === "web_cfg") return J({gid: String(env.GOOGLE_CLIENT_ID || ""), tid: await tidReady(env)});
+  if (path === "tid_new") {
+    if (!env.TMFQ) return J({error: "Вход через tmfqID не настроен"});
+    const t = rnd(), tn = Math.floor(Date.now() / 1000);
+    await db.prepare("DELETE FROM websess WHERE sess='' AND ts<?").bind(tn - 3600).run();
+    await db.prepare("INSERT INTO websess (tok,ts) VALUES (?,?)").bind(t, tn).run();
+    // сайт получает только отпечаток: сам секрет остаётся у игры
+    return J({tok: t, link: TID_SITE + "/#game-" + hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(t)))});
+  }
+  if (path === "tid_login") {
+    if (!env.TMFQ) return J({error: "Вход через tmfqID не настроен"});
+    let q = {}; try { q = await req.json(); } catch (e) {}
+    const tn = Math.floor(Date.now() / 1000), tok = String(q.tok || ""), pin = String(q.pin || "").replace(/\D/g, "");
+    const w = await db.prepare("SELECT sess FROM websess WHERE tok=? AND ts>?").bind(tok, tn - 3600).first();
+    if (!w || w.sess) return J({error: "Ссылка устарела, нажми кнопку ещё раз", old: 1});
+    if (pin.length !== 6) return J({error: "Введи 6 цифр с сайта"});
+    let r = null; try { const x = await env.TMFQ.fetch("https://tmfq/game/check", {method: "POST", headers: {"content-type": "application/json", "cf-connecting-ip": req.headers.get("cf-connecting-ip") || ""}, body: JSON.stringify({tok, pin})}); r = x.ok ? await x.json() : null; } catch (e) {}
+    if (!r) return J({error: "tmfqID сейчас не отвечает"});
+    if (r.wrong) return J({error: "Код не подходит"});
+    if (!r.ok) return J({error: "Сначала нажми «Разрешить» на сайте"});
+    const a = await tidAccount(db, r);
+    // админские права не должны зависеть от пароля на сайте
+    if (a.uid === ADMIN) return J({error: "В аккаунт админа можно зайти только из Telegram"});
+    const sess = rnd();
+    await db.prepare("UPDATE websess SET uid=?,name=?,un=?,sess=?,claimed=1 WHERE tok=?").bind(a.uid, String(a.name || "Игрок").slice(0, 40), a.un, sess, tok).run();
+    return J({ok: true, sess});
+  }
   if (path === "google_login") {
     const gid = String(env.GOOGLE_CLIENT_ID || ""); if (!gid) return J({error: "Вход через Google не настроен"});
     let q = {}; try { q = await req.json(); } catch (e) {}
@@ -386,7 +434,7 @@ async function api(path, req, env) {
   const now = Math.floor(Date.now() / 1000);
   if (rateHit(id, path, now)) return J({error: "Слишком часто, подожди секунду", rate: 1}, 429);
   if (path === "google_link") {
-    if (id >= 20000000000) return J({error: "Это уже аккаунт Google"});
+    if (id >= 20000000000) return J({error: "Этот аккаунт не из Telegram"});
     const had = await db.prepare("SELECT sub FROM gacct WHERE uid=?").bind(id).first(); if (had) return J({error: "Google уже привязан"});
     const al = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789", rb = crypto.getRandomValues(new Uint8Array(6)); let code = ""; for (const x of rb) code += al[x % al.length];
     await db.prepare("DELETE FROM glink WHERE ts<? OR uid=?").bind(now - 600, id).run();
