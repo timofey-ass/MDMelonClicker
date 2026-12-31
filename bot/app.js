@@ -1,3 +1,4 @@
+const NEWF = 0;
 window.__stuPend = true; window.__stuAt = 0;
 const stuWait = async () => { while (window.__stuPend || Date.now() < window.__stuAt + 2000) await new Promise(r => setTimeout(r, 80)); };
 (function () {
@@ -206,7 +207,7 @@ function tShop() {
   const bc = Math.max(5000, cps() * 300);
   h += row("bolt", "Ускорение x2 на 60 с", "Удваивает весь доход и тапы", btn(fmt(bc), "boost", cost(bc)));
   h += row("gem", "Перерождение", "Сброс прогресса за самоцветы. Каждые 25 самоцветов дают +10% ко всему навсегда", btn("", "prest", 'id="pres"', "o"));
-  h += ascCard();
+  if (NEWF) h += ascCard();
   h += `<div style="display:flex;align-items:center" class="sec"><span class="grow" style="margin:0">Самоцветы</span><span class="chip p">${ic("gem", 14)}${S.gems}</span></div>`;
   for (const [k, icon, name, desc, base, cap] of PERKS) { const lv = perk(k), p = [k, icon, name, desc, base, cap], c = pCostAt(p, lv); const it = [1, 10, 999].map(q => { const [n, t] = lvPlan(q, lv, cap, l => pCostAt(p, l), S.gems); return `<button data-a="perk" data-i="${k}" data-n="${q}" ${cost(t, "gems")}><span>${q === 999 ? "MAX · " + n : "×" + q + (n < q ? " · " + n : "")}</span><b>${ic("gem", 13)}${t}</b></button>`; }).join(""); h += row(icon, `${name} · ур. ${lv}/${cap}`, desc, lv >= cap ? `<span class="chip p">МАКС</span>` : splitHtml(`data-a="perk" data-i="${k}" data-n="1" ${cost(c, "gems")}`, ic("gem", 14) + c, it, "o")); }
   h += `<div class="sec">Улучшения</div>`;
@@ -220,7 +221,7 @@ function tCases() {
   h += `<div class="card col"><div style="display:flex;align-items:center"><div class="t1 grow" style="display:flex;align-items:center;gap:8px">${ic("box", 18)}Кейсы</div><span class="chip p">Ур. ${lv}</span></div><div class="t2">Собрано ${Object.keys(S.inv).filter(k => +k < 70 || +k >= 72).length} из ${ITEMS.length - 2} · бонус +${collBonus()}% ко всему · открыто ${S.opened}</div>${bar(Math.max(.02, xp / need))}<div class="t2" style="color:var(--out);font-size:11px">${xp} / ${need} XP · за уровень бесплатный кейс</div></div>`;
   h += `<div class="card p"><div class="grow"><div class="t1" style="display:flex;align-items:center;gap:8px">${ic("ticket", 18)}Бесплатный кейс</div><div class="t2" id="freeT"></div></div>${btn("Открыть", "free", 'id="freeB"')}</div>`;
   if (S.fc.some(x => x > 0)) h += `<div class="card"><div class="t1 grow" style="display:flex;align-items:center;gap:8px">${ic("ticket", 16)}За уровни:</div>${[0, 1, 2].filter(c => S.fc[c] > 0).map(c => btn(ic(CASES[c][0], 16) + "×" + S.fc[c], "lvcase", `data-i="${c}"`)).join("")}</div>`;
-  CASES.map((c, ci) => ci).concat([99]).sort((a, b) => casePrice(b) - casePrice(a)).forEach(ci => {
+  CASES.map((c, ci) => ci).concat(NEWF ? [99] : []).sort((a, b) => casePrice(b) - casePrice(a)).forEach(ci => {
     if (ci === 99) { const pr = casePrice(99); h += `<div class="card solc"><i class="sst"></i>${circ("planet", 54)}<div class="grow"><div class="t1">Солнечная система</div><div class="t2" style="font-size:11px">50% — монеты, 50% — кот-планета: Луна, Марс, Венера, Земля, Уран, Нептун, Юпитер, Сатурн и очень редкая Солнечная система</div></div><div class="jb">${btn(fmt(pr), "case", `data-i="99" data-n="1" ${cost(pr, "pts")}`)}${btn("×5", "case", `data-i="99" data-n="5" ${cost(pr * 5, "pts")}`, "o")}</div></div>`; return; }
     const c = CASES[ci], pr = casePrice(ci);
     const tot = c[3].reduce((a, b) => a + b, 0); const ch = c[3].map((x, i) => x ? RARS[i][0].slice(0, 5) + ". " + String(+(x / tot * 100).toFixed(1)) + "%" : "").filter(Boolean).join(" · "); const cur = ci === GEM_CASE ? "gems" : "pts";
@@ -526,7 +527,7 @@ async function boot() {
   setTimeout(() => { step(100, "Готово!"); setTimeout(async () => { await stuWait(); const l = $("#load"); if (!l) return; l.classList.add("out"); render(); { const ap = $("#app"); if (ap) { ap.classList.add("epic"); window.__epN = 0; setTimeout(() => ap.classList.remove("epic"), 1700); try { if (navigator.vibrate) navigator.vibrate([6, 40, 10]); if (tg && tg.HapticFeedback && LS("hap", 1)) tg.HapticFeedback.impactOccurred("heavy"); } catch (e) {} } } setTimeout(() => l.remove(), 480); }, 260); }, Math.max(0, 700 - (Date.now() - t0)));
 }
 // ============ PART 2: порт геймплея и эффектов плагина ============
-const CHANGES = D.CHANGES, TIPS = D.TIPS;
+const CHANGES = D.CHANGES.filter(c => NEWF || c[0] !== "6.12.0" && c[0] !== "6.13.0"), TIPS = D.TIPS;
 const FALLI = {food: ["apple", "burger"], drink: ["bottle", "milk"], rad: ["rad"], space: ["planet", "star", "comet"], tech: ["bin"]};
 const rnd = (a, b) => a + Math.random() * (b - a);
 const rint = (a, b) => Math.floor(rnd(a, b + 1));

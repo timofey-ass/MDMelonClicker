@@ -2422,7 +2422,7 @@ const REQ = {
   58: {n: 5, c: ["#69f0ae", "#00e676", "#ccff90"], ring: 340, bn: 12, spd: 170},
 }, REQ_NEED = 16000, REQ_LV = 4000;
 const RQIMG = {7: 0, 80: 1, 98: 2, 94: 3, 33: 4, 58: 5};
-const reqOk = i => (+i) in REQ;
+const reqOk = i => !!NEWF && (+i) in REQ;
 const RQ = () => { if (S.rq) delete S.rq; return S.rq2 && S.rq2.xp ? S.rq2 : (S.rq2 = {xp: {}, d: {}}); };
 const reqDone = i => !!(S && S.rq2 && S.rq2.d && S.rq2.d[i]);
 const reqOwn = i => i >= 0 && (i + "") in S.inv;
@@ -2476,7 +2476,7 @@ const HACH = [
   ["hx5", "Арбузный гроссмейстер", "Победи Арбуз-бота в шахматы", "hx:chess", 1],
   ["hx6", "Призрачный путник", "5 возвращений кота-призрака", "hx:gh", 5],
   ["hx7", "Вознесение", "Соверши Вознесение", "hx:pl", 1],
-];
+].filter(h => NEWF || ["hx3", "hx4", "hx7"].indexOf(h[0]) < 0);
 function hxStat(k) {
   const H = S.hx || {};
   if (k === "hx:mid") return H.mid | 0; if (k === "hx:burst") return H.burst | 0; if (k === "hx:chess") return H.chw | 0; if (k === "hx:gh") return H.gh | 0;
@@ -2500,10 +2500,12 @@ const PL_T = ["", "Огранщик", "Хранитель кристаллов",
 const plTitle = l => l <= 0 ? "" : PL_T[Math.min(l, PL_T.length - 1)] + (l >= PL_T.length ? " ×" + l : "");
 const ascNeed = () => 5e12 * Math.pow(4, S.pl || 0), ascProg = () => Math.max(0, S.total - (S.a0 || 0));
 function ascCard() {
+  if (!NEWF) return "";
   const l = S.pl || 0, need = ascNeed(), pr = ascProg(), ok = pr >= need;
   return `<div class="card col ascc"><div style="display:flex;align-items:center;gap:12px"><div class="circ">${ic("crown", 24)}</div><div class="grow"><div class="t1">Вознесение${l ? " · ур. " + l : ""}</div><div class="t2" style="margin:0;font-size:12px;line-height:1.35">Полный сброс: монеты, самоцветы, генераторы, коты и реквием. Взамен +25% ко всему навсегда и кристальные эффекты в профиле${l ? " (сейчас «" + plTitle(l) + "»)" : ""}.</div></div></div>${bar(Math.min(1, pr / need))}<div class="t2" style="margin:0;font-size:12px">С прошлого Вознесения: ${fmt(pr)} / ${fmt(need)}</div>${btn("Вознестись", "asc", "", ok ? "" : "dis")}${isAdm ? btn(ic("crown", 16) + " Мгновенный престиж", "ascnow", "", "o") : ""}</div>`;
 }
 A.asc = function () {
+  if (!NEWF) return;
   if (ascProg() < ascNeed()) return toast("Пока рано: нужно " + fmt(ascNeed()));
   const l = (S.pl || 0) + 1;
   modal(`<div class="t1" style="font-size:20px;color:var(--pri)">Вознесение · ур. ${l}</div><div class="t2" style="margin:10px 0 0;line-height:1.45"><b>Пропадёт всё:</b> монеты, самоцветы, генераторы, улучшения, перки, все коты и реквием.<br><b>Останется:</b> достижения, статистика, шахматы, друзья и клан.<br><b>Получишь:</b> +25% ко всему навсегда, титул «${plTitle(l)}» и новые эффекты кристаллов в профиле.</div><div style="display:flex;gap:10px;margin-top:16px">${btn("Отмена", "mclose", "", "t")}${btn("Вознестись", "ascgo")}</div>`);
@@ -2511,6 +2513,7 @@ A.asc = function () {
 let ascForce = 0;
 A.ascnow = function () { if (!isAdm) return; ascForce = 1; try { A.ascgo(); } finally { ascForce = 0; } };
 A.ascgo = function () {
+  if (!NEWF) return;
   if (!ascForce && ascProg() < ascNeed()) return; closeModal();
   S.pl = (S.pl || 0) + 1; S.a0 = S.total;
   Object.assign(S, {pts: 0, run: 0, click: 0, crit: 0, fev: 0, b: BUILDS.map(() => 0), boost: 0, gems: 0, gt: 0, inv: {}, holo: [], eq: -1, hist: [], pity: 0, perks: {}, sets: [], rq2: {xp: {}, d: {}}}); delete S.rq; S.wd = Math.min(S.pl, 7);
@@ -2549,6 +2552,7 @@ function rqApply() { const on = reqOn(); document.body.classList.toggle("rqon", 
 A.wsel = function (e) { const k = +(e.dataset ? e.dataset.k : e) | 0; if (k > (S.pl | 0)) return; S.wd = k; mark(); save(true); wApply(); render(); try { A.prof({dataset: {i: me.id}}); } catch (er) {} };
 const W_COL = [["#5b6b86", "#2a3550"], ["#5de0ff", "#3a6bff"], ["#6a4bff", "#1a0f4a"], ["#ff7a3a", "#7a1208"], ["#2fb8ff", "#05366e"], ["#ff8fc2", "#8a2a68"], ["#ffd34d", "#8a5a00"], ["#c04dff", "#3a0a78"]];
 function wSel() {
+  if (!NEWF) return "";
   const l = Math.min(S.pl | 0, 7); if (l < 1) return "";
   let h = ""; for (let k = 0; k <= 7; k++) {
     const lock = k > l, cur = k === wdCur(), c = W_COL[k];
@@ -2582,6 +2586,7 @@ const ENC_G = [["food", "Едоки", "Кейсы"], ["drink", "Напитки",
 const LORE = {11: "Вечный спутник Земли. Говорят, она смотрит на тебя, пока ты спишь.", 12: "Рыжий сосед. Красный цвет — не ржавчина, а шерсть.", 13: "Голубая колыбель котов. Две трети воды, остальное — подоконники.", 14: "Самая жаркая планета. Идеальна для кота, который любит погреться.", 15: "Красное пятно — это клубок, который он давно потерял.", 16: "Кольца — просто воротничок. Элегантно, но мешает спать.", 17: "Все планеты вместе. Кто собрал полный комплект, слышит мурлыканье космоса.", 18: "Лежит на боку — так удобнее дремать.", 19: "Синий и далёкий. Ветры до 2000 км/ч, а шерсть в порядке."};
 function encGrp(i) {
   const it = ITEMS[i]; if (!it || it[7]) return null;
+  if (it[6] >= 11 && !NEWF) return null;
   if (it[6]) return it[6] >= 11 ? "sol" : it[6] === 10 ? "adm" : "bm";
   if (i >= BASE_N) return "ws"; if (i >= 70 && i <= 72) return "adm";
   for (const [key] of SETS) if (setIdx(key).includes(i)) return key; return "misc";
