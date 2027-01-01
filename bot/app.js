@@ -616,7 +616,7 @@ function bindCoin() {
   const c = $("#coin"); if (!c) return; const gl = c.querySelector(".gl"), ptrs = new Set(); let rc = null;
   const move = e => {
     if (!rc) rc = c.getBoundingClientRect(); const nx = Math.min(1, Math.max(0, (e.clientX - rc.left) / rc.width)), ny = Math.min(1, Math.max(0, (e.clientY - rc.top) / rc.height));
-    c.style.transform = `perspective(700px) rotateY(${(nx - .5) * 28}deg) rotateX(${-(ny - .5) * 28}deg) scale(.87,.95)`;
+    c.style.transform = `perspective(700px) rotateY(${(nx - .5) * 14}deg) rotateX(${-(ny - .5) * 8}deg) scale(.78,1.04)`;
     gl.style.setProperty("--mx", nx * 100 + "%"); gl.style.setProperty("--my", ny * 100 + "%"); gl.style.setProperty("--ga", ".3"); coinT = performance.now();
   };
   c.addEventListener("pointerdown", e => {
