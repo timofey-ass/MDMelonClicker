@@ -56,3 +56,24 @@ A.embcopy = async function (e) {
   try { await navigator.clipboard.writeText(t); } catch (x) { const a = document.getElementById("embcode"); if (a) { a.select(); try { document.execCommand("copy"); } catch (y) {} } }
   toast(e.dataset.v === "link" ? "Ссылка скопирована" : "Код скопирован");
 };
+
+// ---------- голографическая карточка кота (энциклопедия): фольга + глиттер у редких
+function holoCard(i, it, r, ho) {
+  const gl = r === 0 ? 0 : Math.min(1, .45 + r * .12), col = RC[r];
+  return `<div class="hc${ho ? " ho" : ""}${gl ? " hcg" : ""}" style="--rc:${col};--gl:${gl}"><div class="hc-in">
+<div class="hc-top"><b>${esc(it[1])}</b><span>${ho ? "★ " : ""}${RARS[r][0]}</span></div>
+<div class="hc-art">${catEl(i, 176, {holo: ho})}</div>
+<div class="hc-bot"><span>${r === 8 ? "×40 к тапу" : r === 7 ? "×1 секстилион" : "+" + RARS[r][2] + "% ко всему"}</span><i>${"★".repeat(Math.min(5, r + 1))}</i></div>
+<div class="hc-foil"></div><div class="hc-glit"></div><div class="hc-glit g2"></div><div class="hc-shine"></div></div></div>`;
+}
+(function () {
+  let cur = null;
+  const set = (c, e) => {
+    const r = c.getBoundingClientRect(), x = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)), y = Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)), s = c.style;
+    s.setProperty("--mx", (x * 100).toFixed(1)); s.setProperty("--my", (y * 100).toFixed(1)); s.setProperty("--rx", ((x - .5) * 30).toFixed(1) + "deg"); s.setProperty("--ry", (-(y - .5) * 30).toFixed(1) + "deg");
+  };
+  const end = () => { if (!cur) return; const s = cur.style; cur.classList.remove("on"); ["--mx", "--my", "--rx", "--ry"].forEach(k => s.removeProperty(k)); cur = null; };
+  document.addEventListener("pointerdown", e => { const c = e.target.closest && e.target.closest(".hc"); if (!c) return; end(); cur = c; c.classList.add("on"); set(c, e); try { c.setPointerCapture(e.pointerId); } catch (x) {} });
+  document.addEventListener("pointermove", e => { const c = e.target.closest && e.target.closest(".hc"); if (cur && (e.buttons || e.pointerType === "touch")) set(cur, e); else if (c && e.pointerType === "mouse") { if (cur !== c) { end(); cur = c; c.classList.add("on"); } set(c, e); } else if (cur && e.pointerType === "mouse" && !c) end(); });
+  document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+})();

@@ -1622,3 +1622,30 @@ body[data-bg]:not([data-bg=auto]):not([data-bg=clean]) #bgx{display:block}
 .card.click:active,.gml>*:active,.gmc:active{transform:scale(.94,.985)!important}
 #nav button:active .pill{transform:scale(.8,.94)!important}
 </style>
+<style>
+/* ===== голографическая карточка кота ===== */
+@property --mx{syntax:"<number>";inherits:true;initial-value:50}
+@property --my{syntax:"<number>";inherits:true;initial-value:50}
+@property --rx{syntax:"<angle>";inherits:true;initial-value:0deg}
+@property --ry{syntax:"<angle>";inherits:true;initial-value:0deg}
+.hc{width:236px;aspect-ratio:5/7;margin:0 auto;perspective:800px;touch-action:none;user-select:none;-webkit-user-select:none;--mx:50;--my:50}
+.hc-in{position:relative;width:100%;height:100%;border-radius:20px;overflow:hidden;transform:rotateY(var(--rx)) rotateX(var(--ry));transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.9,.25,1.2);display:flex;flex-direction:column;padding:12px;box-sizing:border-box;background:linear-gradient(150deg,color-mix(in srgb,var(--rc) 42%,#1b1b24),#121218 70%);box-shadow:0 0 0 2px color-mix(in srgb,var(--rc) 70%,#fff 10%),0 0 26px color-mix(in srgb,var(--rc) 45%,transparent),0 14px 30px rgba(0,0,0,.5)}
+.hc:not(.on) .hc-in{animation:hcsway 6s ease-in-out infinite}
+.hc.on .hc-in{transition:transform .07s linear}
+@keyframes hcsway{0%,100%{--mx:28;--my:36;--rx:-9deg;--ry:4deg}50%{--mx:74;--my:64;--rx:9deg;--ry:-5deg}}
+.hc-top,.hc-bot{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#fff;position:relative;z-index:2}
+.hc-top b{font-size:15px;letter-spacing:.2px;text-shadow:0 1px 6px rgba(0,0,0,.6)}.hc-top span{font-size:11px;font-weight:700;color:var(--rc);white-space:nowrap}
+.hc-bot{margin-top:auto;font-size:11px;font-weight:600;opacity:.9}.hc-bot i{font-style:normal;color:var(--rc);letter-spacing:1px}
+.hc-art{flex:1;margin:10px 0 8px;border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;z-index:1;background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--rc) 50%,#000) 0,#0c0c12 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.hc-art .cat{filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.hc-foil,.hc-glit,.hc-shine{position:absolute;inset:0;pointer-events:none;z-index:3;border-radius:inherit}
+.hc-foil{background:repeating-linear-gradient(115deg,#ff2d95 0,#ff9a1f 9%,#fff23a 18%,#3dff8b 27%,#2fd6ff 36%,#8a5cff 45%,#ff2d95 54%);background-size:260% 260%;background-position:calc(var(--mx)*1%) calc(var(--my)*1%);mix-blend-mode:overlay;opacity:.5;filter:saturate(1.3) contrast(1.1)}
+.hc.hcg .hc-foil{opacity:.7}.hc.ho .hc-foil{opacity:.95}
+.hc-glit{background:radial-gradient(circle at 18% 22%,#fff 0 1.2px,transparent 2px),radial-gradient(circle at 63% 41%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 82% 78%,#fff 0 1.3px,transparent 2.1px),radial-gradient(circle at 37% 86%,#ffe9a8 0 1px,transparent 1.8px);background-size:31px 37px,23px 29px,41px 33px,27px 43px;background-position:calc(var(--mx)*.6px) calc(var(--my)*.5px),calc(var(--mx)*-.4px) calc(var(--my)*.7px),calc(var(--mx)*.3px) calc(var(--my)*-.5px),calc(var(--mx)*-.7px) calc(var(--my)*.3px);mix-blend-mode:plus-lighter;opacity:0;-webkit-mask-image:linear-gradient(115deg,transparent calc(var(--mx)*1% - 34%),#000 calc(var(--mx)*1%),transparent calc(var(--mx)*1% + 34%));mask-image:linear-gradient(115deg,transparent calc(var(--mx)*1% - 34%),#000 calc(var(--mx)*1%),transparent calc(var(--mx)*1% + 34%));animation:hctw 1.7s steps(2,end) infinite}
+.hc-glit.g2{background-size:19px 23px,13px 17px,29px 21px,17px 31px;animation-duration:2.3s;animation-delay:-.8s}
+.hc.hcg .hc-glit{opacity:calc(var(--gl)*.95)}
+@keyframes hctw{0%{filter:brightness(1.6)}50%{filter:brightness(.7)}100%{filter:brightness(1.4)}}
+.hc-shine{background:radial-gradient(circle at calc(var(--mx)*1%) calc(var(--my)*1%),rgba(255,255,255,.42),transparent 52%);mix-blend-mode:soft-light}
+.lite .hc-foil,.lite .hc-glit{mix-blend-mode:normal}.lite .hc-foil{opacity:.16}.lite .hc-glit{animation:none}
+@media (prefers-reduced-motion:reduce){.hc:not(.on) .hc-in,.hc-glit{animation:none}}
+</style>
