@@ -196,14 +196,18 @@ function holoGL(root, i, it, r, ho) {
   const leave = () => { ptr.in = false; wake(); };
   ["pointerenter", "pointermove", "pointerdown"].forEach(t => root.addEventListener(t, setP)); ["pointerleave", "pointercancel", "pointerup"].forEach(t => root.addEventListener(t, leave));
   ro.observe(cvs); io.observe(root);
-  const s = hgSrc(i), im = new Image(); im.crossOrigin = "anonymous";
-  const up = img => { try { const c = hgTex(i, it, r, ho, img); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); ready = true; root.dataset.ready = "1"; draw(); wake(); } catch (e) { destroy(); root.classList.add("hgl-fail"); const fb = root.parentNode && root.parentNode.querySelector(".hc"); if (fb) fb.style.display = ""; root.remove(); } };
+  const s = hgSrc(i), im = new Image();
+  const fail = () => { if (!alive && !root.isConnected) return; destroy(); const fb = root.parentNode && root.parentNode.querySelector(".hc"); if (fb) fb.style.display = ""; root.remove(); };
+  cvs.addEventListener("webglcontextlost", e => { e.preventDefault(); fail(); });
+  const black = () => { try { const w = cvs.width, h = cvs.height, px = new Uint8Array(4); let sum = 0; for (const [fx, fy] of [[.5, .5], [.3, .4], [.7, .4], [.5, .7], [.3, .75], [.7, .75], [.5, .3]]) { gl.readPixels(Math.floor(w * fx), Math.floor(h * fy), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); sum += px[0] + px[1] + px[2]; } return sum < 40; } catch (e) { return false; } };
+  const up = img => { if (!alive) return; try { const c = hgTex(i, it, r, ho, img); gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); ready = true; resize(); draw(); if (black()) { fail(); return; } root.dataset.ready = "1"; const fb = root.parentNode && root.parentNode.querySelector(".hc"); if (fb) fb.style.display = "none"; wake(); } catch (e) { fail(); } };
   im.onload = () => up(im); im.onerror = () => up(null); im.src = s.u; resize();
+  setTimeout(() => { if (alive && !root.dataset.ready && !ready) up(null); }, 7000);
   return true;
 }
 function holoMount(host, i, it, r, ho) {
   const d = document.createElement("div"); d.className = "hgl"; d.innerHTML = '<span class="hgl-sh"></span><div class="hgl-rotor"><canvas></canvas></div>';
   host.appendChild(d); const fb = host.querySelector(".hc");
   let ok = false; try { ok = holoGL(d, i, it, r, ho); } catch (e) { ok = false; }
-  if (!ok) { d.remove(); return; } if (fb) fb.style.display = "none";
+  if (!ok) { d.remove(); return; }
 }
