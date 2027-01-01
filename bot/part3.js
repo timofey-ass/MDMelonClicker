@@ -619,10 +619,11 @@ A.catinfo = function (e) {
   const bonus = r === 8 ? "×40 к тапу" : r === 7 ? "×1 секстилион к одному тапу" : "+" + RARS[r][2] + "% ко всему за предмет" + (ho ? " (×1.5 голограмма)" : "");
   const cr = i >= BASE_N && !it[6] ? `<span data-a="prof" data-i="${it[3]}" style="color:var(--pri);text-decoration:underline;font-weight:700">${esc(it[4] || "Игрок")}</span>` : `<span style="font-weight:700">MDMelon</span>`;
   const row = (k, v) => `<div style="display:flex;justify-content:space-between;gap:10px;padding:4px 0"><span class="t2" style="margin:0;font-size:14px">${k}</span><span style="font-size:14px;text-align:right">${v}</span></div>`;
-  const mo = modal(`<div style="text-align:center;margin:4px 0 16px">${holoCard(i, it, r, ho)}</div>` +
+  const mo = modal(`<div class="hcw" style="text-align:center;margin:4px 0 16px">${holoCard(i, it, r, ho)}</div>` +
     row("Редкость", `<span style="color:${RC[r]};font-weight:700">${RARS[r][0]}</span>`) + row("Бонус", bonus) + row("У тебя", o ? "×" + o + (ho ? " · голограмма" : "") : "нет") + row("Создатель", cr) + (ITEMS[i][6] && LORE[ITEMS[i][6]] ? `<div class="t2" style="font-size:12px;font-style:italic;margin:8px 0 0;line-height:1.4">${LORE[ITEMS[i][6]]}</div>` : "") + reqInfo(i) +
     (isAdm && i >= BASE_N ? `<div class="t2" style="margin:10px 0 0;font-size:12px">Админ: изменить редкость</div>${wsRarChips(r, "ucrar", i)}<button class="btn o" style="width:100%;justify-content:center;color:#ff5252" data-a="ucdel" data-i="${i}">🗑 Удалить кота из игры</button>` : "") +
     `<div style="display:flex;gap:10px;margin-top:14px">${btn("Закрыть", "mclose", "", "t")}${o ? btn(+S.eq === i ? "Снять с монеты" : "На монету", "catequip", `data-i="${i}"`) : ""}</div>${o ? `<div style="margin-top:8px">${btn(((myPf.fav || []).includes(i) ? "Убрать с полки" : "На полку профиля"), "catshelf", `data-i="${i}"`, "o")}</div>` : ""}`);
+  try { holoMount(mo.querySelector(".hcw"), i, it, r, ho); } catch (x) {}
   mo.style.alignItems = "center"; const c = mo.firstChild; c.style.borderRadius = "28px"; c.style.width = "calc(100% - 32px)"; c.style.padding = "20px 18px"; c.style.animation = "catpop .25s ease-out";
 };
 A.catequip = function (e) { closeModal(); A.equip(e); };

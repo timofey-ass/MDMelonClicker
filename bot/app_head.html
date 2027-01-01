@@ -1649,3 +1649,10 @@ body[data-bg]:not([data-bg=auto]):not([data-bg=clean]) #bgx{display:block}
 .lite .hc-foil,.lite .hc-glit{mix-blend-mode:normal}.lite .hc-foil{opacity:.16}.lite .hc-glit{animation:none}
 @media (prefers-reduced-motion:reduce){.hc:not(.on) .hc-in,.hc-glit{animation:none}}
 </style>
+<style>
+.hgl{position:relative;display:inline-block;width:236px;max-width:100%;aspect-ratio:63/88;border-radius:14px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+.hgl-sh{position:absolute;inset:10% 7% -4%;border-radius:14px;background:rgba(0,0,0,.42);filter:blur(22px);pointer-events:none;will-change:transform}
+.hgl-rotor{position:absolute;inset:0;transform-style:preserve-3d;will-change:transform}
+.hgl canvas{position:absolute;inset:0;display:block;width:100%;height:100%;border-radius:14px;opacity:0;transition:opacity .3s}
+.hgl[data-ready] canvas{opacity:1}
+</style>
