@@ -1615,3 +1615,10 @@ body[data-bg]:not([data-bg=auto]):not([data-bg=clean]) #bgx{display:block}
 .bgcu{background:conic-gradient(red,yellow,lime,cyan,blue,magenta,red);position:relative;overflow:hidden}.bgcu input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .bgph{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 </style>
+<style>
+/* нажатие: кнопка сжимается в ширину и пружинит обратно */
+.btn,.mbtn,.dri,.wchip,.seg button,.chip[data-a]{transition:transform .32s cubic-bezier(.34,1.56,.64,1),border-radius .22s cubic-bezier(.2,0,0,1),background-color .2s,box-shadow .2s,filter .15s}
+.btn:active,.mbtn:active,.dri:active,.wchip:active,.seg button:active,.chip[data-a]:active{transform:scale(.88,.97)!important;transition-duration:.09s,.12s,.2s,.2s,.15s}
+.card.click:active,.gml>*:active,.gmc:active{transform:scale(.94,.985)!important}
+#nav button:active .pill{transform:scale(.8,.94)!important}
+</style>
