@@ -1651,7 +1651,7 @@ const stuWait = async () => { while (window.__stuPend || Date.now() < window.__s
     setTimeout(close, tc); o.addEventListener("click", () => { vib(0); close(); });
   } catch (e) { window.__stuPend = false; document.body.classList.remove("stu"); }
 })();
-const MY_BUILD = "d7e131f0";
+const MY_BUILD = "69093542";
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor("#17110d"); tg.setBackgroundColor("#17110d"); tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {} }
 const $ = s => document.querySelector(s);
@@ -2242,7 +2242,7 @@ function bindCoin() {
   const c = $("#coin"); if (!c) return; const gl = c.querySelector(".gl"), ptrs = new Set(); let rc = null;
   const move = e => {
     if (!rc) rc = c.getBoundingClientRect(); const nx = Math.min(1, Math.max(0, (e.clientX - rc.left) / rc.width)), ny = Math.min(1, Math.max(0, (e.clientY - rc.top) / rc.height));
-    c.style.transform = `perspective(700px) rotateY(${(nx - .5) * 14}deg) rotateX(${-(ny - .5) * 8}deg) scale(1.08,.86)`;
+    c.style.transform = `perspective(700px) rotateY(${(nx - .5) * 6}deg) rotateX(${-(ny - .5) * 4}deg) scale(.82,1)`;
     gl.style.setProperty("--mx", nx * 100 + "%"); gl.style.setProperty("--my", ny * 100 + "%"); gl.style.setProperty("--ga", ".3"); coinT = performance.now();
   };
   c.addEventListener("pointerdown", e => {
